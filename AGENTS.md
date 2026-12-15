@@ -5,9 +5,9 @@ PM workspace for **drivestream-lab** (`tiffin-meta`).
 <!-- launchpad:harness-start -->
 ## Harness (managed by launchpad — do not edit)
 
-Installed under **`.harness/skills/<skill>/`** (hub) mirrored to **`.agents/skills/`** and **`.claude/skills/`**:
+Installed under **`.harness/skills/<skill>/`** (hub) mirrored to `.agents/skills/` (Cursor / PI / OpenCode) and `.claude/skills/` (Claude Code):
 
-- Prayog PM bundle @ **v3.0.0-rc.8**: `/write-outline`, `/write-prd`, `/run-readiness`, `/triage-item`, `/sign-gate`, `/check-stale`, `/eval-skill`, `/review-learnings`, `/commit-workspace`, `/open-pr`, `/sync-board`
+- Prayog PM bundle @ **v3.0.0-rc.9**: `/write-outline`, `/write-prd`, `/run-readiness`, `/resolve-decisions`, `/triage-item`, `/sign-gate`, `/check-stale`, `/review-learnings`, `/map-impact`, `/write-solution`, `/review-solution`, `/plan-build`, `/review-plan`, `/correct-course`, `/commit-workspace`, `/open-pr`, `/sync-board`
 - Walk: `/write-outline` → `/write-prd` → `/run-readiness` (PM, in a fresh chat; it asks the promote question) → `/write-prd` promote → `/sign-gate`. `/ground-prd` is on the service repo.
 - Daily kinds: `/triage-item` then the kind graph (spike does not merge)
 
@@ -15,6 +15,11 @@ Pin record: [`.harness-pin.yaml`](.harness-pin.yaml) (`profile: meta-pm`).
 Human walk: `prayog-skills/docs/guide.md`.
 
 Re-sync after clone: `launchpad apply-harness --meta --apply`
+
+**Do not edit** `prayog-skills/`, `.harness/` or `.cursor/rules/`: they are the harness launchpad sets up.
+A defect in it (a wrong check, two scripts that disagree, a wrong profile) is a stop, fixed through
+launchpad or upstream in prayog-skills; every check refuses `harness-modified` until it is restored. Only
+`launchpad apply-harness` changes it.
 
 ### Delivery bootstrap
 
