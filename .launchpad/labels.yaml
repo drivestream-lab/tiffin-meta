@@ -2,6 +2,15 @@ labels:
 - prd/approved
 - prd/revised
 - prd/stale
+- solution/approved
+- solution/revised
+- solution/stale
+- plan/approved
+- plan/revised
+- plan/stale
+- ux/approved
+- ux/revised
+- ux/stale
 - closure/approved
 - closure/revised
 - closure/stale

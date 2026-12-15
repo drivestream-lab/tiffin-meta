@@ -10,12 +10,12 @@ delivery_roles:
   housekeeping-decider: platform-engineer
 profiles:
   meta-pm:
-    skills: [{repo: prayog-skills, ref: v3.0.0-rc.8}]
+    skills: [{repo: prayog-skills, ref: v3.0.0-rc.9}]
     skill_runtimes: [.agents/skills, .claude/skills]
   python-backend:
-    skills: [{repo: prayog-skills, ref: v3.0.0-rc.8}]
+    skills: [{repo: prayog-skills, ref: v3.0.0-rc.9}]
     skill_runtimes: [.agents/skills, .claude/skills]
   nextjs-frontend:
-    skills: [{repo: prayog-skills, ref: v3.0.0-rc.8}]
+    skills: [{repo: prayog-skills, ref: v3.0.0-rc.9}]
     skill_runtimes: [.agents/skills, .claude/skills]
 repos: {}

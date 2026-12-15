@@ -18,3 +18,10 @@ repos:
 programme_code: TIF
 policy: {release_branch: main, integration_branch: develop}
 project_board: {enabled: false}
+# Mandate's agents drive the product lane: they authorise its pull requests, and Mandate's gate App signs the
+# PRD of an initiative. Every other act stays with people.
+agents:
+  - {login: "mandate-test[bot]", type: app, model: claude-sonnet-5-5}
+autonomy:
+  authorize: {pm: agent}
+  sign: {prd: {initiative: agent}}

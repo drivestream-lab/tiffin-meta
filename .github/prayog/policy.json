@@ -11,6 +11,7 @@
     "approval"
   ],
   "independent": true,
+  "gate_self_sign": false,
   "merge_commits": "count",
   "merge_exempt_committers": [
     "web-flow",
@@ -26,10 +27,9 @@
   ],
   "hold_label": "hold",
   "board_marker": "<!-- prayog-board: {key} -->",
-  "attestation_since": {
-    "digest-algorithm": "3.0.0-rc.9"
-  },
-  "agents": [],
+  "agents": [
+    "mandate-test[bot]"
+  ],
   "autonomy": {
     "sign": {
       "*": {
@@ -60,7 +60,7 @@
       },
       "prd": {
         "*": "human",
-        "initiative": "human",
+        "initiative": "agent",
         "harness": "human",
         "enhancement": "human",
         "bug": "human",
@@ -187,6 +187,58 @@
         "rollout": "human",
         "data-migration": "human",
         "deprecation": "human"
+      },
+      "solution": {
+        "*": "human",
+        "initiative": "human",
+        "harness": "human",
+        "enhancement": "human",
+        "bug": "human",
+        "incident-fix": "human",
+        "chore": "human",
+        "spike": "human",
+        "rollout": "human",
+        "data-migration": "human",
+        "deprecation": "human"
+      },
+      "contract": {
+        "*": "human",
+        "initiative": "human",
+        "harness": "human",
+        "enhancement": "human",
+        "bug": "human",
+        "incident-fix": "human",
+        "chore": "human",
+        "spike": "human",
+        "rollout": "human",
+        "data-migration": "human",
+        "deprecation": "human"
+      },
+      "plan": {
+        "*": "human",
+        "initiative": "human",
+        "harness": "human",
+        "enhancement": "human",
+        "bug": "human",
+        "incident-fix": "human",
+        "chore": "human",
+        "spike": "human",
+        "rollout": "human",
+        "data-migration": "human",
+        "deprecation": "human"
+      },
+      "ux": {
+        "*": "human",
+        "initiative": "human",
+        "harness": "human",
+        "enhancement": "human",
+        "bug": "human",
+        "incident-fix": "human",
+        "chore": "human",
+        "spike": "human",
+        "rollout": "human",
+        "data-migration": "human",
+        "deprecation": "human"
       }
     },
     "review": {
@@ -227,7 +279,31 @@
       "rollout": "human",
       "data-migration": "human",
       "deprecation": "human"
+    },
+    "authorize": {
+      "*": "human",
+      "pm": "agent",
+      "spec": "human",
+      "build": "human",
+      "integrate": "human",
+      "ops": "human",
+      "forge": "human",
+      "solution": "human",
+      "contract": "human",
+      "plan": "human",
+      "ux": "human"
     }
+  },
+  "gate_lanes": {
+    "prd": "pm",
+    "spec": "spec",
+    "task": "build",
+    "wave": "integrate",
+    "integrate": "integrate",
+    "solution": "solution",
+    "contract": "contract",
+    "plan": "plan",
+    "ux": "ux"
   },
   "guarded_paths": [
     {
@@ -240,30 +316,6 @@
     }
   ],
   "owners": [
-    {
-      "path": "docs/outline/",
-      "decider_team": "platform-engineer",
-      "deciders": [
-        "0xbeefdead",
-        "nikd10x"
-      ]
-    },
-    {
-      "path": "docs/prd/",
-      "decider_team": "platform-engineer",
-      "deciders": [
-        "0xbeefdead",
-        "nikd10x"
-      ]
-    },
-    {
-      "path": ".github/workflows/",
-      "decider_team": "platform-engineer",
-      "deciders": [
-        "0xbeefdead",
-        "nikd10x"
-      ]
-    },
     {
       "path": "*",
       "decider_team": "platform-engineer",
@@ -286,9 +338,17 @@
       ],
       "drops": [
         "docs/readiness/{id}/report.md",
-        "docs/readiness/{id}/questions.md"
+        "docs/readiness/{id}/questions.md",
+        "docs/readiness/{id}/decisions.md"
       ],
-      "sign": "/sign-gate prd {id}"
+      "sign": "/sign-gate prd {id}",
+      "kinds": {
+        "initiative": {
+          "attesters": [
+            "mandate-test[bot]"
+          ]
+        }
+      }
     },
     "release": {
       "decider_team": "platform-engineer",
@@ -311,7 +371,11 @@
       "signs": [],
       "drops": [
         "docs/prd/{id}.md",
-        "docs/spike/{id}.md"
+        "docs/spike/{id}.md",
+        "docs/impact/{id}.md",
+        "docs/solution/{id}.md",
+        "docs/plan/{id}.md",
+        "docs/ux/{id}.md"
       ],
       "sign": "/sign-gate closure {id}"
     },
@@ -325,6 +389,55 @@
       "signs": [],
       "drops": [],
       "sign": "/sign-gate harness {id}"
+    },
+    "solution": {
+      "decider_team": "platform-engineer",
+      "deciders": [
+        "0xbeefdead",
+        "nikd10x"
+      ],
+      "attesters": [],
+      "signs": [
+        "docs/impact/{id}.md",
+        "docs/solution/{id}.md"
+      ],
+      "drops": [
+        "docs/impact/{id}-questions.md",
+        "docs/solution/{id}-questions.md",
+        "docs/solution/{id}-review.md"
+      ],
+      "sign": "/sign-gate solution {id}"
+    },
+    "plan": {
+      "decider_team": "platform-engineer",
+      "deciders": [
+        "0xbeefdead",
+        "nikd10x"
+      ],
+      "attesters": [],
+      "signs": [
+        "docs/plan/{id}.md"
+      ],
+      "drops": [
+        "docs/plan/{id}-questions.md",
+        "docs/plan/{id}-review.md"
+      ],
+      "sign": "/sign-gate plan {id}"
+    },
+    "ux": {
+      "decider_team": "platform-engineer",
+      "deciders": [
+        "0xbeefdead",
+        "nikd10x"
+      ],
+      "attesters": [],
+      "signs": [
+        "docs/ux/{id}.md"
+      ],
+      "drops": [
+        "docs/ux/{id}/review.md"
+      ],
+      "sign": "/sign-gate ux {id}"
     }
   },
   "routes": {
@@ -343,13 +456,32 @@
     "harness": {
       "from": "work",
       "into": "integration"
+    },
+    "solution": {
+      "from": "lane",
+      "into": "integration",
+      "lane": "solution"
+    },
+    "plan": {
+      "from": "lane",
+      "into": "integration",
+      "lane": "plan"
+    },
+    "ux": {
+      "from": "lane",
+      "into": "integration",
+      "lane": "ux"
     }
   },
   "kind_gates": {
     "initiative": [
       "outline",
       "prd",
+      "ux",
+      "solution",
+      "contract",
       "spec",
+      "plan",
       "task",
       "wave",
       "integrate",
@@ -477,19 +609,31 @@
     "task": "{kind}/{id}-{task}",
     "closeout": "{kind}/{id}-W{wave}",
     "integrate": "{kind}/{id}-integrate",
+    "lane": "{kind}/{id}-{lane}",
+    "contract_lane": "{kind}/{id}-contract-{contract}",
     "integration": "develop",
     "release": "main",
     "match_order": [
       "integrate",
+      "contract_lane",
       "feature",
       "closeout",
       "task",
+      "lane",
       "work"
     ],
+    "lanes": [
+      "solution",
+      "plan",
+      "ux"
+    ],
+    "contract_id": "CTR-\\d{2,}",
     "accepts": {
       "integration": [
         "work",
-        "integrate"
+        "integrate",
+        "lane",
+        "contract_lane"
       ],
       "feature": [
         "task",
