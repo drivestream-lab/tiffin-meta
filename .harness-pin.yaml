@@ -1,0 +1,19 @@
+profile: meta-pm
+delivery_contract: sdd-delivery/v3
+
+agent_skills:
+  repo: drivestream-lab/prayog-skills
+  ref: v3.0.0-rc.8
+  profile: meta-pm
+  skills:
+    - write-outline
+    - write-prd
+    - run-readiness
+    - triage-item
+    - sign-gate
+    - check-stale
+    - eval-skill
+    - review-learnings
+    - commit-workspace
+    - open-pr
+    - sync-board

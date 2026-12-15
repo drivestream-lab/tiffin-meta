@@ -12,8 +12,6 @@ profiles:
   meta-pm:
     skills: [{repo: prayog-skills, ref: v3.0.0-rc.8}]
     skill_runtimes: [.agents/skills, .claude/skills]
-    community_skills:
-      - {source: drivestream-lab/prayog-skills, ref: v3.0.0-rc.8, skill: strategy-red-team}
   python-backend:
     skills: [{repo: prayog-skills, ref: v3.0.0-rc.8}]
     skill_runtimes: [.agents/skills, .claude/skills]
