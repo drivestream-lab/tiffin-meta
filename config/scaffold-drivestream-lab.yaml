@@ -1,0 +1,5 @@
+apiVersion: launchpad/v1
+kind: ScaffoldConfig
+org: drivestream-lab
+meta: {enabled: false}
+repos: {}

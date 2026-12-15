@@ -1,0 +1,8 @@
+apiVersion: launchpad/v1
+kind: Programme
+programme: Tiffin
+programme_slug: tiffin
+org: drivestream-lab
+meta_repo: tiffin-meta
+forge:
+  provider: github

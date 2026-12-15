@@ -1,0 +1,18 @@
+apiVersion: launchpad/v1
+kind: ServiceCatalog
+org: drivestream-lab
+services:
+  tiffin-meta:
+    {stack: meta-pm, type: meta, owner: platform-engineer, description: "Programme meta repo"}
+  tiffin-orders:
+    {stack: python-backend, type: service, kind: backend, owner: platform-engineer, description: "Orders API; an order's life from placed to delivered or cancelled", providesApis: [orders-api, order-events], consumesApis: [order-types]}
+  tiffin-restaurants:
+    {stack: python-backend, type: service, kind: backend, owner: platform-engineer, description: "Menus and opening hours; shows a new order on the restaurant's tablet, where staff accept or reject it", providesApis: [restaurants-api], consumesApis: [order-events, orders-api, order-types]}
+  tiffin-couriers:
+    {stack: python-backend, type: service, kind: backend, owner: platform-engineer, description: "Courier availability; tells a courier about a ready order, records pickup and drop", providesApis: [couriers-api], consumesApis: [order-events, orders-api, order-types]}
+  tiffin-customer-app:
+    {stack: nextjs-frontend, type: service, kind: frontend, owner: platform-engineer, description: "Customer app; order food and follow the order", consumesApis: [orders-api, restaurants-api]}
+  tiffin-console:
+    {stack: nextjs-frontend, type: service, kind: frontend, owner: platform-engineer, description: "Support console; staff see open orders with the restaurant's phone number, and can accept or cancel an order for someone", consumesApis: [orders-api, restaurants-api]}
+  tiffin-common:
+    {stack: python-backend, type: library, kind: library, owner: platform-engineer, description: "Shared types library (OrderStatus)", providesApis: [order-types]}

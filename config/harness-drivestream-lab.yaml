@@ -1,0 +1,23 @@
+apiVersion: launchpad/v1
+kind: HarnessConfig
+org: drivestream-lab
+delivery_contract: sdd-delivery/v3
+channel: pre-release
+delivery_roles:
+  intent-decider: platform-engineer
+  design-decider: platform-engineer
+  release-decider: platform-engineer
+  housekeeping-decider: platform-engineer
+profiles:
+  meta-pm:
+    skills: [{repo: prayog-skills, ref: v3.0.0-rc.8}]
+    skill_runtimes: [.agents/skills, .claude/skills]
+    community_skills:
+      - {source: drivestream-lab/prayog-skills, ref: v3.0.0-rc.8, skill: strategy-red-team}
+  python-backend:
+    skills: [{repo: prayog-skills, ref: v3.0.0-rc.8}]
+    skill_runtimes: [.agents/skills, .claude/skills]
+  nextjs-frontend:
+    skills: [{repo: prayog-skills, ref: v3.0.0-rc.8}]
+    skill_runtimes: [.agents/skills, .claude/skills]
+repos: {}

@@ -1,0 +1,20 @@
+apiVersion: launchpad/v1
+kind: GovernanceConfig
+org: drivestream-lab
+stack_profiles:
+  meta-pm: Programme meta repo
+  python-backend: Python services and libraries
+  nextjs-frontend: Next.js web app
+teams:
+  - {name: platform-engineer, description: "Platform owners, privacy: closed"}
+repos:
+  tiffin-meta: {code: META, stack: meta-pm, role: meta, teams: [platform-engineer], visibility: public, description: "Programme meta repo"}
+  tiffin-orders: {code: ORD, stack: python-backend, role: service, teams: [platform-engineer], visibility: public, description: "Orders API"}
+  tiffin-restaurants: {code: RES, stack: python-backend, role: service, teams: [platform-engineer], visibility: public, description: "Restaurants, menus and order acceptance"}
+  tiffin-couriers: {code: COU, stack: python-backend, role: service, teams: [platform-engineer], visibility: public, description: "Courier availability, pickup and drop"}
+  tiffin-customer-app: {code: APP, stack: nextjs-frontend, role: frontend, teams: [platform-engineer], visibility: public, description: "Customer app"}
+  tiffin-console: {code: CON, stack: nextjs-frontend, role: frontend, teams: [platform-engineer], visibility: public, description: "Support console"}
+  tiffin-common: {code: COM, stack: python-backend, role: service, teams: [platform-engineer], visibility: public, description: "Shared types library"}
+programme_code: TIF
+policy: {release_branch: main, integration_branch: develop}
+project_board: {enabled: false}
