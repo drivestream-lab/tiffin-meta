@@ -209,3 +209,27 @@ on-behalf-of: 0xbeefdead
 - round: 1
 - applies-to: 1
 - evidence: assumed
+
+## Q9 — Do most dinner orders go unpaid at placing? · round 2, 1 of 1
+
+- question: Is it true that most dinner-service orders are placed with no payment taken, so that auto-declining only those orders still does the job (new kill assumption ASM-14)?
+- scenario: Candidate 1 auto-declines only orders with no payment taken. An order with payment taken stays waiting past 5 minutes and shows message MSG-07; nobody ends it until a refund step exists (Q1, answered A, cut: "Reopen if grounding shows most orders are prepaid"). So the whole shape rests on how many dinner orders carry payment at placing. If most do, most silent orders stay silent, the 99% success figure fails on paid orders alone (requirement REQ-12), and the job is mostly undone. That condition is written only as prose in the constraints; it has no assumption id, no owner and no default, so nobody is on the hook to check it. "Payment taken" is also undefined: a card hold or pre-authorisation that is never captured would leave a customer's money held after an auto-decline, the same harm the cut was meant to avoid.
+- example: "ASM-14: most dinner-service orders (18:00 to 21:00) are placed with no payment taken; a card hold or pre-authorisation counts as payment taken. Carried to grounding, owner the Tech Lead, who counts dinner orders by payment state at placing over the last 4 weeks. If more than half have payment taken, PDC-10 (cut) reopens before the gate with the refund step's cost. It kills the shape if false."
+- recommendation: A — The count is one more column in a count grounding already makes, and the hold rule is a safe default. B waits on a figure nobody here has; C spends budget before the need is shown.
+- rests-on: payment may be taken at placing [assumed]; Q1 answer A reopens the cut if most orders are prepaid [observed: docs/readiness/INIT-TIF-003/questions.md Q1]; grounding can read payment state at placing [assumed]
+- options:
+
+| option | text | pros | cons | closes |
+|---|---|---|---|---|
+| **A** | **Carried to grounding, owner the Tech Lead:** record ASM-14 "most dinner orders have no payment taken at placing; a card hold counts as payment taken". The Tech Lead counts dinner orders (18:00 to 21:00, last 4 weeks) by payment state at placing, in the same pass as the assumption ASM-01 and assumption ASM-10 counts. If more than half have payment taken (or a hold), the cut (product decision PDC-10) reopens before the gate with the refund step's cost. | A count settles it from data grounding already pulls; no kill assumption is signed on a guess; the hold rule closes the money gap now. | The shape stands unchecked until grounding; if false, work done before the check is lost. | carried |
+| **B** | **Open, PM brings it:** ASM-14 stays open until the PM brings the paid share from payments or finance data, with who said it and the source. It waits in the decision packet. | Uses real figures from whoever owns payments. | Delays the gate if the PM has no figure; no named check meanwhile. | open |
+| **C** | **Overridden, bring the refund step in:** drop the cut; raise the budget by about 1 repo and 1 wave so every silent order, paid or not, is auto-declined with a refund. | Removes the prepaid dependency; every silent order gets an answer. | Budget 4 repos, 2 waves; reopens the brief's payments-out line; cost unknown until grounding. | overridden |
+
+- raiser: product-manager
+- blocks: false
+- kind: assumption
+- answer: A — Carried to grounding, owner the Tech Lead: ASM-14 "most dinner orders have no payment taken at placing; a card hold counts as payment taken". The Tech Lead counts dinner orders (18:00 to 21:00, last 4 weeks) by payment state at placing, in the same pass as the assumption ASM-01 and assumption ASM-10 counts. If more than half have payment taken or a hold, product decision PDC-10 (the cut) reopens before the gate with the refund step's cost. It kills the shape if false.
+- answered-by: acting
+- round: 2
+- applies-to: 1
+- evidence: assumed
