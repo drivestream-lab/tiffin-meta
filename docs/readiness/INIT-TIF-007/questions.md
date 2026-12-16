@@ -63,7 +63,6 @@ on-behalf-of: 0xbeefdead
 - answered-by: acting
 - round: 1
 - applies-to: 1
-- replaces: ASM-15
 
 ## Q3 — Is silence at dinner time real? (assumption ASM-01) · round 1, 3 of 4
 

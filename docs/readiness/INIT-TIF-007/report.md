@@ -32,17 +32,24 @@ No question asked this round: every row scored, no blocking open question, and e
 
 ### Candidate 1
 
-R1 to R18, V1 to V6 and H1: all PASS (V6 N/A). Material FAILs: 0. Critical: 0. Lint: `prd_lint` FAIL, one finding, `refuted-kill-assumption: ASM-15`. Handover: no, on that finding alone.
+R1 to R18, V1 to V6 and H1: all PASS (V6 N/A until a rival exists). Material FAILs: 0. Critical: 0. Lint: `prd_lint` PASS. Handover: yes.
 
-The five round 2 findings are fixed: the customer cancel is gone (REQ-17, JRN-06, STA-01 and STA-03 movers; ASM-32 refuted), the late-answer guardrail is dropped (PDC-18), off means off (REQ-07, REQ-16), ASM-30 and ASM-31 are open with owners, D1 cites PDC-08 and Performance states the 10-second poll.
+The Product Lead decided the ASM-15 conflict in favour of `prd_lint` (MAN-2486): ASM-15 is `kills_shape: false`, refuted, its status_note citing Q2 and PDC-13, and `replaces: ASM-15` is dropped from Q2 (kind and answer unchanged). H1 does not depend on ASM-15 being a kill: the shape now rests on ASM-01 and ASM-05, not on a refund. The `readiness_lint` `replaces` rule and the `prd_lint` refuted-kill rule still cannot both hold for a replacement the PM decides in-round; the pin needs a fix and nobody edits it here (Chief of Staff issue).
 
-**The two checks disagree on ASM-15, and `prd_lint` is the one that is wrong for this case.** ASM-15 was a kill assumption in the outline and is refuted (Tech Lead, MAN-2473). The Product Lead decided its replacement inside the same job (Q2, `replaces: ASM-15`, ship dark), which the run-readiness skill allows: the candidate is revised, not reshaped. `readiness_lint` honours that and requires the assumption to stay a refuted kill assumption (`bad-replaces` otherwise). `prd_lint` refuses any refuted assumption with `kills_shape: true` and never reads `questions.md`, so it cannot see the replacement. Setting `kills_shape: false` to pass `prd_lint` would make the paper say ASM-15 never killed the shape, so the paper stays true and this is escalated to the Product Lead. The same finding will come back at the PRD gate and at promote.
+### red-team
+
+1. **Why.** Without this job the support lead's team keeps phoning restaurants at dinner time. Assumed: no baseline figures (ASM-01, ASM-19).
+2. **Simplicity.** A dinner-time support rota is the no-build option; the brief says the team cannot keep up.
+3. **Tradeoff.** A new shared status value other readers must tolerate (ASM-29), a changed customer app with new words (ASM-25), three repos, and a switch held off until the payment owner answers (ASM-30).
+4. **Assumption.** Assumption: customers need "the restaurant didn't respond" told apart from "cancelled". Evidence: None.
+5. **Failure.** Easy to un-build: the outcome is a setting (REQ-07).
+6. **Alternative path (n=2, cancel on silence).** tiffin-orders alone cancels an order whose deadline passes with no answer, using today's cancelled status; reason, time and late answer are kept on the order (D1); the customer app shows its existing cancelled line. It removes the new shared status value, the app change and its new words. Budget 1 repo, 1 wave, below the candidate's 3 and 1. What holds in candidate 1: the setting, ship-dark and the payment dependency carry over unchanged.
 
 ### Recommendation
 
-Revise is what the facts derive (a lint finding makes handover no), but there is nothing in the paper to revise.
+Draft the rival (`/write-prd` n=2). This item is large, so the rival is required and cannot be skipped.
 
-1. candidate 1 passes every row; its handover is no only because of `refuted-kill-assumption: ASM-15`, which `readiness_lint` and `prd_lint` judge in opposite ways. The Product Lead decides: change `prd_lint` to accept a refuted kill assumption an answered scope-change or shape question replaces, or change the rule for what Q2 may replace. No rival is drafted before the candidate is handover yes.
+1. candidate 1 is handover yes and no rival exists: the red team named one that does the same job in 1 repo and 1 wave.
 
 ## manifest
 ```json
@@ -87,7 +94,7 @@ Revise is what the facts derive (a lint finding makes handover no), but there is
    "artifact": "prd-candidate",
    "repo": "drivestream-lab/tiffin-meta",
    "path": "docs/prd/INIT-TIF-007/1.md",
-   "commit": "8a3bc1b4b31fa61422f0030157e09bff2fdfe564",
+   "commit": "c547fc5",
    "status": "unsigned"
   },
   {
@@ -120,7 +127,7 @@ Revise is what the facts derive (a lint finding makes handover no), but there is
  "candidates": [
   {
    "n": 1,
-   "handover": "no",
+   "handover": "yes",
    "rows": {
     "R1": {
      "verdict": "PASS",
@@ -241,7 +248,7 @@ Revise is what the facts derive (a lint finding makes handover no), but there is
     },
     "H1": {
      "verdict": "PASS",
-     "quote": "ASM-32 refuted in the manifest as in Q11; STA-01 and STA-03 movers match the app; guardrail no longer counts late answers (PDC-18); ASM-15 kills_shape true, refuted, replaced by Q2 (PDC-13)",
+     "quote": "manifest ASM-15 kills_shape false, status_note \"The shape was replaced by the owner-level answer Q2 (PDC-13, ship dark), so this PRD no longer rests on ASM-15\"; ASM-32 refuted as in Q11; STA-01 and STA-03 movers match the app; guardrail no longer counts late answers (PDC-18)",
      "severity": "none"
     }
    },
@@ -293,14 +300,37 @@ Revise is what the facts derive (a lint finding makes handover no), but there is
    "pending_decisions": []
   }
  ],
- "red_team": null,
+ "red_team": {
+  "verdict": "RIVAL",
+  "why": {
+   "text": "Without this job support keeps phoning restaurants and customers keep calling; the support lead's account in the brief says so, but no figures exist (ASM-01, ASM-19)",
+   "evidence": "assumed"
+  },
+  "simplicity": "The no-build version is a support rota at dinner time; the brief says the team cannot keep up, so it does not do the job.",
+  "tradeoff": "Costs of candidate 1: a new shared status value other readers must tolerate (ASM-29); a changed customer app with new words that need a Legal check (ASM-25); three repos; a switch held off until the payment owner answers (ASM-30).",
+  "assumption": "Customers need 'the restaurant didn't respond' told apart from 'cancelled'. Evidence: None.",
+  "failure": "Easy to un-build: the outcome is a setting and turning it off returns to today (REQ-07); the shared status value stays in the type.",
+  "alternative": "Rival n=2, cancel on silence: the orders service alone cancels an order whose deadline passes with no answer, using today's cancelled status; the reason (no response), time and any late answer are kept on the order (D1) and the customer app shows its existing cancelled line with no new status, no new words and no change to tiffin-common or the customer app. Same job: every order gets a yes or no within the deadline; the silence outcome stays off in production until the payment owner answers (ASM-30).",
+  "removes_cost": "the new shared status value, the customer app change and its new words (two repos and the Legal check on new words)",
+  "budget": {
+   "repos": 1,
+   "waves": 1
+  },
+  "same_job": true,
+  "rival_shape": "cancel on silence: tiffin-orders alone cancels an order whose deadline passes with no answer, using today's cancelled status; no new shared status value, no customer app change"
+ },
  "recommend": {
-  "action": "revise",
-  "n": 1,
+  "action": "draft-rival",
+  "n": 2,
   "reasons": [
    {
     "id": "1",
-    "text": "candidate 1 passes every R, V and H1 row this round (the five round 2 findings are fixed); its handover is no only because prd_lint reports refuted-kill-assumption: ASM-15, which maps to no row. ASM-15 must stay kills_shape true: Q2 replaces it (bad-replaces otherwise, run-readiness skill step 4), and readiness_lint reads the refused assumption from the manifest. The two checks cannot both pass on this paper; the Product Lead decides which is wrong (issue opened this round). Revise is the derived step, but write-prd has nothing to change until that is decided.",
+    "text": "candidate 1 is handover yes (every row passes, prd_lint passes), so the red team ran; this item is large (3 repos), so the rival is required and cannot be skipped (rival-required).",
+    "candidate": 1
+   },
+   {
+    "id": "2",
+    "text": "the rival keeps the job and removes a cost named in the tradeoff: no new shared status value and no customer app change, within a smaller budget of 1 repo and 1 wave (tiffin-orders).",
     "candidate": 1
    }
   ]
@@ -309,7 +339,7 @@ Revise is what the facts derive (a lint finding makes handover no), but there is
  "red_team_skip": null,
  "handoff": {
   "stage": "run-readiness",
-  "outcome": "findings"
+  "outcome": "pass"
  }
 }
 ```
