@@ -11,6 +11,7 @@ actor: claude-code
 actor-type: agent
 model: claude-sonnet-5-5
 on-behalf-of: 0xbeefdead
+contributors: [mandate-test-2[bot]]
 ---
 
 # Questions — INIT-TIF-005
@@ -154,7 +155,6 @@ on-behalf-of: 0xbeefdead
 - answered-by: acting
 - round: 1
 - applies-to: 1
-- replaces: ASM-05
 
 ## Q7 — Are late accept attempts visible to the orders service, so the kill number can be counted? · round 1, 7 of 9
 
