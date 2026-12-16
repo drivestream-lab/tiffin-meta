@@ -280,3 +280,200 @@ on-behalf-of: 0xbeefdead
 - evidence: none
 - asked-to: tech-lead
 - checked-by: tech-lead — tiffin-customer-app/app/orders/[id]/page.tsx:6-23, tiffin-customer-app/lib/orders.ts, tiffin-orders/app/routes.py:52-55 (MAN-2485)
+
+## Q12 — Is one repo (tiffin-orders) enough for cancel on silence? (assumption ASM-05) · round 4, 1 of 10
+
+- question: Can tiffin-orders alone set a 5-minute deadline on each new order, cancel at it through today's cancelled status, and keep reason, time and late answer on the order?
+- scenario: Candidate 2 builds only in tiffin-orders. The Tech Lead confirmed 3 repos for candidate 1 (assumption ASM-05, as the outline recorded it) but read only the cancel route, not a timer and a kept reason. Assumption ASM-05 is a kill assumption: if false, candidate 2 needs a second repo and falls outside its 1-repo budget.
+- example: "Assumption ASM-05 confirmed: tiffin-orders starts the deadline when an order is placed, cancels at it through the path a restaurant rejection takes, and keeps reason, time and late answer on the order (Tech Lead, MAN-2493)."
+- recommendation: A — The fact is checkable today and the shape rests on it, so it is asked now with the Tech Lead as checker.
+- rests-on: tiffin-orders owns the order status and the cancel path [observed: Tech Lead MAN-2476]; tiffin-orders can run a timer and keep extra fields [none]
+- options:
+
+| option | text | pros | cons | closes |
+|---|---|---|---|---|
+| **A** | Confirmed: tiffin-orders can do all three | Candidate 2 stands at 1 repo and 1 wave | Rests on one code read | confirmed |
+| **B** | Refuted: a second repo or shared change is needed | Learned now, before the gate | Candidate 2 loses its cost advantage | refuted |
+| **C** | Carried to grounding (Tech Lead, /ground-prd) | Cheap now | A kill assumption stays unsettled while the shape is judged | carried |
+
+- raiser: product-manager
+- blocks: true
+- kind: assumption
+- answer: A — confirmed, with conditions. tiffin-orders alone can start the deadline in place(), cancel at it through the _move path, and keep reason, time and late answer on the order; tiffin-common, tiffin-restaurants, the customer app and the console need no change. The cost is higher than candidate 2 states: the store is an in-memory dict, there is no scheduler and no settings reading, so durable storage, a scheduler and an atomic claim are new work inside tiffin-orders; the deadline job may cancel only a placed order; the late answer is recorded in the existing 409 branch; REQ-07 must say what "without a rebuild" means. ASM-33 stays open.
+- answered-by: acting
+- round: 4
+- applies-to: 2
+- actor: claude-code
+- actor-type: agent
+- asked-to: tech-lead
+- evidence: none
+- checked-by: tech-lead — tiffin-orders app/routes.py:34-52, 38-39, 73-76, app/store.py:1; tiffin-common tiffin_common/status.py; tiffin-restaurants app/routes.py, subscriber.py; events.py:20-21 (MAN-2493)
+
+## Q13 — Does the customer app's existing accepted line tell the customer the restaurant will make it? (assumption ASM-33) · round 4, 2 of 10
+
+- question: Does the customer app already show a line for an accepted order that tells the customer the restaurant will make it?
+- scenario: Candidate 2 changes no customer app words, and MSG-02 (the accepted line) has no words in the PRD because the Tech Lead read only the placed and cancelled lines (MAN-2485). If the app has no line for accepted, it needs a change: a second repo, outside the 1-repo budget. Assumption ASM-33 has evidence none and is checkable in tiffin-customer-app.
+- example: "Assumption ASM-33 confirmed: the order page shows 'The restaurant is making your food.' for accepted (tiffin-customer-app/app/orders/[id]/page.tsx:7)."
+- recommendation: A — The fact is checkable today and the accepted message needs its words.
+- rests-on: the app shows one line of text and polls every 10 seconds [observed: Tech Lead MAN-2485]; the accepted line exists and says yes [none]
+- options:
+
+| option | text | pros | cons | closes |
+|---|---|---|---|---|
+| **A** | Confirmed: the app shows a line that says the restaurant will make it (words and file quoted) | MSG-02 gets real words; candidate 2 stays at 1 repo | Rests on one code read | confirmed |
+| **B** | Refuted: the app shows nothing useful for accepted | Learned now; PM decides cut, later or bring-in | Candidate 2 needs a second repo or stops telling the customer yes | refuted |
+| **C** | Carried to grounding (Tech Lead, /ground-prd) | Cheap now | MSG-02 stays without words; a user-visible message unsettled | carried |
+
+- raiser: product-manager
+- blocks: true
+- kind: assumption
+- answer: A — confirmed. The order page shows "The restaurant is making your food." for an accepted order (WORDS map, tiffin-customer-app/app/orders/[id]/page.tsx:7); MSG-02 uses those words with no app change. For grounding: tiffin-orders returning exactly "accepted" is not checked (the page shows blank for an unknown status); the line would also show for any new accept path; the app has no "rejected" line, so a reject reads correctly only because it maps to cancelled.
+- answered-by: acting
+- round: 4
+- applies-to: 2
+- asked-to: tech-lead
+- evidence: none
+- checked-by: product-lead — tiffin-customer-app/app/orders/[id]/page.tsx:7 (MAN-2494)
+
+## Q14 — Do the other readers of order events handle a timer cancel? (assumption ASM-34) · round 4, 3 of 10
+
+- question: Do the services that read order events already tolerate a cancel that no restaurant staff made, for an order still placed?
+- scenario: Candidate 2 cancels an order at the deadline with no restaurant action. Assumption ASM-34 (evidence none) says the readers of order events handle it. The catalogue lists two readers, tiffin-restaurants (read by the Tech Lead, MAN-2493) and tiffin-couriers (unread). If a reader breaks or misleads, it needs a change: a second repo, outside the 1-repo budget.
+- example: "Assumption ASM-34 confirmed: tiffin-restaurants clears the order on any non-placed event; tiffin-couriers ignores every event except order.ready (tiffin-couriers/app/subscriber.py:4-9)."
+- recommendation: A — One small read away from certain, and C leaves a cross-repo dependency unchecked.
+- rests-on: tiffin-restaurants tolerates it [observed: Tech Lead MAN-2493]; tiffin-couriers consumes order-events [observed: config/service-catalog-drivestream-lab.yaml]; tiffin-couriers tolerates it [none]
+- options:
+
+| option | text | pros | cons | closes |
+|---|---|---|---|---|
+| **A** | Confirmed: both readers take it as any cancel (sources quoted) | Candidate 2 stays at 1 repo | Rests on two code reads | confirmed |
+| **B** | Refuted: a reader breaks or misleads (say how) | Learned now | Candidate 2 needs a second repo or holds the cancel | refuted |
+| **C** | Carried to grounding (Tech Lead, /ground-prd) | Cheap now | A cross-repo risk stays unchecked | carried |
+
+- raiser: product-manager
+- blocks: true
+- kind: assumption
+- answer: A — confirmed. tiffin-couriers returns immediately unless the event is order.ready (app/subscriber.py:4-9), so a cancel of a placed order is dropped; offers are made only on order.ready, so none exists to clean up; tiffin-restaurants clears the order on any non-placed event (MAN-2493). Only the two catalogue readers were checked, in the local checkout. A cancel after order.ready leaves a stale offer, which is after cooking and out of scope.
+- answered-by: acting
+- round: 4
+- applies-to: 2
+- asked-to: tech-lead
+- evidence: none
+- checked-by: product-lead — tiffin-couriers app/subscriber.py:4-9 (HEAD fc603d8, local checkout); tech-lead — tiffin-restaurants subscriber (MAN-2493); answered in MAN-2495
+
+## Q15 — Which shape does the phase take when silence happens? · round 4, 4 of 10
+
+- question: Does silence end as today's cancelled status (cancel on silence, candidate 2), or as a new auto-rejected status with new customer words (auto-timeout, candidate 1), or is support only given a queue (console-first)?
+- scenario: The brief wants every order to get a clear yes or no quickly and the customer told what is happening. Both shapes give every order an outcome at the 5-minute deadline; they differ in what the customer sees and what is built. Q12 to Q14 settled that candidate 2 needs 1 repo, that the accepted line already says yes, and that the other readers tolerate a timer cancel.
+- example: "Shape: cancel on silence. tiffin-orders alone cancels an order whose deadline passes with no answer, using today's cancelled status; no new status value and no customer app change."
+- recommendation: A — It does the same job at one repo and removes the new shared value and new words; what it gives up is a bet real use settles, and candidate 1's app change can be added later.
+- rests-on: one repo is enough [observed: Tech Lead MAN-2493, answer to Q12]; customers need "didn't respond" apart from "cancelled" [assumed]
+- options:
+
+| option | text | pros | cons |
+|---|---|---|---|
+| **A** | Cancel on silence: tiffin-orders cancels at the deadline using today's cancelled status; no new status value, no customer app change | Removes the shared status value, the app change and new words; 1 repo | The customer learns less; silence is told from a restaurant's no only by the reason on the order |
+| **B** | Auto-timeout with a new auto-rejected status and new words | Tells the customer how long to wait and that the restaurant didn't respond | 3 repos, a shared status value, new words to check with the Legal Adviser |
+| **C** | Console-first: support sees unanswered orders | 1 repo | Still needs a person per order at dinner time; does not do the job |
+
+- raiser: product-manager
+- blocks: true
+- kind: shape
+- answer: A — cancel on silence. tiffin-orders alone cancels an order whose 5-minute deadline passes with no answer, using today's cancelled status and keeping the silence reason, the time and any late answer on the order; no new status value and no customer app change. The customer is told only what today's app tells them; that gap is accepted because every order still gets an answer. Reversible: candidate 1's app change can be added later. Still assumed: customers do not need "didn't respond" apart from "cancelled", and a bare "cancelled" at dinner time is tolerable (ASM-35). For the paper: the silence reason must be queryable; state what would make us revisit (repeat contacts after silence cancels, repeat orders); check the cancelled line promises no refund.
+- answered-by: acting
+- round: 4
+- applies-to: 2
+
+## Q16 — How many repos and waves does this phase get? · round 4, 5 of 10
+
+- question: How many repos and waves does the cancel-on-silence phase get?
+- scenario: The outline's budget was 3 repos and 1 wave. Candidate 2 builds in tiffin-orders only. Q12 confirmed one repo is enough but found new work inside it: durable storage, a scheduler and an atomic claim (the store is an in-memory dict with no scheduler), and nobody knows yet how many instances run or whether that fits one wave.
+- example: "Budget: 1 repo (tiffin-orders), 1 wave. The durable storage, scheduler and atomic claim sit inside tiffin-orders; if they do not fit one wave, it returns to the Product Lead as a scope change."
+- recommendation: A — Nothing shows one wave is too small, the outcome stays dark until the payment owner answers, and a miss comes back as a scope change.
+- rests-on: one repo is enough [observed: Tech Lead MAN-2493, answer to Q12]; the storage, scheduler and claim fit one wave [none]
+- options:
+
+| option | text | pros | cons |
+|---|---|---|---|
+| **A** | 1 repo, 1 wave | Smallest; a miss returns to the Product Lead as a scope change | The storage, scheduler and claim may not fit one wave |
+| **B** | 1 repo, 2 waves | Honest to the Tech Lead's cost | Raises the budget on a guess; the customer waits longer |
+| **C** | 3 repos, 1 wave (candidate 1's budget) | Matches candidate 1 | Gives up the point of the rival: it removes no cost |
+
+- raiser: product-manager
+- blocks: true
+- kind: budget
+- answer: A — 1 repo (tiffin-orders), 1 wave. The durable storage, scheduler and atomic claim sit inside tiffin-orders; if they do not fit one wave, it returns to the Product Lead as a scope change, not a quiet stretch of the budget. Grounding must name that cost and find how many instances run.
+- answered-by: acting
+- round: 4
+- applies-to: 2
+
+## Q17 — What do the waiting, accepted and cancelled lines say, and what can the customer do next? · round 4, 6 of 10
+
+- question: What does the customer see while waiting, when accepted and when cancelled, given the app is not changed?
+- scenario: Candidate 2 changes no app words. The customer sees today's lines: waiting "We've sent your order to the restaurant.", accepted "The restaurant is making your food." (Q13), cancelled "Your order was cancelled.". The cancelled line is the same whoever or whatever cancelled, names no reason, no next step and nothing about money. The readiness bar wants every wait and cancel to say what happened and what to do next; fixing that needs an app change, a second repo outside the budget chosen in Q16.
+- example: "Messages MSG-01, MSG-02 and MSG-03 are the app's existing lines, unchanged. The cancelled line offers no next step; telling the customer how long to wait, that the restaurant didn't respond and what to do next is Later, revisited on the signal in assumption ASM-35."
+- recommendation: C — It keeps the 1-repo budget and names the gap with its signal, which A lacks; B is candidate 1 and contradicts Q15.
+- rests-on: the three lines read as stated [observed: Tech Lead MAN-2485, Q13]; a bare "cancelled" is tolerable at dinner time [assumed]; the customer can order again [observed: no cancel and no reopen in this phase, ASM-32]
+- options:
+
+| option | text | pros | cons |
+|---|---|---|---|
+| **A** | Today's three lines unchanged; no next step | No app change; no new words | The gap is accepted without a signal to revisit |
+| **B** | New words in the app (wait time; "the restaurant didn't respond, you can order again") | Customer told what happened and what to do | A second repo and a Legal check on new words; contradicts Q15 |
+| **C** | Today's lines now; wait-time and next-step words are a named later item with a stated signal to revisit | 1 repo; the gap is named with when to reverse it | Same gap as A until the later phase ships |
+
+- raiser: product-manager
+- blocks: true
+- kind: user-visible
+- answer: C — the customer keeps today's three lines (waiting "We've sent your order to the restaurant.", accepted "The restaurant is making your food.", cancelled "Your order was cancelled."); wait-time and next-step words are a named later item with a stated signal. Recorded as an accepted exception to the next-step bar for the cancelled and waiting lines, pointing to this decision. The PM must make the reversal signal in ASM-35 measurable (metric, where read, threshold, review date), list "a bare cancelled is tolerable at dinner time" as an assumption that can fail, and get the Legal Adviser's check of the cancelled line on a silence cancel (ASM-25); the line must not promise or imply a refund.
+- answered-by: acting
+- round: 4
+- applies-to: 2
+
+## Q18 — Which consequences of cancel on silence do you accept: states, exposure, Later items? · round 4, 7 of 10
+
+- question: Do you accept the three states, the customer's exposure and the four Later items that follow from cancel on silence?
+- scenario: Cancel on silence changes what candidate 1 had settled. (1) States: awaiting-answer, accepted, cancelled; a silence cancel is today's cancelled status, with the reason (no response), time and late answer as data on the order (D1); a late restaurant answer changes nothing; the cost is that a reader tells silence from a restaurant's no only by the reason on the order. (2) Exposure: the customer sees waiting, then yes or cancelled in today's words and is not told it was for silence; nothing new is shown to restaurant staff or support. (3) Later items, each needing a second repo: how long to wait; "the restaurant didn't respond" with a next step; the refresh-failure words; support seeing and reopening a silence-cancelled order from the console, so "support stepping in from the console" is deferred, not met.
+- example: "States: awaiting-answer, accepted, cancelled; a silence cancel is the cancelled status with reason, time and late answer on the order. Exposure: the customer sees today's lines. Later: wait time, 'didn't respond' with a next step, refresh-failure words, and support reopen from the console."
+- recommendation: A — Each follows from the shape and the budget already chosen, and the Later items carry named triggers.
+- rests-on: the tablet and console list only waiting orders [observed: Tech Lead MAN-2476]; the cancel reaches other readers as any cancel [observed: Q14]; the later items need a second repo [observed: Tech Lead MAN-2476, MAN-2485]
+- options:
+
+| option | text | pros | cons |
+|---|---|---|---|
+| **A** | Accept all three as written | One answer; keeps 1 repo | The brief's "support stepping in" and "told while waiting" are met only as today |
+| **B** | Accept some (name which, and what to change in the rest) | Decides each on its merits | The paper changes where you disagree |
+| **C** | Reject all: bring support's console step-in or the customer words into this phase | Meets more of the brief | A second repo; contradicts Q15 and Q16 |
+
+- raiser: product-manager
+- blocks: true
+- kind: domain-state
+- answer: A — all three accepted as written: three states (awaiting-answer, accepted, cancelled; silence is the cancelled status with reason, time and late answer on the order); the customer sees today's lines and is told nothing new; four Later items (wait time, "didn't respond" with a next step, refresh-failure words, support reopen from the console) with their triggers (ASM-35, ASM-17, ASM-31). The brief's "support stepping in from the console" is deferred, not met; customers are told no more than today; the support-reopen trigger has no signal if the contact log has no reason tag.
+- answered-by: acting
+- round: 4
+- applies-to: 2
+
+## Q19 — Is "customers need 'didn't respond' told apart from 'cancelled'" an accepted bet? (assumption ASM-35) · round 4, 8 of 10
+
+- question: Do you accept assumption ASM-35 as a risk, with a signal that would show it false?
+- scenario: Candidate 2 shows a silence-cancelled customer the same bare "Your order was cancelled." as one whose restaurant said no. If customers need to know the restaurant did not answer, or what to do next, contacts and abandoned orders stay high and candidate 1's customer words must be brought in (a second repo). Assumption ASM-35 is a behaviour bet only real use settles; it needs a measure and a threshold that would show it false.
+- example: "Assumption ASM-35 accepted-risk, confirm-by the Product Lead at release; shown false if more than 30% of silence-cancelled orders are followed by a customer contact in the 4 weeks after the switch (proposed, untested), read from support's contact log by the support lead; then the Later customer-words item is brought in."
+- recommendation: A — It is the only honest close for a bet real use settles, and its signal can fail; the threshold stays a placeholder until the baseline arrives.
+- rests-on: support's contact log can tell contacts about a silence-cancelled order from other contacts [none]; a bare "cancelled" is tolerable [assumed]
+- options:
+
+| option | text | pros | cons | closes |
+|---|---|---|---|---|
+| **A** | Accepted-risk, shown false if more than 30% of silence-cancelled orders are followed by a customer contact in the 4 weeks after the switch (proposed, untested), read from support's contact log by the support lead, reviewed by the Product Lead; then the Later customer-words item is brought in | The bet is explicit, can fail, and names who reads it and when | The 30% is a placeholder until support's baseline arrives; needs a contact reason tag or a manual tally | accepted-risk |
+| **B** | Accepted-risk with a different signal or threshold (name it) | Fits what support can measure | You supply a number nobody has | accepted-risk |
+| **C** | Refuted now: bring candidate 1's customer words into this phase | Safest for the customer | Contradicts Q15 to Q17 and the 1-repo budget | refuted |
+
+- raiser: product-manager
+- blocks: true
+- kind: assumption
+- answer: A — accepted-risk. Assumption ASM-35 is accepted, confirm-by the Product Lead at release; shown false if more than 30% of silence-cancelled orders are followed by a customer contact in the 4 weeks after the switch (proposed, untested), read from support's contact log by the support lead; then the Later customer-words item is brought in. The 30% is a placeholder until support's baseline arrives and is re-set against it at the 4-week review; the signal needs a contact reason tag or a manual tally, put on the switch-on checklist; the abandonment rate on silence-cancelled orders is a second reading with no threshold yet.
+- answered-by: acting
+- round: 4
+- applies-to: 2
+- evidence: assumed
+- shown_false_by: more than 30% of silence-cancelled orders followed by a customer contact in 4 weeks after the switch
