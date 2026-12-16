@@ -162,3 +162,122 @@ on-behalf-of: 0xbeefdead
 - applies-to: 1
 - evidence: assumed
 - checked-by: tech-lead — tiffin-restaurants subscriber and routes, tiffin-console orders list, tiffin-orders routes (MAN-2473, MAN-2476)
+
+## Q7 — The customer's own cancel · round 2, 1 of 4
+
+- question: What does a customer see when they cancel their own order while it is waiting for the restaurant?
+- scenario: Requirement REQ-17 and journey JRN-06 (step 3) say the customer "sees the cancel as they do today". Nothing in this PRD says what that is. Requirement REQ-09 and message MSG-03 say what a customer sees when an order becomes cancelled ("Your order was cancelled and will not be made", then order again or choose another restaurant). A cancelled order is one state (state STA-03) whoever cancels it, so the PRD must say whether a customer who cancelled themselves sees MSG-03 or something else. Left as it is, the build guesses a customer-visible message.
+- example: "REQ-17: when the customer cancels an order that is awaiting-answer, the order ends cancelled, the deadline stops applying, the customer sees MSG-03, and the order is never auto-rejected afterwards."
+- recommendation: A — The PRD already defines one state with one meaning, and A is the only option that adds no new words and needs no fact nobody has. B waits on a lookup, C adds copy for a case that is not the job.
+- rests-on: the customer can cancel a waiting order today [assumed]; the words the customer sees on their own cancel today are not known [assumed]; MSG-03 does not name who cancelled [observed: docs/prd/INIT-TIF-007/1.md, MSG-03]
+- options:
+
+| option | text | pros | cons |
+|---|---|---|---|
+| **A** | One message for the cancelled state: a customer who cancels sees MSG-03 as for any cancel; REQ-17 and JRN-06 cite MSG-03 instead of "as today". | One state, one wording; no new copy; Legal checks one sentence. | Changes today's screen if today's text differs; "does not say who cancelled" is a little odd to the person who did it. |
+| **B** | Keep today's text: the customer's own cancel keeps whatever the app says today, and the PRD names those words (the Tech Lead reads them first). | Nothing changes for a flow that works. | Two texts for one state; the PRD cannot be signed until someone reads today's words. |
+| **C** | New message: add a message for the customer's own cancel ("You cancelled your order. It will not be made.") with its next step. | Says exactly what happened to the person who did it. | New copy for a case this phase did not need; one more sentence for the Legal Adviser. |
+
+- raiser: product-manager
+- blocks: true
+- kind: user-visible
+- answer: A — a customer who cancels their own waiting order sees MSG-03, the same as for any cancel; REQ-17 and JRN-06 step 3 cite MSG-03 instead of "as they do today". The Tech Lead reads today's cancel screen and flags it if the words differ. (Product Lead, MAN-2481)
+- answered-by: acting
+- round: 2
+- applies-to: 1
+
+## Q8 — A guardrail that restaurants cannot move · round 2, 2 of 4
+
+- question: Which guardrail tells us the shape is not cancelling orders restaurants would have made, given that an auto-rejected order disappears from the restaurant's tablet?
+- scenario: The success measure's guardrail says "no more than 10% of auto-rejected orders answered by the restaurant within 10 minutes after the deadline (counted from data flow D1)", and the Later item for support reopen is to be revisited when that count shows restaurants answering late (assumption ASM-31). But the PRD itself says an auto-rejected order drops off the restaurant's tablet and staff cannot see it (the actors section, journey JRN-02 step 3; the Tech Lead found the tablet removes any order that is not waiting). So staff can answer late only in the short gap before their tablet refreshes. The count will read near zero whether or not restaurants are slow but open, so the guardrail cannot fail and the reopen trigger cannot fire. The acceptance-share guardrail and the 20% kill threshold are not affected.
+- example: "Guardrail: restaurant acceptance share no more than 5 points below baseline over the 4 weeks after the switch is on. Kill: auto-rejections over 20% of dinner-time orders for 2 consecutive weeks. A late restaurant answer is recorded on the order (REQ-04) but is not a measure, because staff cannot see an auto-rejected order. Support reopen is revisited if support contacts about auto-rejected orders show it is needed."
+- recommendation: A — It removes a number the design makes true by itself and keeps the two measures that can fail, without raising the budget. B is the honest fix for the measure but belongs to a later phase.
+- rests-on: the tablet removes any order that is not waiting [observed: Tech Lead, MAN-2476]; a support contact tag for "will my order be made" exists [assumed]; restaurants answer late often enough to need a reopen [assumed]
+- options:
+
+| option | text | pros | cons |
+|---|---|---|---|
+| **A** | Drop the late-answer guardrail. Keep the acceptance-share guardrail (no more than 5 points below baseline) and the kill threshold (auto-rejections over 20% of dinner-time orders for 2 weeks). The reopen item is revisited when support is contacted about auto-rejected orders (needs the reason tag, assumption ASM-17). Requirement REQ-04 still records a late answer, but it is not a measure. | Every remaining measure can fail; no repo added. | The reopen trigger depends on a contact tag nobody has confirmed exists. |
+| **B** | Make the late answer countable: the tablet keeps showing an auto-rejected order for 10 minutes so staff can still answer. | The guardrail means what it says. | A change in tiffin-restaurants, a fourth repo; breaks the budget (3 repos, 1 wave) and contradicts the Later list. |
+| **C** | Keep the guardrail as written and say it is weak: it will read near zero. | No change to the paper. | A measure that cannot fail looks like protection and gives none; customers could lose food restaurants would have made with no signal. |
+
+- raiser: product-manager
+- blocks: true
+- kind: success
+- answer: A — drop the late-answer guardrail; keep the acceptance-share guardrail and the 20% kill threshold; REQ-04 still records a late answer as data, not a measure; the support-reopen item in Later names ASM-17 (the support contact tag) as unconfirmed and says the reopen trigger has no signal if the tag cannot exist; B (showing auto-rejected orders on the tablet for 10 minutes) is named as the later-phase fix. (Product Lead, MAN-2482)
+- answered-by: acting
+- round: 2
+- applies-to: 1
+
+## Q9 — Orders already carrying a deadline when the switch or setting changes · round 2, 3 of 4
+
+- question: When the silence outcome is switched off, or the deadline setting is changed, what happens to orders that already carry a deadline?
+- scenario: Requirement REQ-16 says orders that already have a deadline keep it. Requirement REQ-07 says that with the silence outcome off an unanswered order stays awaiting-answer, and the rollback section says turning it off returns to today's behaviour. These disagree for an order placed before the switch is turned off: it carries a deadline, and the customer was told "You will hear from us within 5 minutes" (message MSG-01). The build would guess whether that order is still auto-rejected. The same gap exists if the deadline value is changed while orders wait. Turning the outcome off is the rollback if auto-rejection goes wrong, so the answer decides what a rollback does at dinner time.
+- example: "Requirement REQ-07: when the silence outcome is switched off, no order is auto-rejected, including an order that already carries a deadline; it stays awaiting-answer and the customer sees MSG-01 without a time. A changed deadline value applies only to orders that get a deadline after the change."
+- recommendation: A — The point of the off setting is to stop auto-rejection when it goes wrong, and B keeps it going. The cost of A is the state customers are in today.
+- rests-on: orders carrying a deadline exist at the moment of a switch-off [assumed]; the customer sees MSG-01 with a time while the outcome is on [observed: docs/prd/INIT-TIF-007/1.md, MSG-01]; the rollback is meant to return to today's behaviour [observed: docs/prd/INIT-TIF-007/1.md, nfr Rollback]
+- options:
+
+| option | text | pros | cons |
+|---|---|---|---|
+| **A** | Off means off: when the outcome is switched off, no order is auto-rejected, including orders that already carry a deadline; they stay awaiting-answer as today. A changed deadline value applies only to orders that get a deadline after the change. | The rollback stops auto-rejection at once; one rule. | Customers already told "within 5 minutes" are then left waiting as they are today. |
+| **B** | Deadlines already set stand: orders that carry a deadline are still auto-rejected at it after the switch is turned off; only orders without one stay waiting. | Customers get the answer they were promised. | The rollback keeps cancelling orders for up to the deadline length after it is pulled. |
+| **C** | Recompute: the switch and the setting apply to every waiting order at once (off removes deadlines; a new value restarts each deadline from the change). | One rule for all waiting orders. | A restarted deadline breaks the time customers were told; more to build and test. |
+
+- raiser: product-manager
+- blocks: true
+- kind: domain-state
+- answer: A — off means off: with the silence outcome off no order is auto-rejected, including orders that already carry a deadline; they stay awaiting-answer. A changed deadline value applies only to orders that get a deadline after the change and does not override the off switch. A customer already shown MSG-01 with a time keeps that text and may wait past it. (Product Lead, MAN-2483)
+- answered-by: acting
+- round: 2
+- applies-to: 1
+
+## Q10 — Closes for three new assumptions · round 2, 4 of 4
+
+- question: How should assumption ASM-30, assumption ASM-31 and assumption ASM-32 be closed?
+- scenario: The revised PRD added three assumptions that no question has covered. Assumption ASM-30: the customer's payment is handled outside the tiffin repos and its owner (named by the Product Lead) can say how payment is released on an order that ends unmade; the silence outcome stays off in production until then (requirement REQ-18). Assumption ASM-31: restaurants answer late, after an auto-rejection, often enough to need a support reopen; after Q8 its trigger is support contacts about auto-rejected orders, not a late-answer count. Assumption ASM-32: a customer can cancel an order today while it is awaiting an answer (requirement REQ-17 guards that case). A live PRD carries no open assumption at the gate, and an owner or outside party's answer that is not here yet is brought by the PM and waits in the decision packet.
+- example: "ASM-30 open (payment owner, named by the Product Lead, release); ASM-31 open (support lead, prd-gate); ASM-32 carried to grounding (Tech Lead): if false, REQ-17 is dropped and the deadline is the only way out of waiting."
+- recommendation: B — ASM-32 is a code fact the Tech Lead already has open; asking now costs one reply and removes a guess from two requirements. ASM-30 and ASM-31 are answers nobody has yet, so open with an owner is the only truthful close.
+- rests-on: the customer's payment is handled outside the tiffin repos [assumed]; support contacts about auto-rejected orders can be told apart [assumed]; the customer can cancel a waiting order today [assumed]
+- options:
+
+| option | text | pros | cons | closes |
+|---|---|---|---|---|
+| **A** | Recommended closes: ASM-30 open, the Product Lead names the payment owner and brings the answer; ASM-31 open for the support lead with the baseline; ASM-32 carried to grounding for the Tech Lead (if false, REQ-17 is dropped). | Each unknown has an owner and a stage; nothing invented. | The PRD cannot be signed until the payment owner and the support lead have answered; a wrong ASM-32 is caught only at grounding. | carried |
+| **B** | As A, but ASM-32 is checked now: the Tech Lead reads the customer app and the orders service today and confirms or refutes it before the round ends. | The paper is right before it is promoted; REQ-17 and the cancel message do not rest on a guess. | One more round trip. | open |
+| **C** | Go through the three one by one. | Full control. | Over the round's pace; three more questions. | open |
+
+- raiser: product-manager
+- blocks: false
+- kind: assumption
+- answer: B — ASM-30 open: the payment owner is outside the tiffin repos and unnamed; the Product Lead names them (Chief of Staff asked) and brings their answer to the decision packet; the silence outcome stays off (REQ-18) until then. ASM-31 open for the support lead, who brings the baseline of support contacts about auto-rejected orders before the PRD gate. ASM-32 checked now by the Tech Lead (customer app and orders service), confirmed or refuted before the round ends; if false REQ-17 is dropped. (Product Lead, MAN-2484)
+- answered-by: acting
+- round: 2
+- applies-to: 1
+- evidence: assumed
+
+## Q11 — Can a customer cancel while waiting? · round 2, 5 of 5
+
+- question: Can a customer cancel their own order today while it is still waiting for the restaurant, and what do they see when they do?
+- scenario: Assumption ASM-32 says a customer can cancel a waiting order today. Requirement REQ-17 and journey JRN-06 rest on it. The orders service cancel route (POST /orders/{id}/cancel, tiffin-orders/app/routes.py:52-55, which the Tech Lead read for MAN-2473) ends an order as cancelled, but nobody has said whether the customer app offers it to the customer, or what words it shows afterwards. If a customer cannot cancel, REQ-17 has nothing to guard and is dropped. If the words differ from message MSG-03, the owner decides whether that change is acceptable.
+- example: "Confirmed: the customer app order page offers Cancel while the order is placed (tiffin-customer-app/<file>:<line>) and calls POST /orders/{id}/cancel; afterwards it shows '<words>'."
+- recommendation: A — The Tech Lead holds the code and it costs one read; C leaves two requirements resting on a belief. The code decides between A and B, and the question is asked so the fact is read, not guessed.
+- rests-on: the orders service can end an order as cancelled [observed: tiffin-orders/app/routes.py:52-55, MAN-2473]; the customer app offers cancel while an order waits [assumed]; the words shown after a customer cancels [none]
+- options:
+
+| option | text | pros | cons | closes |
+|---|---|---|---|---|
+| **A** | Confirmed: a customer can cancel a waiting order today; say where (file, line) and the words shown afterwards. | REQ-17 and JRN-06 stand as written. | If the words differ from MSG-03, the owner is asked. | confirmed |
+| **B** | Refuted: a customer cannot cancel a waiting order today; say what they can do. | The paper is right before promotion. | REQ-17 and JRN-06 are dropped and the cancel row in the negative paths changes. | refuted |
+| **C** | Open: carried to grounding for the Tech Lead as it stands. | No work now. | REQ-17 and the cancel message rest on a guess until grounding. | open |
+
+- raiser: product-manager
+- blocks: false
+- kind: assumption
+- answer: B — refuted. A customer cannot cancel a waiting order from the customer app today: the order page shows one line of text and polls every 10 seconds, with no button or handler, and lib/orders.ts has only getOrder. Today's words: a placed order shows "We've sent your order to the restaurant." and a cancelled order shows "Your order was cancelled." (no follow-up, not MSG-03). The orders service cancel route moves PLACED or ACCEPTED to CANCELLED; which other repo calls it was not read. REQ-17 and JRN-06 have nothing to guard and are dropped, or rewritten as new work that adds a Cancel button (a scope decision). (Tech Lead, MAN-2485)
+- answered-by: acting
+- round: 2
+- applies-to: 1
+- evidence: none
+- asked-to: tech-lead
+- checked-by: tech-lead — tiffin-customer-app/app/orders/[id]/page.tsx:6-23, tiffin-customer-app/lib/orders.ts, tiffin-orders/app/routes.py:52-55 (MAN-2485)

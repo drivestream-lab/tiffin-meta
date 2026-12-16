@@ -11,52 +11,69 @@ actor: claude-code
 actor-type: agent
 model: claude-sonnet-5-5
 on-behalf-of: 0xbeefdead
+contributors: [mandate-test-2[bot]]
 ---
 
-# Readiness — INIT-TIF-007, round 1
+# Readiness — INIT-TIF-007, round 2
 
 ## impact
 
-tiffin-orders (deadline, status, timer), tiffin-common (shared status type), tiffin-customer-app (waiting, yes or no). tiffin-restaurants and tiffin-console are not changed; the Tech Lead found the tablet and the console ignore the new status (MAN-2476).
+tiffin-orders (deadline, status, timer), tiffin-common (shared status type), tiffin-customer-app (waiting, yes or no; its words change from today's two lines). tiffin-restaurants and tiffin-console are not changed.
 
 ## grounding
 
-Catalogue seams only: the catalogue lists no payments service, so the customer's payment sits outside these repos (Q2). The Tech Lead read the code for Q1 and Q4; nothing is mapped as-built here.
+Catalogue seams only: no payments service is in the catalogue, so the payment owner sits outside these repos (ASM-30). The Tech Lead read the customer app for Q11 (MAN-2485); nothing is mapped as-built here.
 
 ## questions
 
-Six questions this round, all answered (docs/readiness/INIT-TIF-007/questions.md). Q1: rejection does not refund (refuted, ASM-15). Q2: later, ship dark, replaces ASM-15. Q3: ASM-01 stays open, the support lead brings the baseline. Q4: three repos are enough, except for support reopen. Q5: support reopen is later. Q6 closes the remaining assumptions by group. OPQ-01 is settled by Q5. Open for the owner: ASM-01 and its baseline pair ASM-19 to ASM-24; Legal's view (ASM-25).
+Five questions this round, all answered (docs/readiness/INIT-TIF-007/questions.md); all five came from this round's scoring, none was asked in round 1. Q7: the customer's own cancel shows MSG-03 (moot after Q11). Q8: drop the late-answer guardrail, keep acceptance share and the 20% kill threshold. Q9: off means off, orders already carrying a deadline included. Q10: ASM-30 and ASM-31 stay open with owners, ASM-32 checked now. Q11: ASM-32 refuted, the customer app has no cancel. Every answer was given on the owner's behalf (acting) and goes to the owner in the decision packet before the gate. Open for the owner: ASM-01 to ASM-03 and ASM-17 to ASM-24 (baseline, support lead), ASM-11, ASM-12 and ASM-25 to ASM-27 (Legal Adviser), ASM-30 (payment owner, unnamed), ASM-31 (support lead).
 
 ## eval
 
 ### Candidate 1
 
-R1-R18: FAIL R5, R8, R12, R17 (all material). V3 should-fix, V4 critical, V5 should-fix. H1 critical. Material FAILs: 4. Critical: 2. Handover: no.
+R1 to R18: FAIL R5, R8, R12, R15, R16, R17 (all material). V3 critical, V4 critical, V5 should-fix. H1 critical. Material FAILs: 6. Critical: 3. Handover: no. Lint: `prd_lint` PASS.
 
-Findings that need the PRD revised (revise folds every answer):
-1. R8: ASM-15 is refuted; REQ-15, MSG-04 and REQ-07 take the Q2 answer (no payment action, no money sentence, silence outcome off in production until the payment owner confirms; success counted only once it is on).
-2. R5, R17, V3, V4, H1: Q5 moves CAP-05 and REQ-11 to REQ-14 to Later; JRN-04, E2, E3 and the STA-01 and STA-04 movers change; ASM-08 and ASM-28 restated.
-3. R12: orders awaiting an answer at release; a customer who cancels while waiting.
-4. V5: assumption ids cited in the summary, success-measure, MSG-04 and privacy.
-5. New: restaurant rejection, customer cancel and support cancel all end as cancelled today, so the new auto-rejected value needs its place in the shared status type (CTR-02).
+The round 1 failures are fixed: the payment ship-dark path, the console reopen move to Later, the status wording and the assumption ids now hold. What is left is new surface that the revision itself added (the customer cancel), a guardrail the design makes true, and an in-flight gap at the switch.
 
 ### Recommendation
 
 Revise candidate 1 (`/write-prd` revise). No rival is drafted before the candidate is handover yes.
 
+1. candidate 1 FAIL R5, R8, R16, R17, V3, V4 and H1: Q11 refuted ASM-32, so REQ-17, JRN-06, the customer-cancel row, the actors line, the STA-01 mover and the STA-03 meaning go; Q7's MSG-03 answer then applies to restaurant and support cancels alone.
+2. candidate 1 FAIL R15 and H1: Q8 drops the late-answer guardrail; keep acceptance share and the 20% kill threshold, record the late answer in REQ-04 as data only, and restate the reopen trigger on support contacts (ASM-17, ASM-31).
+3. candidate 1 FAIL R12 and V4: Q9 sets REQ-07 and REQ-16 so that with the outcome off no order is auto-rejected, including one that already carries a deadline.
+4. candidate 1 FAIL R8 and H1: ASM-15 must keep `kills_shape: true` in the manifest (it is the refuted kill assumption Q2 replaces, `bad-replaces`); ASM-32 refuted; ASM-30 and ASM-31 open with owners (Q10).
+5. candidate 1 FAIL V5 and V3: D1 cites a bare Q number; nfr Performance lacks a refresh duration (the app polls every 10 seconds); the customer app words change to MSG-01 and MSG-03.
+
 ## manifest
 ```json
 {
  "id": "INIT-TIF-007",
- "round": 1,
- "history": [],
+ "round": 2,
+ "history": [
+  {
+   "round": 1,
+   "action": "revise",
+   "failed": [
+    "R5",
+    "R8",
+    "R12",
+    "R17",
+    "V3",
+    "V4",
+    "V5",
+    "H1"
+   ]
+  }
+ ],
  "escalation": null,
  "sources": [
   {
    "artifact": "prd-candidate",
    "repo": "drivestream-lab/tiffin-meta",
    "path": "docs/prd/INIT-TIF-007/1.md",
-   "commit": "223a506cc07b4c2a0033ee8280032ff33f75e8a9",
+   "commit": "3e704cec186efe838eba5e10447b7ed1daa091ca",
    "status": "unsigned"
   },
   {
@@ -82,7 +99,9 @@ Revise candidate 1 (`/write-prd` revise). No rival is drafted before the candida
  "read": [
   "docs/prd/INIT-TIF-007/1.md",
   "docs/outline/INIT-TIF-007.md",
-  "config/service-catalog-drivestream-lab.yaml"
+  "config/service-catalog-drivestream-lab.yaml",
+  "docs/readiness/INIT-TIF-007/report.md",
+  "docs/readiness/INIT-TIF-007/questions.md"
  ],
  "candidates": [
   {
@@ -91,28 +110,28 @@ Revise candidate 1 (`/write-prd` revise). No rival is drafted before the candida
    "rows": {
     "R1": {
      "verdict": "PASS",
-     "quote": "job: \"A customer who has placed an order learns quickly whether the restaurant will make it, at dinner time too (PDC-01)\""
+     "quote": "job: \"A customer who has placed an order learns quickly whether the restaurant will make it, at dinner time too (PDC-01)\"; budget \"3 repos, 1 wave (PDC-03)\""
     },
     "R2": {
      "verdict": "PASS",
-     "quote": "CAP-01..CAP-06 each list REQs; REQ-01 to REQ-15 each cite a CAP"
+     "quote": "CAP-01 to CAP-06 each list REQs (CAP-06: REQ-15, REQ-18); every REQ cites a CAP"
     },
     "R3": {
      "verdict": "PASS",
-     "quote": "REQ-03: \"the order becomes auto-rejected, and its outcome, reason (no response) and time are recorded on the order (D1)\"; evidence type live"
+     "quote": "REQ-16: \"gets one counted from the moment of the switch (the full setting, 5 minutes unless changed)\"; evidence type live"
     },
     "R4": {
      "verdict": "PASS",
-     "quote": "REQ-08: \"how long they may wait at most\"; REQ-03 bound \"5 minutes (setting)\""
+     "quote": "REQ-08: \"how long they may wait at most\"; negative-paths CAP-01 waiting \"5 minutes (setting)\""
     },
     "R5": {
      "verdict": "FAIL",
-     "quote": "actors: \"Support staff: can accept, cancel or reopen from the console, and see the auto-rejection\"; Q4 (Tech Lead, MAN-2476): the console list is filtered to placed and orders accept allows only placed, so this pair is not possible; also absent: the customer cancelling while the order is awaiting-answer",
+     "quote": "actors: \"The customer: learns the outcome; may cancel while waiting\" and REQ-17; Tech Lead (MAN-2485): the customer app has no cancel button or handler, so this actor and action pair is not possible today",
      "material": true
     },
     "R6": {
      "verdict": "PASS",
-     "quote": "CTR-01 tiffin-orders -> tiffin-customer-app; CTR-02 tiffin-common -> tiffin-orders"
+     "quote": "CTR-01 tiffin-orders to tiffin-customer-app; CTR-02 tiffin-common to tiffin-orders"
     },
     "R7": {
      "verdict": "PASS",
@@ -125,28 +144,28 @@ Revise candidate 1 (`/write-prd` revise). No rival is drafted before the candida
     },
     "R7b": {
      "verdict": "PASS",
-     "quote": "Data flow D1: outcome, reason and time kept on the order; who can see it, retention and basis stated"
+     "quote": "Data flow D1: kept on the order in the orders service; who can see it, retention and basis stated"
     },
     "R8": {
      "verdict": "FAIL",
-     "quote": "ASM-15: \"Whether rejecting an order already refunds or releases the customer's payment is not known\" still status open; Q1 answered refuted (Tech Lead, MAN-2473) and Q2 replaces it",
+     "quote": "ASM-32 status \"carried to grounding\" while Q11 answered refuted (Tech Lead, MAN-2485); ASM-30 and ASM-31 have no close put to the owner before this round (now Q10)",
      "material": true
     },
     "R9": {
      "verdict": "PASS",
-     "quote": "OPQ-01: owner PM, blocking no, required-by prd-gate, default Later"
+     "quote": "open-questions: \"None.\""
     },
     "R10": {
      "verdict": "PASS",
-     "quote": "non-goals: Won't five brief items; Later reminders and console queue; \"Adjacent live PRD lines: none\""
+     "quote": "non-goals: five Won't items from the brief; Later: reminders, console queue, support reopen; \"Adjacent live PRD lines: none\""
     },
     "R11": {
      "verdict": "PASS",
-     "quote": "REQ-01: \"the order is awaiting-answer and carries a response deadline\"; no control, layout or storage named"
+     "quote": "REQ-01: \"the order is awaiting-answer and ... carries a response deadline\"; no control, layout or storage named"
     },
     "R12": {
      "verdict": "FAIL",
-     "quote": "requirements and negative-paths: absent for orders already awaiting an answer when the change goes live (no deadline, no state); absent for the customer cancelling while awaiting-answer",
+     "quote": "REQ-16: \"Orders that already have a deadline keep it\" vs REQ-07: \"With it off, an unanswered order stays awaiting-answer\" and nfr Rollback \"returns to today's behaviour\": the order in flight at a switch-off has no stated outcome (Q9)",
      "material": true
     },
     "R13": {
@@ -155,28 +174,30 @@ Revise candidate 1 (`/write-prd` revise). No rival is drafted before the candida
     },
     "R14": {
      "verdict": "PASS",
-     "quote": "JRN-02 has five numbered steps from the customer placing an order to payment handling; CAP-01 cites JRN-01, JRN-02"
+     "quote": "JRN-02 has five numbered steps from the customer placing an order to the message; CAP-06 cites JRN-02 and JRN-05"
     },
     "R15": {
-     "verdict": "PASS",
-     "quote": "success-measure: \"fall against the baseline by at least 50% (proposed, untested; the support lead sets the target at the PRD gate)\" carried from PDC-10"
+     "verdict": "FAIL",
+     "quote": "success.guardrail: \"no more than 10% of auto-rejected orders answered by the restaurant within 10 minutes after the deadline (counted from D1)\" vs actors: auto-rejected order \"drops off their tablet\" (Tech Lead, MAN-2476): the count reads near zero by design (Q8)",
+     "material": true
     },
     "R16": {
-     "verdict": "PASS",
-     "quote": "MSG-04: \"The restaurant didn't respond, so your order will not be made.\" Then order again or choose another restaurant"
+     "verdict": "FAIL",
+     "quote": "REQ-17: \"the customer sees the cancel as they do today\" and JRN-06 step 3: no MSG defines it; today the app shows \"Your order was cancelled.\" (MAN-2485), not MSG-03",
+     "material": true
     },
     "R17": {
      "verdict": "FAIL",
-     "quote": "STA-04 mover: \"the orders service at the deadline; support may reopen\"; STA-01 mover \"restaurant staff (accept or reject), the deadline passing, or support\"; Q5 moves support reopen to Later",
+     "quote": "STA-03: \"the restaurant said no, the customer cancelled, or support cancelled\" and STA-01 mover \"the customer cancelling\": the customer app has no cancel (MAN-2485), so the meaning and mover are not true today",
      "material": true
     },
     "R18": {
      "verdict": "PASS",
-     "quote": "SCP-01 and SCP-02 in; \"Later: restaurant tablet reminders; console queue and timer for support\"; budget 3 repos, 1 wave (PDC-03)"
+     "quote": "SCP-01 and SCP-02 in; Later names reminders, console queue and support reopen word for word; repos tiffin-orders, tiffin-common, tiffin-customer-app fit PDC-03"
     },
     "V1": {
      "verdict": "PASS",
-     "quote": "REQ-07: \"settings that can be changed without a rebuild\"; MSG-01 to MSG-08 give words, no component or layout",
+     "quote": "MSG-01 to MSG-07 give words, no component or layout",
      "severity": "none"
     },
     "V2": {
@@ -186,17 +207,17 @@ Revise candidate 1 (`/write-prd` revise). No rival is drafted before the candida
     },
     "V3": {
      "verdict": "FAIL",
-     "quote": "REQ-12 and REQ-11 \"support accepts an auto-rejected order from the console\" while OPQ-01 default: \"reopen to awaiting-answer (REQ-12) is then reached only if the console can already do it\": an either/or the build would guess",
-     "severity": "should-fix"
+     "quote": "REQ-17: \"sees the cancel as they do today\" (a dangling reference, spec would guess a customer-visible message); nfr Performance: \"plus the time to refresh the status\" has no duration",
+     "severity": "critical"
     },
     "V4": {
      "verdict": "FAIL",
-     "quote": "constraints: \"Nothing is built in tiffin-restaurants or tiffin-console\" vs JRN-04 step 1 \"Support sees an order marked auto-rejected in the console\" and REQ-11 to REQ-14; the Tech Lead found the console never lists a non-placed order (MAN-2476)",
+     "quote": "actors: \"may cancel while waiting\" and STA-01 mover \"the customer cancelling\" vs the customer app with no cancel (MAN-2485); REQ-07 off \"stays awaiting-answer\" vs REQ-16 \"keep it\" (Q9)",
      "severity": "critical"
     },
     "V5": {
      "verdict": "FAIL",
-     "quote": "summary: \"the Tech Lead confirms whether rejection already refunds (ASM-08, kill assumption)\" but ASM-08 is the tablet and console assumption and the refund one is ASM-15; success-measure cites ASM-09 and ASM-10 for the baseline, which are ASM-17 and ASM-19; MSG-04 and privacy cite ASM-11 and ASM-12 for wording and D1, which are ASM-25 and ASM-27",
+     "quote": "data flow D1: \"Decided in PDC-08 (Q6 of the outline)\" cites a walk-time paper by a bare Q number",
      "severity": "should-fix"
     },
     "V6": {
@@ -206,7 +227,7 @@ Revise candidate 1 (`/write-prd` revise). No rival is drafted before the candida
     },
     "H1": {
      "verdict": "FAIL",
-     "quote": "manifest exposures E3 \"support sees the order marked auto-rejected\" (audience internal) vs prose JRN-04 and the console listing only placed orders (MAN-2476); E2 \"restaurant staff see the order auto-rejected\" vs tablet drops any non-placed order; STA-04 manifest mover \"support may reopen\"; ASM-15 manifest status open vs Q1 refuted",
+     "quote": "manifest assumptions ASM-32 status \"carried\" vs Q11 refuted; ids.states STA-01 mover \"the customer cancelling\" and STA-03 \"the customer cancelled\" vs prose of the customer app; manifest assumptions ASM-15 kills_shape false though the outline and candidate round 1 had it true and Q1 called it a kill assumption (Q2 replaces it); success.guardrail late answers vs actors \"drops off their tablet\"",
      "severity": "critical"
     }
    },
@@ -217,23 +238,11 @@ Revise candidate 1 (`/write-prd` revise). No rival is drafted before the candida
      "holds": true,
      "prose_id": "REQ-09",
      "quote": "REQ-09: auto-rejected says the restaurant didn't respond"
-    },
-    {
-     "what": "restaurant staff see the order auto-rejected for no response (E2)",
-     "holds": false,
-     "prose_id": "ASM-08",
-     "quote": "ASM-08: the tablet can show an auto-rejected status without a code change; Tech Lead (MAN-2476): the tablet removes any order not placed, so staff see nothing"
-    },
-    {
-     "what": "support sees the order marked auto-rejected (E3)",
-     "holds": false,
-     "prose_id": "JRN-04",
-     "quote": "JRN-04 step 1: Support sees an order marked auto-rejected in the console; the console list is filtered to placed (MAN-2476)"
     }
    ],
    "data_checks": [
     {
-     "data": "order outcome, reason and time, reopen and late answer (D1)",
+     "data": "order outcome, reason and time, and a late answer (D1)",
      "to": "server-store",
      "holds": true,
      "prose_id": "PDC-08",
@@ -246,25 +255,25 @@ Revise candidate 1 (`/write-prd` revise). No rival is drafted before the candida
      "id": "STA-01",
      "holds": false,
      "prose_id": "STA-01",
-     "quote": "mover: restaurant staff, the deadline passing, or support; support cannot move an order in this phase (Q5)"
+     "quote": "mover: restaurant staff, the customer cancelling, the deadline passing; the customer app has no cancel (MAN-2485)"
     },
     {
      "id": "STA-02",
      "holds": true,
      "prose_id": "STA-02",
-     "quote": "STA-02 accepted: the restaurant said yes; REQ-02 uses it so"
+     "quote": "STA-02 accepted: the restaurant said yes; REQ-02 and MSG-02 use it so"
     },
     {
      "id": "STA-03",
-     "holds": true,
+     "holds": false,
      "prose_id": "STA-03",
-     "quote": "STA-03 rejected: the restaurant said no; MSG-03 uses it so"
+     "quote": "meaning: the restaurant said no, the customer cancelled, or support cancelled; the customer cannot cancel today (MAN-2485)"
     },
     {
      "id": "STA-04",
-     "holds": false,
+     "holds": true,
      "prose_id": "STA-04",
-     "quote": "mover: the orders service at the deadline; support may reopen; Q5 defers reopen"
+     "quote": "STA-04 auto-rejected: the deadline passed with no answer; REQ-03 and MSG-04 use it so"
     }
    ],
    "pending_decisions": []
@@ -277,22 +286,27 @@ Revise candidate 1 (`/write-prd` revise). No rival is drafted before the candida
   "reasons": [
    {
     "id": "1",
-    "text": "candidate 1 FAIL R8 and R17: kill assumption ASM-15 is refuted (Q1) and its replacement is decided (Q2: later, ship dark); REQ-15, MSG-04, REQ-07 and ASM-15 must carry it",
+    "text": "candidate 1 FAIL R5, R8, R16, R17, V3, V4 and H1: Q11 refuted ASM-32 (the customer app has no cancel), so REQ-17, JRN-06, the customer-cancel row of the negative paths, the actors line, the STA-01 mover and the STA-03 meaning go; Q7's MSG-03 answer then applies to the restaurant and support cancel alone",
     "candidate": 1
    },
    {
     "id": "2",
-    "text": "candidate 1 FAIL R5, R17, V4 and H1: Q5 moves support reopen to Later, so JRN-04, CAP-05, REQ-11 to REQ-14, exposures E2 and E3 and the STA-04 mover change",
+    "text": "candidate 1 FAIL R15 and H1: Q8 drops the late-answer guardrail; keep acceptance share and the 20% kill threshold, record the late answer in REQ-04 as data only, and restate the support-reopen Later trigger on support contacts about auto-rejected orders (ASM-17, ASM-31)",
     "candidate": 1
    },
    {
     "id": "3",
-    "text": "candidate 1 FAIL R12: orders already awaiting an answer at release, and a customer who cancels while waiting, have no stated behaviour",
+    "text": "candidate 1 FAIL R12 and V4: Q9 sets REQ-07 and REQ-16 so that with the outcome off no order is auto-rejected, including one that already carries a deadline, and a changed deadline value applies only to orders that get a deadline after the change",
     "candidate": 1
    },
    {
     "id": "4",
-    "text": "candidate 1 FAIL V5: the prose cites the wrong assumption ids (refund ASM-08 should be ASM-15; baseline ASM-09 and ASM-10; wording ASM-11 and ASM-12)",
+    "text": "candidate 1 FAIL R8 and H1: ASM-15 must keep kills_shape true in the manifest (the refuted kill assumption Q2 replaces, bad-replaces); ASM-32 is refuted and ASM-30 and ASM-31 are open with owners (Q10); the payment owner is not named and the support baseline is not in, so the PRD stays unsigned on both",
+    "candidate": 1
+   },
+   {
+    "id": "5",
+    "text": "candidate 1 FAIL V5 and V3: D1 cites the outline by a bare Q number, and nfr Performance has no duration for the refresh (the customer app polls every 10 seconds, MAN-2485); also the customer app words today (\"We've sent your order to the restaurant.\", \"Your order was cancelled.\") change to MSG-01 and MSG-03, which the PRD should say",
     "candidate": 1
    }
   ]
