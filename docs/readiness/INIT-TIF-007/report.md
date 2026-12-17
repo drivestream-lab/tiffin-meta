@@ -14,7 +14,7 @@ on-behalf-of: 0xbeefdead
 contributors: [mandate-test-2[bot]]
 ---
 
-# Readiness — INIT-TIF-007, round 6
+# Readiness — INIT-TIF-007, round 7
 
 ## impact
 
@@ -26,9 +26,9 @@ Catalogue seams only: tiffin-couriers and tiffin-restaurants read order-events; 
 
 ## questions
 
-Round 6 is a bookkeeping re-read of candidate 2 after write-prd round 3 (commit ce088bacee8b); no requirement changed and no question is asked. The loop is past its cap, so any question would be an escalation, and none is needed: the facts say owner-decides. Q20 (ASM-36 and ASM-37): the owner chose A, so ASM-36 is accepted-risk with the 30% signal of ASM-35 and ASM-37 is carried to grounding; the candidate now carries both. Q21 (promote): the owner chose candidate 2 and gave no reason of their own.
+Round 7 judges the owner's answers in the decision packet (decisions.md, resolved by the owner, every answer answered-by: owner). No question is asked: the loop is past its cap and the owner has answered. Confirmed as provisional, nothing to fold: Q1, Q2, Q4, Q8. Changed by the owner: Q5 (budget, root: 3 repos, 1 wave against candidate 2's 1 repo), Q3 and Q27 (support reopen to Later, then dropped), Q7 (reconciled: cancel on silence stands), Q12 (new customer-cancel message), Q13, Q14 (recompute), Q15/Q16 (ASM-32 confirmed against the Tech Lead's code read), Q20 B (new words in the app), Q24 B (trigger not named), Q28 A (kill threshold). A changed root reshapes, so the next step is reshape, not promote.
 
-In plain words, for the owner: the person is a customer who has ordered and is waiting. The phase builds, in the orders service only, a 5-minute deadline: if the restaurant says nothing, the order is cancelled and the customer sees the app's own "Your order was cancelled." It ships switched off in production until the payment owner says how a customer's money is released. Still assumed: that silence at dinner time is common (no figures yet), that customers tolerate a bare cancelled line (a 30% contact signal would show otherwise), and that the orders service returns exactly "accepted". Set aside: telling the customer how long to wait or why (Later, candidate 1 does it at the cost of three repos), support seeing and reopening a cancelled order (Later), and anything about payment (out of scope).
+In plain words, for the owner: your answers mix two shapes. Cancel on silence with no app change (Q4, Q17, Q21, Q22) cannot also carry new words and a customer cancel in the app (Q12, Q16, Q20), and a 3-repo budget (Q5) is not the 1-repo shape. Three claims clash with what the Tech Lead read: ASM-30 (payment inside the tiffin repos) and ASM-32 (a customer can cancel today). The kill threshold of 20% unanswered would fire on day one given your own figure of about 20%. No refund exists in code and no payment owner is named, so no customer line may promise a refund yet.
 
 ## eval
 
@@ -68,7 +68,7 @@ Both candidates are handover yes and the owner chose candidate 2 (Q21). Q12 to Q
 ```json
 {
  "id": "INIT-TIF-007",
- "round": 6,
+ "round": 7,
  "history": [
   {
    "round": 1,
@@ -121,6 +121,11 @@ Both candidates are handover yes and the owner chose candidate 2 (Q21). Q12 to Q
    "failed": [
     "V5"
    ]
+  },
+  {
+   "round": 6,
+   "action": "owner-decides",
+   "failed": []
   }
  ],
  "escalation": null,
@@ -165,12 +170,13 @@ Both candidates are handover yes and the owner chose candidate 2 (Q21). Q12 to Q
   }
  ],
  "read": [
+  "config/service-catalog-drivestream-lab.yaml",
+  "docs/outline/INIT-TIF-007.md",
   "docs/prd/INIT-TIF-007/1.md",
   "docs/prd/INIT-TIF-007/2.md",
-  "docs/outline/INIT-TIF-007.md",
-  "config/service-catalog-drivestream-lab.yaml",
-  "docs/readiness/INIT-TIF-007/report.md",
-  "docs/readiness/INIT-TIF-007/questions.md"
+  "docs/readiness/INIT-TIF-007/decisions.md",
+  "docs/readiness/INIT-TIF-007/questions.md",
+  "docs/readiness/INIT-TIF-007/report.md"
  ],
  "candidates": [
   {
@@ -536,17 +542,32 @@ Both candidates are handover yes and the owner chose candidate 2 (Q21). Q12 to Q
   "rival_shape": "cancel on silence: tiffin-orders alone cancels an order whose deadline passes with no answer, using today's cancelled status; no new shared status value, no customer app change"
  },
  "recommend": {
-  "action": "owner-decides",
+  "action": "reshape",
   "n": null,
   "reasons": [
    {
     "id": "1",
-    "text": "candidates 1 and 2 are both handover yes (R1 to R18, V1 to V6, H1 all PASS, round 6), so the promote question was asked (Q21)",
+    "text": "candidate 2 is budgeted at 1 repo and 1 wave (PDC-03), and the owner answered the budget root Q5 with C, 3 repos and 1 wave (decisions.md Q5); a changed root reshapes",
     "candidate": 2
    },
    {
     "id": "2",
-    "text": "Q12 to Q19 and the round 1 and 2 questions on candidate 1 were answered acting for the owner and have no owner's answer in the packet yet (decisions.md)",
+    "text": "candidate 2 REQ-09 and MSG-03 keep today's cancelled line with no app change, but the owner answered Q20 B, new words in the app (decisions.md Q20), and Q12 C, a new message for the customer's own cancel; the shape (Q4 A, no app change) and the words disagree",
+    "candidate": 2
+   },
+   {
+    "id": "3",
+    "text": "candidate 2 ASM-32 is refuted (no cancel in the customer app), but the owner confirmed it (Q16 A, Q15 C) with no file or line; REQ-17 and JRN-06 cannot both hold",
+    "candidate": 2
+   },
+   {
+    "id": "4",
+    "text": "candidate 2 ASM-30 payment dependency and PDC-13 ship dark rest on a payment owner; the owner refuted ASM-30 against the Tech Lead's read (Q15 C) and wants a refund line (Q11) that is out of scope in the brief",
+    "candidate": 2
+   },
+   {
+    "id": "5",
+    "text": "candidate 2 kill threshold of 20% of dinner-time orders (Q28 A) is below the owner's own figure of about 20% unanswered today (Q11 note), so it fires on day one",
     "candidate": 2
    }
   ]
@@ -560,52 +581,7 @@ Both candidates are handover yes and the owner chose candidate 2 (Q21). Q12 to Q
  "red_team_skip": null,
  "handoff": {
   "stage": "run-readiness",
-  "outcome": "needs-input"
- },
- "folds": [
-  {
-   "q": "Q13",
-   "option": "A",
-   "change": "MSG-02 is the app's existing accepted line, \"The restaurant is making your food.\"; assumption ASM-33 is confirmed on that line (tiffin-customer-app/app/orders/[id]/page.tsx:7).",
-   "targets": [
-    "MSG-02",
-    "ASM-33"
-   ],
-   "closes": [],
-   "new": []
-  },
-  {
-   "q": "Q14",
-   "option": "A",
-   "change": "ASM-34 is confirmed: tiffin-couriers ignores every event except order.ready and tiffin-restaurants clears the order on any event that is not placed, so a cancel no restaurant staff made is handled as any cancel.",
-   "targets": [
-    "ASM-34"
-   ],
-   "closes": [],
-   "new": []
-  },
-  {
-   "q": "Q19",
-   "option": "A",
-   "change": "ASM-35 is accepted-risk, confirm-by the Product Lead at release, shown false if more than 30% of silence-cancelled orders are followed by a customer contact in the 4 weeks after the switch (proposed, untested), read from support's contact log; the reason tag or manual tally is on the switch-on checklist (REQ-18).",
-   "targets": [
-    "ASM-35",
-    "REQ-18"
-   ],
-   "closes": [],
-   "new": []
-  },
-  {
-   "q": "Q20",
-   "option": "A",
-   "change": "ASM-36 becomes accepted-risk, confirm-by the Product Lead at release, shown false by more than 30% of silence-cancelled orders followed by a customer contact in the 4 weeks after the switch (the same signal as ASM-35); ASM-37 stays carried to grounding for the Tech Lead, with its if_false kept.",
-   "targets": [
-    "ASM-36",
-    "ASM-37"
-   ],
-   "closes": [],
-   "new": []
-  }
- ]
+  "outcome": "reshape"
+ }
 }
 ```
