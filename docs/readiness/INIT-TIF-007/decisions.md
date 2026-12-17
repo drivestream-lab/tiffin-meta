@@ -15,7 +15,7 @@ on-behalf-of: 0xbeefdead
 
 # Decisions — INIT-TIF-007
 
-- status: awaiting-owner
+- status: resolved
 - cycle: 2
 - checked-at: 2026-12-17T12:08:33Z
 
@@ -769,7 +769,8 @@ on-behalf-of: 0xbeefdead
 - raiser: product-manager
 - blocks: true
 - kind: problem-evidence
-- answer: 
+- answer: B — No trigger; go on because dinner-time support load is already beyond capacity.
+- answered-by: owner
 - round: 2
 - applies-to: 2
 - from: outline Q2
@@ -793,7 +794,8 @@ on-behalf-of: 0xbeefdead
 - raiser: product-manager
 - blocks: true
 - kind: assumption
-- answer: 
+- answer: A — Overridden by you: record the problem as assumed from the support lead's account and your declared figures; the data file is brought after release and the figures re-set from it.
+- answered-by: owner
 - round: 2
 - applies-to: 2
 - from: outline Q1
@@ -818,7 +820,8 @@ on-behalf-of: 0xbeefdead
 - raiser: product-manager
 - blocks: true
 - kind: domain-state
-- answer: 
+- answer: A — Accept three states (awaiting-answer, accepted, cancelled), E1, E2, D1 and the four Later items as written.
+- answered-by: owner
 - round: 2
 - applies-to: 2
 - from: outline Q4
@@ -842,7 +845,8 @@ on-behalf-of: 0xbeefdead
 - raiser: product-manager
 - blocks: true
 - kind: success
-- answer: 
+- answer: A — Use the measures as written, with 50%, 5 points and 10% as declared placeholders re-set from the baseline after release.
+- answered-by: owner
 - round: 2
 - applies-to: 2
 - from: outline Q8
@@ -866,7 +870,8 @@ on-behalf-of: 0xbeefdead
 - raiser: product-manager
 - blocks: true
 - kind: assumption
-- answer: 
+- answer: A — Accepted-risk: accept the risk with a signal that can fail: more than 30% of silence-cancelled orders followed by a customer contact in 4 weeks (placeholder), read by the support lead and reviewed by the Product Lead.
+- answered-by: owner
 - round: 2
 - applies-to: 2
 - from: outline Q9
