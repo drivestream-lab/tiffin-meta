@@ -14,61 +14,63 @@ on-behalf-of: 0xbeefdead
 contributors: [mandate-test-2[bot]]
 ---
 
-# Readiness — INIT-TIF-007, round 7
+# Readiness — INIT-TIF-007, round 8
 
 ## impact
 
-Candidate 2 builds in tiffin-orders only (deadline, cancel at it, reason, time and late answer on the order, a switch). tiffin-common, tiffin-customer-app, tiffin-restaurants, tiffin-console and tiffin-couriers are not changed. Candidate 1 changes tiffin-orders, tiffin-common and tiffin-customer-app.
+Candidate 2 builds in tiffin-orders only: a response deadline, the cancel at it, the reason, time and any late answer kept on the order, and a switch that is off at release. tiffin-common, tiffin-customer-app, tiffin-restaurants, tiffin-console and tiffin-couriers are not changed. Candidate 1 (auto-timeout) changes tiffin-orders, tiffin-common and tiffin-customer-app and is stale after the reshape.
 
 ## grounding
 
-Catalogue seams only: tiffin-couriers and tiffin-restaurants read order-events; no payments service is in the catalogue (ASM-30). Nothing is mapped as-built here; ASM-13, ASM-14, ASM-07, ASM-29 and ASM-37 are carried to grounding for the Tech Lead.
+Catalogue seams only: tiffin-couriers and tiffin-restaurants read order events; no payments service is in the catalogue (ASM-30). Nothing is mapped as-built here. ASM-07, ASM-13, ASM-14, ASM-29, ASM-37, ASM-39 and ASM-40 are carried to grounding for the Tech Lead.
 
 ## questions
 
-Round 7 judges the owner's answers in the decision packet (decisions.md, resolved by the owner, every answer answered-by: owner). No question is asked: the loop is past its cap and the owner has answered. Confirmed as provisional, nothing to fold: Q1, Q2, Q4, Q8. Changed by the owner: Q5 (budget, root: 3 repos, 1 wave against candidate 2's 1 repo), Q3 and Q27 (support reopen to Later, then dropped), Q7 (reconciled: cancel on silence stands), Q12 (new customer-cancel message), Q13, Q14 (recompute), Q15/Q16 (ASM-32 confirmed against the Tech Lead's code read), Q20 B (new words in the app), Q24 B (trigger not named), Q28 A (kill threshold). A changed root reshapes, so the next step is reshape, not promote.
-
-In plain words, for the owner: your answers mix two shapes. Cancel on silence with no app change (Q4, Q17, Q21, Q22) cannot also carry new words and a customer cancel in the app (Q12, Q16, Q20), and a 3-repo budget (Q5) is not the 1-repo shape. Three claims clash with what the Tech Lead read: ASM-30 (payment inside the tiffin repos) and ASM-32 (a customer can cancel today). The kill threshold of 20% unanswered would fire on day one given your own figure of about 20%. No refund exists in code and no payment owner is named, so no customer line may promise a refund yet.
+Round 8 judged candidate 2 on the reshaped outline (f3498bd) and the owner's round 7 answers. The loop is past its cap of 5 rounds, so the only question put to the owner was the escalation, Q22; the owner first answered accept, then answered B on the lettered card: extend once (in person). The Product Lead, asked as advice on MAN-2517, answered C on assumption ASM-38 (the silence switch has no payment gate; accepted, with the support lead routing "charged for a cancelled order" contacts to the Product Lead until a payment owner exists, a tripwire that turns the switch off on a real report, and the "will I be charged" contact count reported at the first review after the go). That answer is not a logged answer (a capped loop takes only the owner's in-person answers); it goes to the owner as advice with the packet, and ASM-38 stays open for the owner and the Product Lead at the PRD gate.
 
 ## eval
 
+### Judgement of the two things the handoff asked about
+
+- The second guardrail reading (no more than 10% of silence-cancelled orders answered within 10 minutes after the deadline) is weak by the paper's own account (PDC-18): a silence-cancelled order drops off the tablet, so the count reads near zero whatever restaurants do. It is carried word for word from the owner's outline answer (outline Q8 A), so it stays under rule 8 and does not fail R15. My judgement: it is not worth keeping as a guardrail, because a green reading proves nothing; the acceptance-share reading is the one that can fail. Dropping it needs the owner's word, so it is flagged for the Product Lead at the gate, not changed here.
+- The kill line ("more than 10 points above the measured dinner-time baseline for 2 weeks") is carried from the owner (outline Q7 A). It detects restaurants answering less than the baseline, not the harm the paper names (cancelling orders restaurants would have made). Noted only: a carried decision I think is weak is a reshape reason, not a re-ask.
+
 ### Candidate 1
 
-Unchanged since the last round (commit c547fc5, file at afa247c): R1 to R18, V1 to V5 and H1 all PASS, `prd_lint` PASS. Material FAILs 0. Critical 0. Handover: yes.
+Stale. `prd_lint` fails it (scope-lost; 31 outline-assumption-lost). R1 FAIL (3 repos against the outline's 1), R8 FAIL, R15 FAIL (kill 20% against the outline's 10 points), R17 FAIL (four states against three), R18 FAIL; V4 critical. Material FAILs 5. Critical 1. Handover: no.
 
 ### Candidate 2
 
-`prd_lint` PASS. Material FAILs: 0. Critical: 0. Handover: yes. The round 4 Critical findings are fixed: V4 (ASM-13 now says cancelled; the size note is 12 requirements over 5 capabilities) and H1 (ASM-29 no longer cites a new value or CTR-02). V3 is fixed (REQ-07 picks environment variables and a restart; the failed refresh is stated as unchanged). R16 passes on the accepted exception of PDC-27 with its signal (ASM-35, ASM-36); the Legal Adviser's check of the cancelled line on a silence cancel is still open (ASM-25) and must neither promise nor imply a refund.
-
-Round 3 of the author's revise fixed the V5 should-fix: PDC-18 and PDC-19 now say silence-cancelled, and candidate 1 is named only to compare shapes. V5 is PASS.
-
-One lint finding stays, and it is lint-only: `re-asked` — Q12 asks assumption ASM-05 again for candidate 2 although Q4 settled it for candidate 1. The shape changes the repo count from three to one, so Q12 asked a different fact; it is answered with the Tech Lead's source (MAN-2493) and ASM-05 is confirmed. Candidate 2's `reopens` does not list ASM-05 and ASM-06 because `prd_lint` refuses a reopen of an assumption that is not open (bad-reopen), and both are confirmed. The Product Lead ruled to ship without them (MAN-2507). Q12 is not asked again. If this comes back blocking, it goes to the Product Lead with the finding text.
+`prd_lint` PASS. R15 FAIL: the success measure counts "customer contacts about the outcome of a dinner-time order" (two kinds, including contacts about a silence-cancelled order whatever the question), where the outline counts "customer contacts asking whether their order will be made" (outline thresholds, Q8). Every other row passes with the quotes in the manifest. Material FAILs 1. Critical 0. Handover: no. The owner extended the loop once at the cap (Q22 B); R15 is to be fixed in the revise, not accepted.
 
 ### Comparison
 
 | | Candidate 1 | Candidate 2 |
 |---|---|---|
 | Shape | auto-timeout, new auto-rejected status and new words | cancel on silence, today's cancelled status |
-| Budget | 3 repos, 1 wave | 1 repo, 1 wave |
-| What the customer is told | how long to wait, "didn't respond", what to do next | today's three lines; wait time and next step Later |
-| Handover | yes | yes |
+| Budget | 3 repos, 1 wave (outline now 1 repo) | 1 repo, 1 wave |
+| Material FAILs | 5 | 1 (R15) |
+| Handover | no | no (R15) |
 
 ### red-team
 
-Kept from round 3 (the rival is candidate 2, drafted). The rival does the same job, removes the new shared status value, the app change and its new words, and fits 1 repo and 1 wave. What it gives up is told in ASM-35 and ASM-36.
+Kept from round 3: the rival is candidate 2, which does the same job as candidate 1, removes the new shared status value, the customer app change and its new words, and fits 1 repo and 1 wave.
 
 ### Recommendation
 
-Both candidates are handover yes and the owner chose candidate 2 (Q21). Q12 to Q19 and the earlier questions were answered acting and have no owner's answer yet, so the next step is the owner resolving the decision packet (docs/readiness/INIT-TIF-007/decisions.md) before the gate.
+Revise candidate 2 (`/write-prd` revise) in the one extra round the owner granted.
 
-1. candidates 1 and 2 are both handover yes, so the promote question was asked and answered (Q21, candidate 2).
-2. the questions answered acting for the owner (Q1 to Q19) have no owner's answer in the packet yet.
+1. candidate 2 R15 fails: its success measure counts contacts about the outcome of a dinner-time order, two kinds, where the outline's words count contacts asking whether the order will be made. The fix is to carry the outline's words, or to put the wider count to the owner as one question in the extra round; the PM does not widen it alone.
+2. candidate 2 keeps the owner's cycle 1 packet answers (the changed Q5 budget, Q20 words and the rest) only through the reshaped outline: its decisions carry no `source_stage: owner` record of them, so `readiness_lint` reads them as unfolded and asks for a reshape. The outline (f3498bd) already carries them, so a second reshape would only repeat it; the revise adds them as owner decisions, each marked replaced by its outline decision. I judge that check right about the gap and wrong about the remedy.
+3. candidate 1 is handover no after the reshape (R1, R8, R15, R17, R18), so the revise goes to candidate 2.
+
+Answers recorded this round and folded by the revise: Q23 B (assumption ASM-38 closes overridden by the owner, with the Product Lead as the named contact for "charged for a cancelled order" reports, recorded in the go checklist of requirement REQ-18); Q24 (the owner does not wait for the baseline: the figures and thresholds stay declared placeholders, re-set after release; the PRD's "the PM does not sign on placeholders alone" no longer holds); Q25 A (ASM-46, ASM-47, ASM-57 and ASM-58 stay open at their defaults).
 
 ## manifest
 ```json
 {
  "id": "INIT-TIF-007",
- "round": 7,
+ "round": 8,
  "history": [
   {
    "round": 1,
@@ -126,29 +128,43 @@ Both candidates are handover yes and the owner chose candidate 2 (Q21). Q12 to Q
    "round": 6,
    "action": "owner-decides",
    "failed": []
+  },
+  {
+   "round": 7,
+   "action": "reshape",
+   "failed": [
+    "R5",
+    "R15",
+    "R16"
+   ]
   }
  ],
- "escalation": null,
+ "escalation": {
+  "q": "Q22",
+  "choice": "extend",
+  "why": "The owner extends once: the failing rows fell to one (R15) and the fix is one decision about the counted thing; the owner answered B on the lettered card.",
+  "extra_rounds": 1
+ },
  "sources": [
   {
-   "artifact": "prd-candidate",
+   "artifact": "outline",
    "repo": "drivestream-lab/tiffin-meta",
-   "path": "docs/prd/INIT-TIF-007/1.md",
-   "commit": "c547fc5d1ed9dbc8020b1e01f5c2953d19b01aac",
+   "path": "docs/outline/INIT-TIF-007.md",
+   "commit": "f3498bd9d1218b836237ae6e4b3fd9764ea1c8c0",
    "status": "unsigned"
   },
   {
    "artifact": "prd-candidate",
    "repo": "drivestream-lab/tiffin-meta",
    "path": "docs/prd/INIT-TIF-007/2.md",
-   "commit": "ce088bacee8be56762f62710b254bf878b639742",
+   "commit": "10095504706e682f94ed085cdda26f2df8fd04e0",
    "status": "unsigned"
   },
   {
-   "artifact": "outline",
+   "artifact": "prd-candidate",
    "repo": "drivestream-lab/tiffin-meta",
-   "path": "docs/outline/INIT-TIF-007.md",
-   "commit": "48db94660c5868d13fc08dea3f04a76058ab15bd",
+   "path": "docs/prd/INIT-TIF-007/1.md",
+   "commit": "afa247cdb8a9f97556622e72b69b62316701b592",
    "status": "unsigned"
   }
  ],
@@ -181,129 +197,128 @@ Both candidates are handover yes and the owner chose candidate 2 (Q21). Q12 to Q
  "candidates": [
   {
    "n": 1,
-   "handover": "yes",
+   "handover": "no",
    "rows": {
-    "R1": {
-     "verdict": "PASS",
-     "quote": "job: \"A customer who has placed an order learns quickly whether the restaurant will make it, at dinner time too (PDC-01)\"; budget \"3 repos, 1 wave (PDC-03)\""
-    },
     "R2": {
      "verdict": "PASS",
-     "quote": "CAP-01 to CAP-06 each list REQs (CAP-06: REQ-15, REQ-18); every REQ cites a CAP"
+     "quote": "candidate 1 (3-repo auto-timeout, read blind): the row holds as in round 7; unchanged file at afa247c, no finding from prd_lint on it"
     },
     "R3": {
      "verdict": "PASS",
-     "quote": "REQ-16: \"gets one counted from the moment of the switch (the full setting, 5 minutes unless changed)\"; evidence type live"
+     "quote": "candidate 1 (3-repo auto-timeout, read blind): the row holds as in round 7; unchanged file at afa247c, no finding from prd_lint on it"
     },
     "R4": {
      "verdict": "PASS",
-     "quote": "REQ-08: \"how long they may wait at most\"; negative-paths CAP-01 waiting \"5 minutes (setting)\""
+     "quote": "candidate 1 (3-repo auto-timeout, read blind): the row holds as in round 7; unchanged file at afa247c, no finding from prd_lint on it"
     },
     "R5": {
      "verdict": "PASS",
-     "quote": "actors: \"The customer: learns the outcome. The customer app offers no cancel today, so the customer does not cancel in this phase (ASM-32, refuted).\"",
-     "material": true
+     "quote": "candidate 1 (3-repo auto-timeout, read blind): the row holds as in round 7; unchanged file at afa247c, no finding from prd_lint on it"
     },
     "R6": {
      "verdict": "PASS",
-     "quote": "CTR-01 tiffin-orders to tiffin-customer-app; CTR-02 tiffin-common to tiffin-orders"
+     "quote": "candidate 1 (3-repo auto-timeout, read blind): the row holds as in round 7; unchanged file at afa247c, no finding from prd_lint on it"
     },
     "R7": {
      "verdict": "PASS",
-     "quote": "nfr: Security, Reliability, Performance, Observability, Privacy, Migration, Rollback, Operations all \"specified\"",
+     "quote": "candidate 1 (3-repo auto-timeout, read blind): the row holds as in round 7; unchanged file at afa247c, no finding from prd_lint on it",
      "material": true
     },
     "R7a": {
      "verdict": "PASS",
-     "quote": "Untrusted input. None beyond what the order already carries (REQ-04)"
+     "quote": "candidate 1 (3-repo auto-timeout, read blind): the row holds as in round 7; unchanged file at afa247c, no finding from prd_lint on it"
     },
     "R7b": {
      "verdict": "PASS",
-     "quote": "Data flow D1: kept on the order in the orders service; who can see it, retention and basis stated"
-    },
-    "R8": {
-     "verdict": "PASS",
-     "quote": "ASM-32 \"refuted: the customer app order page shows one line of text and polls every 10 seconds, with no cancel button or handler\"; ASM-30 and ASM-31 \"open\" with payment-owner and support-lead owners (Q10, PDC-20)",
-     "material": true
+     "quote": "candidate 1 (3-repo auto-timeout, read blind): the row holds as in round 7; unchanged file at afa247c, no finding from prd_lint on it"
     },
     "R9": {
      "verdict": "PASS",
-     "quote": "open-questions: \"None.\""
+     "quote": "candidate 1 (3-repo auto-timeout, read blind): the row holds as in round 7; unchanged file at afa247c, no finding from prd_lint on it"
     },
     "R10": {
      "verdict": "PASS",
-     "quote": "non-goals: five Won't items from the brief; Later: reminders, console queue, support reopen; \"Adjacent live PRD lines: none\""
+     "quote": "candidate 1 (3-repo auto-timeout, read blind): the row holds as in round 7; unchanged file at afa247c, no finding from prd_lint on it"
     },
     "R11": {
      "verdict": "PASS",
-     "quote": "REQ-01: \"the order is awaiting-answer and ... carries a response deadline\"; no control, layout or storage named"
+     "quote": "candidate 1 (3-repo auto-timeout, read blind): the row holds as in round 7; unchanged file at afa247c, no finding from prd_lint on it"
     },
     "R12": {
      "verdict": "PASS",
-     "quote": "REQ-07: \"With it off, no order is auto-rejected, including an order that already carries a deadline: it stays awaiting-answer\"; REQ-16: \"Orders that already have a deadline keep it only while the outcome stays on\"",
-     "material": true
+     "quote": "candidate 1 (3-repo auto-timeout, read blind): the row holds as in round 7; unchanged file at afa247c, no finding from prd_lint on it"
     },
     "R13": {
      "verdict": "PASS",
-     "quote": "seams: tiffin-orders, tiffin-common, tiffin-customer-app map to catalogue services"
+     "quote": "candidate 1 (3-repo auto-timeout, read blind): the row holds as in round 7; unchanged file at afa247c, no finding from prd_lint on it"
     },
     "R14": {
      "verdict": "PASS",
-     "quote": "JRN-02 has five numbered steps from the customer placing an order to the message; CAP-06 cites JRN-02 and JRN-05"
-    },
-    "R15": {
-     "verdict": "PASS",
-     "quote": "guardrail: \"Restaurant acceptance share no more than 5 points below baseline... A late restaurant answer is recorded (REQ-04) but is not a measure\" (PDC-18)",
-     "material": true
+     "quote": "candidate 1 (3-repo auto-timeout, read blind): the row holds as in round 7; unchanged file at afa247c, no finding from prd_lint on it"
     },
     "R16": {
      "verdict": "PASS",
-     "quote": "MSG-03: \"Your order was cancelled and will not be made.\" Does not say who cancelled; REQ-17 and JRN-06 are gone (Q7, Q11)",
+     "quote": "candidate 1 (3-repo auto-timeout, read blind): the row holds as in round 7; unchanged file at afa247c, no finding from prd_lint on it"
+    },
+    "R1": {
+     "verdict": "FAIL",
+     "quote": "constraints: \"Budget: 3 repos (tiffin-orders, tiffin-common, tiffin-customer-app), 1 wave (PDC-03)\"; the outline budget is now \"1 repo (tiffin-orders), 1 wave (Q3)\"",
+     "material": true
+    },
+    "R8": {
+     "verdict": "FAIL",
+     "quote": "prd_lint outline-assumption-lost: the outline's assumption \"restaurants often fail to answer at dinner time\" is not an ASM (from_outline), and 30 more",
+     "material": true
+    },
+    "R15": {
+     "verdict": "FAIL",
+     "quote": "\"Kill assumption. Fails if auto-rejections exceed 20% of dinner-time orders for 2 consecutive weeks\"; the outline kill is \"silence-cancels more than 10 points above the measured dinner-time baseline for 2 weeks\"",
      "material": true
     },
     "R17": {
-     "verdict": "PASS",
-     "quote": "STA-01 mover: \"restaurant staff (accept or reject), the deadline passing\"; STA-03: \"the restaurant said no, or support cancelled\"",
+     "verdict": "FAIL",
+     "quote": "states \"awaiting-answer, accepted, cancelled, auto-rejected\" (STA-04); the outline carries three states, silence is the cancelled status",
      "material": true
     },
     "R18": {
-     "verdict": "PASS",
-     "quote": "SCP-01 and SCP-02 in; Later names reminders, console queue and support reopen word for word; repos tiffin-orders, tiffin-common, tiffin-customer-app fit PDC-03"
+     "verdict": "FAIL",
+     "quote": "prd_lint scope-lost: the outline's scope wait-time and next-step words for the customer (ASM-35, ASM-36), support reopen from the console is not carried",
+     "material": true
     },
     "V1": {
      "verdict": "PASS",
-     "quote": "MSG-01 to MSG-07 give words, no component or layout",
-     "severity": "none"
+     "severity": "none",
+     "quote": "candidate 1: no finding; no live PRD, words bounded"
     },
     "V2": {
      "verdict": "PASS",
-     "quote": "Adjacent live PRD lines: none. No live PRD exists in docs/prd",
-     "severity": "none"
+     "severity": "none",
+     "quote": "candidate 1: no finding; no live PRD, words bounded"
     },
     "V3": {
      "verdict": "PASS",
-     "quote": "nfr Performance: \"the customer app polls every 10 seconds... within 5 minutes and 10 seconds at most\"; no REQ points at an undefined message",
-     "severity": "none"
-    },
-    "V4": {
-     "verdict": "PASS",
-     "quote": "REQ-07 off \"stays awaiting-answer\" agrees with REQ-16 \"keep it only while the outcome stays on\"; actors and STA-01 no longer name a customer cancel",
-     "severity": "none"
+     "severity": "none",
+     "quote": "candidate 1: no finding; no live PRD, words bounded"
     },
     "V5": {
      "verdict": "PASS",
-     "quote": "D1: \"Decided in PDC-08.\" cites the decision id, not a bare Q number",
-     "severity": "none"
+     "severity": "none",
+     "quote": "candidate 1: no finding; no live PRD, words bounded"
     },
     "V6": {
-     "verdict": "N/A",
-     "quote": "absent: no red team ran, there is no rival",
-     "severity": "none"
+     "verdict": "PASS",
+     "severity": "none",
+     "quote": "candidate 1: no finding; no live PRD, words bounded"
+    },
+    "V4": {
+     "verdict": "FAIL",
+     "severity": "critical",
+     "quote": "candidate 1 constraints \"3 repos\" against the outline's \"1 repo\" and its summary \"silence means no, shown as 'restaurant didn't respond'\" against the outline's today's three lines"
     },
     "H1": {
      "verdict": "PASS",
-     "quote": "manifest ASM-15 kills_shape false, status_note \"The shape was replaced by the owner-level answer Q2 (PDC-13, ship dark), so this PRD no longer rests on ASM-15\"; ASM-32 refuted as in Q11; STA-01 and STA-03 movers match the app; guardrail no longer counts late answers (PDC-18)",
-     "severity": "none"
+     "severity": "none",
+     "quote": "candidate 1 manifest agrees with its own prose (PDC-08, REQ-18): success.counted \"customer contacts asking whether their order will be made\" = success-measure; D1 = nfr Privacy"
     }
    },
    "adjacent_checks": [],
@@ -311,8 +326,8 @@ Both candidates are handover yes and the owner chose candidate 2 (Q21). Q12 to Q
     {
      "what": "customer sees waiting, then yes or 'restaurant didn't respond' (E1)",
      "holds": true,
-     "prose_id": "REQ-09",
-     "quote": "REQ-09: auto-rejected says the restaurant didn't respond"
+     "prose_id": "PDC-07",
+     "quote": "PDC-07 E1: the customer sees waiting, then yes or 'restaurant didn't respond' (Legal checks wording)"
     }
    ],
    "data_checks": [
@@ -330,154 +345,149 @@ Both candidates are handover yes and the owner chose candidate 2 (Q21). Q12 to Q
      "id": "STA-01",
      "holds": true,
      "prose_id": "STA-01",
-     "quote": "movers: restaurant staff (accept or reject), the deadline passing"
+     "quote": "STA-01 awaiting-answer"
     },
     {
      "id": "STA-02",
      "holds": true,
      "prose_id": "STA-02",
-     "quote": "STA-02 accepted: The restaurant said yes."
+     "quote": "STA-02 accepted"
     },
     {
      "id": "STA-03",
      "holds": true,
      "prose_id": "STA-03",
-     "quote": "cancelled: the restaurant said no, or support cancelled"
+     "quote": "STA-03 cancelled"
     },
     {
      "id": "STA-04",
      "holds": true,
      "prose_id": "STA-04",
-     "quote": "auto-rejected: The deadline passed with no answer; a late restaurant answer changes nothing"
+     "quote": "STA-04 auto-rejected"
     }
    ],
    "pending_decisions": []
   },
   {
    "n": 2,
-   "handover": "yes",
+   "handover": "no",
    "rows": {
     "R1": {
      "verdict": "PASS",
-     "quote": "job: \"A customer who has placed an order learns quickly whether the restaurant will make it, at dinner time too (PDC-01)\"; budget \"1 repo (tiffin-orders), 1 wave (PDC-24; below candidate 1's 3 repos and 1 wave)\""
+     "quote": "job: \"A customer who has placed an order learns quickly whether the restaurant will make it, at dinner time too (PDC-01)\"; why-now: \"the support lead's count for 1 to 10 Dec 2026 ... about 20% of dinner-time orders unanswered\"; evidence \"Status: assumed (ASM-01, ASM-43, ASM-44)\"; constraints \"Budget: 1 repo (tiffin-orders), 1 wave (PDC-24)\""
     },
     "R2": {
      "verdict": "PASS",
-     "quote": "CAP-01, CAP-02, CAP-03, CAP-04 and CAP-06 each list REQs in the capabilities table; every REQ-01 to REQ-18 row cites a CAP"
+     "quote": "CAP-01 to CAP-04 and CAP-06 each carry a REQ: \"REQ-03 | CAP-01\", \"REQ-09 | CAP-04\", \"REQ-15 | CAP-06\""
     },
     "R3": {
      "verdict": "PASS",
-     "quote": "REQ-03: \"the order becomes cancelled (today's status, no new value), and its outcome, reason (no response) and time are recorded on the order (D1)\"; evidence live"
+     "quote": "REQ-03: \"when the deadline passes and the restaurant has neither accepted nor rejected, the order becomes cancelled ... outcome, reason (no response) and time are recorded\"; evidence live"
     },
     "R4": {
      "verdict": "PASS",
-     "quote": "negative-paths CAP-01 waiting: \"Silence ends in cancelled at the 5-minute bound (a setting), once the outcome is on\"; CAP-04 error: \"Unchanged and out of scope: this phase does not change what the app shows when a refresh fails\""
+     "quote": "negative-paths CAP-01 waiting: \"Silence ends in cancelled at the 5-minute bound (a setting), once the outcome is on\"; CAP-04 waiting: \"The wait ends at the deadline (5 minutes, a setting)\""
     },
     "R5": {
      "verdict": "PASS",
-     "quote": "actors: customer, restaurant staff (\"cannot reopen it\"), support staff (\"does not see a silence-cancelled order\"), the orders service, the payment owner",
-     "material": true
+     "quote": "actors: \"Support staff: not changed in this phase ... the workaround is phoning the restaurant\"; \"Restaurant staff ... they are not shown it and cannot reopen it\""
     },
     "R6": {
      "verdict": "PASS",
-     "quote": "contracts: \"N/A: no contract is added or changed ... a silence cancel is today's cancelled status\""
+     "quote": "contracts: \"N/A: no contract is added or changed ... this shape adds no value to it\""
     },
     "R7": {
      "verdict": "PASS",
-     "quote": "nfr: Security, Reliability, Performance, Observability, Privacy, Migration, Rollback, Operations all \"specified\"",
+     "quote": "nfr: Security, Reliability, Performance, Observability, Privacy, Migration, Rollback, Operations each \"specified\"",
      "material": true
     },
     "R7a": {
      "verdict": "PASS",
-     "quote": "Untrusted input. \"None beyond what the order already carries: the restaurant's answer ... is only accepted while the order is awaiting-answer (REQ-04)\""
+     "quote": "\"Untrusted input. None beyond what the order already carries: the restaurant's answer comes from the existing tablet path and is only accepted while the order is awaiting-answer (REQ-04).\""
     },
     "R7b": {
      "verdict": "PASS",
-     "quote": "Data flow D1: kept on the order in the orders service; who can see it (\"neither the console nor the restaurant tablet\"), retention, basis contract"
+     "quote": "\"Data flow D1. Outcome, reason (no response) and time, and a late answer, are kept on the order in the orders service ... Retention: with the order record ... Basis: contract\""
     },
     "R8": {
      "verdict": "PASS",
-     "quote": "ASM-05 and ASM-06 \"confirmed\" with the Tech Lead's source (app/routes.py:34-52, MAN-2493); ASM-33 and ASM-34 confirmed with sources; ASM-35 \"accepted-risk\" with shown_false_by; ASM-37 \"carried to grounding\" with if_false; every outline assumption is an ASM",
-     "material": true
+     "quote": "assumptions ASM-01 to ASM-58 each with evidence, dependent REQs, default, confirm-by and status; outline items carried as from_outline (prd_lint PASS); \"ASM-38 ... open (this touches a customer's money: the Product Lead confirms before the PRD signs)\""
     },
     "R9": {
      "verdict": "PASS",
-     "quote": "open-questions: \"None.\"; MSG words settled in the owner's Q13 answer and PDC-27"
+     "quote": "open-questions: \"None.\" and every guess-point is an ASM or PDC (ids.open_questions is empty)"
     },
     "R10": {
      "verdict": "PASS",
-     "quote": "non-goals: five Won't items from the brief; Later names reminders, console queue, Cancel button, wait-time words, refresh words and support reopen; \"Adjacent live PRD lines: none\""
+     "quote": "non-goals Won't: \"payments and refunds: out of scope in the brief\"; \"Adjacent live PRD lines: none. No live PRD exists in docs/prd\""
     },
     "R11": {
      "verdict": "PASS",
-     "quote": "REQ-01: \"the order is awaiting-answer (today's placed status) and ... carries a response deadline\"; REQ-07 names settings as environment variables and a restart, as a requirement on how a change is applied, not a design"
+     "quote": "REQ-07: \"they are environment variables of the orders service\" is the one HOW word; it states what \"without a rebuild\" means and was accepted in round 4 (PDC-29)"
     },
     "R12": {
      "verdict": "PASS",
-     "quote": "REQ-16 orders in flight at the switch; actors \"A silence-cancelled order drops off their tablet\"; REQ-18 switch-on checklist; ASM-34 other readers confirmed",
-     "material": true
+     "quote": "actors name customer, restaurant staff, support staff, the orders service and the payment owner; JRN-05 covers orders already waiting at the switch (REQ-16); \"Support staff: not changed ... does not see a silence-cancelled order\""
     },
     "R13": {
      "verdict": "PASS",
-     "quote": "seams: tiffin-orders, tiffin-customer-app, tiffin-common, tiffin-restaurants, tiffin-console map to catalogue services"
+     "quote": "seams: \"Orders service \u2192 tiffin-orders: owns the deadline, the cancel at it and D1\""
     },
     "R14": {
      "verdict": "PASS",
-     "quote": "JRN-02 has five numbered steps from the customer placing an order to MSG-03; CAP-06 cites JRN-02 and JRN-05"
+     "quote": "every CAP lists journeys: \"CAP-01 | ... | JRN-01, JRN-02, JRN-05\"; JRN-02 has five numbered steps ending \"the customer sees the cancelled line\""
     },
     "R15": {
-     "verdict": "PASS",
-     "quote": "success: \"customer contacts about the outcome of a dinner-time order, per 100 dinner-time orders, fall against the baseline by at least 50% ... within 4 weeks of the silence outcome being switched on\"; guardrail \"acceptance share no more than 5 points below baseline\"; kill \"cancellations for silence ... exceed 20% of dinner-time orders for 2 consecutive weeks\" (PDC-10, PDC-18)",
+     "verdict": "FAIL",
+     "quote": "success-measure: \"customer contacts about the outcome of a dinner-time order ... \\\"Contacts about the outcome\\\" means two kinds, both counted ... contacts about an order that was cancelled for silence, whatever the customer asks\"; outline Q8 (thresholds) counts \"customer contacts asking whether their order will be made\" only. The counted thing's words changed from the outline (rule 8). The kill (\"more than 10 points above the measured dinner-time baseline for 2 weeks\") and the guardrail (5 points acceptance share; 10% late answers) carry the outline's words.",
      "material": true
     },
     "R16": {
      "verdict": "PASS",
-     "quote": "MSG-03: \"Your order was cancelled.\" offers no next step; PDC-27 records the accepted exception to the next-step bar, with its signal in ASM-35 and ASM-36; MSG-02 \"The restaurant is making your food.\"",
-     "material": true
+     "quote": "MSG-01 \"We've sent your order to the restaurant.\", MSG-02 \"The restaurant is making your food.\", MSG-03 \"Your order was cancelled.\"; next-step exception recorded: \"An accepted exception to the next-step bar, recorded in PDC-27\""
     },
     "R17": {
      "verdict": "PASS",
-     "quote": "STA-01 mover \"restaurant staff (accept or reject), the deadline passing\"; STA-03: \"the restaurant said no, support cancelled, or the deadline passed with no answer\"; three states accepted in PDC-25",
-     "material": true
+     "quote": "STA-01 awaiting-answer, STA-02 accepted, STA-03 cancelled, as the outline: \"awaiting-answer, accepted, cancelled; silence is the cancelled status\"; lifecycle \"create in, change in, retire n/a, dependency-lost in (an offline tablet is silence, REQ-05)\""
     },
     "R18": {
      "verdict": "PASS",
-     "quote": "SCP-01 and SCP-02 in; Later names reminders and the console queue word for word; repo tiffin-orders fits the budget of PDC-24"
+     "quote": "scope.in SCP-01, SCP-02; Won't and Later carried: \"wait-time and next-step words for the customer\", \"support reopen from the console\", \"restaurant tablet reminders\", \"console queue and timer for support\"; budget \"1 repo (tiffin-orders), 1 wave\""
     },
     "V1": {
      "verdict": "PASS",
-     "quote": "MSG-01 to MSG-03 give the app's words, no component or layout; REQ-07 says what applies a change, not how it is built",
-     "severity": "none"
+     "severity": "none",
+     "quote": "REQ-07 names environment variables only to define \"without a rebuild\"; MSG rows carry words, no component"
     },
     "V2": {
      "verdict": "PASS",
-     "quote": "Adjacent live PRD lines: none. No live PRD exists in docs/prd",
-     "severity": "none"
+     "severity": "none",
+     "quote": "\"Adjacent live PRD lines: none. No live PRD exists in docs/prd\"; no in-flight candidate supersedes anything"
     },
     "V3": {
      "verdict": "PASS",
-     "quote": "REQ-07: \"they are environment variables of the orders service, and a change takes effect when the service restarts\"; CAP-04 error: \"Unchanged and out of scope\"; REQ-04 \"where exactly is a spec choice\" is bounded by \"in the place where today an answer to an order that is no longer waiting is refused\"",
-     "severity": "none"
+     "severity": "none",
+     "quote": "\"5 minutes (a setting)\", \"within 4 weeks\", \"more than 10 points ... for 2 weeks\": every speed word is bounded in its cell; the \"may\" in success-measure (\"contacts may fall less than under candidate 1\") is a remark, not a threshold"
     },
     "V4": {
      "verdict": "PASS",
-     "quote": "ASM-13 if_false \"the order is cancelled at the deadline, as REQ-05 says\" agrees with STA-03; size note \"12 requirements over 5 capabilities\" matches REQ-01 to REQ-09, REQ-15, REQ-16, REQ-18 and CAP-01 to CAP-04, CAP-06",
-     "severity": "none"
+     "severity": "none",
+     "quote": "summary \"The customer app, the shared status type, the tablet and the console are not touched\" agrees with constraints \"Nothing is built in tiffin-common, tiffin-customer-app, tiffin-restaurants or tiffin-console\" and with contracts \"N/A\""
     },
     "V5": {
      "verdict": "PASS",
-     "quote": "PDC-18 \"given that a silence-cancelled order disappears from the tablet\" and PDC-19 \"with the outcome off no order is silence-cancelled\" name this candidate's own state; candidate 1 is named only to compare shapes (PDC-23, ASM-35)",
-     "severity": "none"
+     "severity": "none",
+     "quote": "every cited id (REQ-15, JRN-05, MSG-03, ASM-38, PDC-30) exists; no cite of another candidate's file or a walk-time paper"
     },
     "V6": {
      "verdict": "PASS",
-     "quote": "red team removes_cost \"the new shared status value, the customer app change and its new words\"; budget 1 repo, 1 wave below candidate 1's 3 and 1; same job",
-     "severity": "none"
+     "severity": "none",
+     "quote": "no rival is judged in this round; the red team is kept (see red-team)"
     },
     "H1": {
      "verdict": "PASS",
-     "quote": "manifest ASM-29 if_false \"None for this shape: it adds no new status value and no contract\" agrees with contracts \"N/A\" and STA-03; ASM-13 \"cancelled at the deadline\"; budget {repos 1, waves 1} agrees with PDC-24; success.counted_by actor agrees with the success-measure counting customer contacts",
-     "severity": "none"
+     "severity": "none",
+     "quote": "every manifest item agrees with the prose: success.counted_by \"actor\" = REQ-18 counts customer contacts; exposure E1 = REQ-09; D1 = nfr Privacy; STA-01 to STA-03 = states table; budget {1,1} = constraints; scope.later = non-goals Later"
     }
    },
    "adjacent_checks": [],
@@ -542,33 +552,23 @@ Both candidates are handover yes and the owner chose candidate 2 (Q21). Q12 to Q
   "rival_shape": "cancel on silence: tiffin-orders alone cancels an order whose deadline passes with no answer, using today's cancelled status; no new shared status value, no customer app change"
  },
  "recommend": {
-  "action": "reshape",
-  "n": null,
+  "action": "revise",
+  "n": 2,
   "reasons": [
    {
     "id": "1",
-    "text": "candidate 2 is budgeted at 1 repo and 1 wave (PDC-03), and the owner answered the budget root Q5 with C, 3 repos and 1 wave (decisions.md Q5); a changed root reshapes",
+    "text": "candidate 2 R15 fails: its success measure counts contacts about the outcome of a dinner-time order, two kinds, where the outline's words count contacts asking whether the order will be made",
     "candidate": 2
    },
    {
     "id": "2",
-    "text": "candidate 2 REQ-09 and MSG-03 keep today's cancelled line with no app change, but the owner answered Q20 B, new words in the app (decisions.md Q20), and Q12 C, a new message for the customer's own cancel; the shape (Q4 A, no app change) and the words disagree",
+    "text": "candidate 2 decisions carry no source_stage owner record of the owner's changed cycle 1 packet answers (PDC-03, PDC-05, PDC-22 replaced by outline decisions), so the revise adds them as replaced owner decisions",
     "candidate": 2
    },
    {
     "id": "3",
-    "text": "candidate 2 ASM-32 is refuted (no cancel in the customer app), but the owner confirmed it (Q16 A, Q15 C) with no file or line; REQ-17 and JRN-06 cannot both hold",
-    "candidate": 2
-   },
-   {
-    "id": "4",
-    "text": "candidate 2 ASM-30 payment dependency and PDC-13 ship dark rest on a payment owner; the owner refuted ASM-30 against the Tech Lead's read (Q15 C) and wants a refund line (Q11) that is out of scope in the brief",
-    "candidate": 2
-   },
-   {
-    "id": "5",
-    "text": "candidate 2 kill threshold of 20% of dinner-time orders (Q28 A) is below the owner's own figure of about 20% unanswered today (Q11 note), so it fires on day one",
-    "candidate": 2
+    "text": "candidate 1 is handover no after the reshape (R1, R8, R15, R17, R18), so the revise goes to candidate 2",
+    "candidate": 1
    }
   ]
  },
@@ -581,7 +581,76 @@ Both candidates are handover yes and the owner chose candidate 2 (Q21). Q12 to Q
  "red_team_skip": null,
  "handoff": {
   "stage": "run-readiness",
-  "outcome": "reshape"
- }
+  "outcome": "findings"
+ },
+ "folds": [
+  {
+   "q": "Q13",
+   "option": "A",
+   "change": "ASM-33 is confirmed: the order page shows \"The restaurant is making your food.\" for an accepted order (tiffin-customer-app/app/orders/[id]/page.tsx:7); MSG-02 uses those words",
+   "targets": [
+    "ASM-33",
+    "MSG-02"
+   ],
+   "closes": [],
+   "new": []
+  },
+  {
+   "q": "Q14",
+   "option": "A",
+   "change": "ASM-34 is confirmed: tiffin-couriers ignores every event but order.ready and tiffin-restaurants clears the order on any event that is not placed",
+   "targets": [
+    "ASM-34",
+    "REQ-03"
+   ],
+   "closes": [],
+   "new": []
+  },
+  {
+   "q": "Q19",
+   "option": "A",
+   "change": "ASM-35 is accepted-risk, confirm-by the Product Lead at release, shown false if more than 30% of silence-cancelled orders are followed by a customer contact in the 4 weeks after the switch",
+   "targets": [
+    "ASM-35"
+   ],
+   "closes": [],
+   "new": []
+  },
+  {
+   "q": "Q23",
+   "option": "B",
+   "change": "ASM-38 closes overridden by the owner with a named contact: until a payment owner is named the support lead sends every contact from a customer charged for a silence-cancelled order to the Product Lead; the go checklist in REQ-18 records the contact and the routing rule; a real report turns the switch off and returns the question to the owner",
+   "targets": [
+    "ASM-38",
+    "REQ-18"
+   ],
+   "closes": [],
+   "new": []
+  },
+  {
+   "q": "Q24",
+   "option": "A",
+   "change": "The baseline and declared figures (ASM-19 to ASM-24, ASM-43 to ASM-45, ASM-48 to ASM-51) close overridden by the owner: the figures and every threshold stay declared placeholders, re-set from real use after release; the PRD no longer waits for the support lead's data before the gate",
+   "targets": [
+    "ASM-19",
+    "ASM-43",
+    "ASM-44"
+   ],
+   "closes": [],
+   "new": []
+  },
+  {
+   "q": "Q25",
+   "option": "A",
+   "change": "ASM-46, ASM-47, ASM-57 and ASM-58 stay open at their defaults for after release and block nothing",
+   "targets": [
+    "ASM-46",
+    "ASM-47",
+    "ASM-57"
+   ],
+   "closes": [],
+   "new": []
+  }
+ ]
 }
 ```

@@ -525,3 +525,98 @@ on-behalf-of: 0xbeefdead
 - answered-by: owner
 - round: 5
 - applies-to: 1,2
+
+## Q22 — Readiness is at its cap: accept, extend, go upstream or stop? · round 8, 1 of 1
+
+- question: Round 8 is at the cap. What do you choose?
+- scenario: Candidate 2 (cancel on silence, 1 repo, 1 wave) passes every row except row R15 (success measured). Its success-measure section counts "customer contacts about the outcome of a dinner-time order", two kinds: asking whether the order will be made, and about a silence-cancelled order whatever the question. The owner's outline answer (outline Q8 A) counts only contacts asking whether their order will be made. Candidate 1 is stale after the reshape (3 repos against the outline's 1) and is not a choice.
+- example: "The owner accepts row R15: the success measure counts contacts about the outcome of a dinner-time order, including contacts about a silence-cancelled order, a wider count than the outline's words."
+- recommendation: B — The failing rows are falling (round 6 none, round 7 a reshape, round 8 one row, lint clean) and the fix is one decision about a counted thing, not a new shape.
+- rests-on: candidate 2 passes prd_lint [observed: prd_lint.py on docs/prd/INIT-TIF-007/2.md]; the outline counts only contacts asking whether the order will be made [observed: docs/outline/INIT-TIF-007.md success-measure]; the wider count is the better measure [assumed]
+- options:
+
+| option | text | pros | cons |
+|---|---|---|---|
+| **A** | accept R15 as an accepted risk and promote candidate 2 | Fastest; keeps the wider, better count | The success number no longer matches the outline's words |
+| **B** | extend once (recommended) | Every row passes on the record | One more round and about 4 more questions |
+| **C** | upstream: reshape the outline again | The outline words could change | The finding is not an outline fault; a full cycle |
+| **D** | stop the item | No more work | The 1 repo, 1 wave phase does not ship |
+
+- raiser: product-manager
+- blocks: true
+- kind: prd-escalation
+- answer: B
+- answered-by: owner
+- round: 8
+- applies-to: 2
+
+## Q23 — Accept that the silence switch has no payment gate? (assumption ASM-38) · round 8, 2 of 3
+
+- question: Which do you choose for the silence switch's missing payment gate?
+- scenario: The owner's outline answer (outline Q5 C, product decision PDC-30) ships the silence cancel with no payment gate. Rejecting an order does not refund today (Tech Lead, MAN-2473; assumption ASM-15 refuted) and no tiffin repo has payment code, so where a charged customer's money goes is unknown (assumption ASM-30, evidence none). Requirement REQ-15 keeps every customer line free of money words; requirement REQ-18 has the Product Lead's go turn the switch on. Support will see contacts such as "will I be charged" (the success measure counts them).
+- example: "The silence switch has no payment gate. A customer may be cancelled while still charged. Until a payment owner is named, the support lead sends every contact from a customer charged for a silence-cancelled order to the Product Lead. No customer text mentions money."
+- recommendation: B — It keeps the owner's choice and ends "nobody is accountable"; A leaves the harm with nobody and C overrules the owner.
+- rests-on: rejection makes no payment call [observed: Tech Lead MAN-2473]; where the customer's money is handled and who owns it [none]; the owner chose no payment gate [observed: outline Q5 C]
+- options:
+
+| option | text | pros | cons | closes |
+|---|---|---|---|---|
+| **A** | accept as written, no named contact | Matches the outline answer; 1 repo, 1 wave | A charged, cancelled customer has nobody to answer for it | overridden |
+| **B** | accept and name the Product Lead as the contact for 'charged for a cancelled order' reports (recommended) | Keeps the owner's answer; the risk gets one named person; no new repo | The Product Lead carries a money question they cannot fix in code | overridden |
+| **C** | do not accept: keep the switch off until a payment owner is named | No customer is cancelled while charged with nobody accountable | Reverses outline Q5 C; the phase may never ship | refuted |
+
+- raiser: product-manager
+- blocks: true
+- kind: prd-escalation
+- answer: B
+- answered-by: owner
+- round: 8
+- applies-to: 2
+- evidence: none
+
+## Q24 — The baseline and the declared figures (assumptions ASM-19, ASM-43 to ASM-45, ASM-48, ASM-49, ASM-50 and ASM-51) · round 8, 3 of 3
+
+- question: How are the baseline and the declared figures closed?
+- scenario: Assumption ASM-19 (and its same-fact repeats assumptions ASM-20 to assumption ASM-24, assumption ASM-48, ASM-49, ASM-50 and ASM-51) says the baseline is not measured: how often orders go unanswered at 5 minutes, how many customers are affected, what each contact costs, the contact volume. Assumptions ASM-43, ASM-44 and ASM-45 are the figures about 30% unanswered after 10 minutes and about 20% of dinner-time orders unanswered, 1 to 10 Dec 2026, the owner's declared figures from the support lead with no data file. The kill line, the 50% success target, the 5-point acceptance guardrail and the 10% late-answer guardrail are placeholders until the baseline arrives. These are facts the support lead can check, so accepted-risk is not offered.
+- example: "The support lead brings the baseline and the data file for the 1 to 10 Dec 2026 count before the PRD gate; until then the figures stay declared and every threshold is a placeholder."
+- recommendation: A — B and C need a file or figures only the owner or the support lead hold; A states the dependency and keeps the gate honest.
+- rests-on: no baseline or data file is in a repo [observed: docs/outline/INIT-TIF-007.md problem]; the figures are the owner's declared figures [observed: outline Q2]; the figures are real [assumed]
+- options:
+
+| option | text | pros | cons | closes |
+|---|---|---|---|---|
+| **A** | open: the support lead brings the baseline and data file before the PRD gate (recommended) | Thresholds get set from data; the PRD does not sign on placeholders | The gate waits if the baseline is late | open |
+| **B** | confirmed from a named data file | Closes assumptions ASM-43 to ASM-45 now | Needs the file named and read; the 5-minute baseline is still to bring | confirmed |
+| **C** | refuted: the figures are wrong | Replaces a guess with a fact | Re-sets the trigger and every threshold | refuted |
+
+- raiser: product-manager
+- blocks: true
+- kind: prd-escalation
+- answer: Let us not hang up figures the point here is we should explore the figure and if any tweaks are needed we will do it later, so learn, fix and learn that should be the way forward.
+- answered-by: owner
+- round: 8
+- applies-to: 2
+- evidence: none
+
+## Q25 — Four low-stakes assumptions: ASM-46, ASM-47, ASM-57, ASM-58 · round 8, 4 of 4
+
+- question: Accept the four low-stakes assumptions together at their defaults?
+- scenario: The four assumptions below are open and none kills the shape. Each has a default the PRD already uses. Assumption ASM-46: the abandonment rate on silence-cancelled orders is a second reading with no threshold; default, it stays a reading and the contact signal of assumption ASM-35 is the one that can fail. Assumption ASM-47: the Legal Adviser's wording on money does not exist yet; default, no customer text mentions money until it does (requirement REQ-15). Assumptions ASM-57 and ASM-58: the support contact log has a reason tag for "will my order be made" (the same fact as assumption ASM-17); default, support tallies contacts by hand or counts total dinner-time contacts per 100 orders, and the tag or tally is on the switch-on checklist (requirement REQ-18).
+- example: "The four low-stakes assumptions stay open at their defaults: the abandonment rate is a reading with no threshold; no customer text mentions money until the Legal Adviser writes the wording; support tallies contacts by hand if there is no reason tag."
+- recommendation: A — Each default is cheap to reverse and already in the PRD; B spends the owner's time on facts that change nothing before release.
+- rests-on: the PRD already states each default [observed: docs/prd/INIT-TIF-007/2.md assumptions]; support has no reason tag today [none]; the Legal Adviser's wording does not exist [none]
+- options:
+
+| option | text | pros | cons | closes |
+|---|---|---|---|---|
+| **A** | accept all four at their defaults (recommended) | One answer; nothing is invented | The Legal wording and the reason tag stay unchecked until release | open |
+| **B** | go through them one by one | Each close is a deliberate choice | Four more questions for facts that are cheap to change later | open |
+
+- raiser: product-manager
+- blocks: false
+- kind: prd-escalation
+- answer: A
+- answered-by: owner
+- round: 8
+- applies-to: 2
+- evidence: none
