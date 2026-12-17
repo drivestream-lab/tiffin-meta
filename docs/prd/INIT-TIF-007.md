@@ -3,7 +3,6 @@ id: INIT-TIF-007
 contract-version: 3
 skill: write-prd
 skill-version: 3.0.0-rc.9
-candidate: 2
 supersedes: null
 kind: initiative
 repo: drivestream-lab/tiffin-meta
@@ -17,7 +16,7 @@ on-behalf-of: 0xbeefdead
 model: claude-sonnet-5-5
 ---
 
-# PRD candidate 2: INIT-TIF-007 — Every order gets a clear yes or no quickly
+# PRD: INIT-TIF-007 — Every order gets a clear yes or no quickly
 
 ## summary
 
@@ -187,7 +186,7 @@ Budget: 1 repo (tiffin-orders), 1 wave (PDC-24). Cost inside that repo, found by
 | ASM-24 | Same fact as ASM-19, as the outline recorded it again: how often silence happens | none | — | As ASM-19 | support-lead, release | overridden (the owner, readiness Q24: figures stay declared placeholders, re-set after release) |
 | ASM-25 | The Legal Adviser's view on the deadline and on showing today's customer line, "Your order was cancelled.", for an order cancelled because the restaurant did not answer is not known; the line must not promise or imply a refund | none | REQ-09 | Legal's wording replaces the MSG text; the requirement is unchanged | legal-adviser, prd-gate | open |
 | ASM-26 | Same fact as ASM-25, as the outline recorded it again: Legal's view on the wording | none | REQ-09 | As ASM-25 | legal-adviser, prd-gate | open |
-| ASM-27 | D1 (outcome, reason, time on the order) holds no personal data beyond the order | none | REQ-03 | Ask the Legal Adviser for the basis and retention before the gate | legal-adviser, prd-gate | open |
+| ASM-27 | D1 (outcome, reason, time on the order) holds no personal data beyond the order | none | REQ-03 | Ask the Legal Adviser for the basis and retention before the gate | legal-adviser, prd-gate | confirmed (checked by the PM from the PRD's own D1 wording; it rests on this wording; if the spec adds who answered or any customer field, D1 changes and the Legal Adviser is asked) |
 | ASM-28 | The support console's existing accept action works on an auto-rejected order and the orders service takes it as a reopen | observed | — | — | tech-lead, grounding | refuted: the orders accept only allows a waiting order and the console list is filtered to waiting orders (Tech Lead, MAN-2476); reopen is Later |
 | ASM-29 | Other readers of the order status (couriers, any other consumer) are unaffected by this shape: it adds no status value | none | — | None for this shape: it adds no new status value and no contract, so no reader has to tolerate one; it rests on ASM-34 (a cancel no restaurant staff made), which is confirmed | tech-lead, grounding | carried to grounding (candidate 1's assumption; here it asks only that the Tech Lead sees no reader depends on a value this shape does not add) |
 | ASM-30 | Where the customer's money is handled and who owns it is not known; no payment owner is named, and the silence switch has no payment gate (the owner's answer, PDC-30) | none | REQ-15, REQ-18 | A customer is cancelled while still charged and nobody is accountable; the owner accepted it (ASM-38, overridden); the Product Lead is the named contact for such reports, and a real report turns the switch off and returns the question to the owner | payment-owner, release | overridden (the owner, outline Q5 C): ship with no payment gate; no payment owner is named; see ASM-38 |
@@ -207,8 +206,8 @@ Budget: 1 repo (tiffin-orders), 1 wave (PDC-24). Cost inside that repo, found by
 | ASM-43 | About 30% of orders are unanswered after 10 minutes (the owner's declared figure from the support lead, 1 to 10 Dec 2026; data file not in a repo) | assumed | REQ-03 | The shape adds less than believed: the success and kill lines are re-set against the measured baseline | support-lead, release | overridden (the owner, readiness Q24: figures stay declared placeholders, re-set after release) |
 | ASM-44 | About 20% of dinner-time orders are unanswered (the owner's declared figure from the support lead, 1 to 10 Dec 2026; data file not in a repo) | assumed | REQ-03 | As ASM-43 | support-lead, release | overridden (the owner, readiness Q24: figures stay declared placeholders, re-set after release) |
 | ASM-45 | Same fact as ASM-44, as the outline recorded it again: about 20% of dinner-time orders unanswered today | assumed | REQ-03 | As ASM-44 | support-lead, release | overridden (the owner, readiness Q24: figures stay declared placeholders, re-set after release) |
-| ASM-46 | The abandonment rate on silence-cancelled orders (customers who do not order again) is a second reading with no threshold | none | REQ-09 | It stays a reading; the contact signal of ASM-35 is the one that can fail | product-lead, release | open |
-| ASM-47 | The Legal Adviser's wording on money (a refund or money-safety promise) does not exist yet | none | REQ-15 | No customer text mentions money until it does (REQ-15) | legal-adviser, release | open |
+| ASM-46 | The abandonment rate on silence-cancelled orders (customers who do not order again) is a second reading with no threshold | none | REQ-09 | It stays a reading; the contact signal of ASM-35 is the one that can fail | product-lead, release | overridden (owner's Q25 A, PDC-37): the default stands |
+| ASM-47 | The Legal Adviser's wording on money (a refund or money-safety promise) does not exist yet | none | REQ-15 | No customer text mentions money until it does (REQ-15) | legal-adviser, release | overridden (owner's Q25 A, PDC-37): the default stands |
 | ASM-48 | Same fact as ASM-19, as the outline recorded it again: the baseline at 5 minutes and support contact volume are not measured | none | — | As ASM-19 | support-lead, release | overridden (the owner, readiness Q24: figures stay declared placeholders, re-set after release) |
 | ASM-49 | Same fact as ASM-19, as the outline recorded it again: a measured dinner-time baseline of unanswered orders at 5 minutes | none | — | As ASM-19 | support-lead, release | overridden (the owner, readiness Q24: figures stay declared placeholders, re-set after release) |
 | ASM-50 | Same fact as ASM-19, as the outline recorded it again: a measured dinner-time baseline | none | — | As ASM-19 | support-lead, release | overridden (the owner, readiness Q24: figures stay declared placeholders, re-set after release) |
@@ -218,9 +217,8 @@ Budget: 1 repo (tiffin-orders), 1 wave (PDC-24). Cost inside that repo, found by
 | ASM-54 | Same fact as ASM-36, as the outline recorded it again: a bare 'cancelled' is tolerable at dinner time | assumed | — | As ASM-36 | product-lead, release | accepted-risk (as ASM-36) |
 | ASM-55 | Same fact as ASM-30, as the outline recorded it again: where the customer's money is handled and who owns it | none | — | As ASM-30 | payment-owner, release | overridden (as ASM-30) |
 | ASM-56 | Same fact as ASM-30, as the outline recorded it again: who owns the customer's money | none | — | As ASM-30 | payment-owner, release | overridden (as ASM-30) |
-| ASM-57 | Same fact as ASM-17, as the outline recorded it again: Support contact log has a reason tag for this | none | — | As ASM-17 | support-lead, prd-gate | open (as ASM-17) |
-| ASM-58 | Same fact as ASM-17, as the outline recorded it again: the support contact log has a reason tag for this | none | — | As ASM-17 | support-lead, prd-gate | open (as ASM-17) |
-
+| ASM-57 | Same fact as ASM-17, as the outline recorded it again: Support contact log has a reason tag for this | none | — | As ASM-17 | support-lead, prd-gate | overridden (owner's Q25 A, PDC-37): the default stands |
+| ASM-58 | Same fact as ASM-17, as the outline recorded it again: the support contact log has a reason tag for this | none | — | As ASM-17 | support-lead, prd-gate | overridden (owner's Q25 A, PDC-37): the default stands |
 Closes made in readiness round 1 were answered by the Product Lead on the owner's behalf and go to the owner in the decision packet before the gate: ASM-04 to ASM-10, ASM-15, ASM-16, ASM-28 closed; ASM-07, ASM-13, ASM-14, ASM-29 carried; ASM-01 to ASM-03 and ASM-17 to ASM-24 wait for the support lead's baseline; ASM-11, ASM-12 and ASM-25 to ASM-27 wait for the Legal Adviser; ASM-30 for the payment owner; ASM-31 for the support lead. ASM-32 was refuted (PDC-21). Round 4 closes were also answered acting and go to the owner in the packet: ASM-05 and ASM-06 confirmed (PDC-29), ASM-33 and ASM-34 confirmed, ASM-35 accepted-risk (PDC-27). ASM-08 to ASM-10 and ASM-28 speak of an auto-rejected status that this shape does not have; they stay refuted and nothing here relies on them. The same-fact pairs close together.
 
 ## decisions
@@ -282,6 +280,10 @@ Closes made in readiness round 1 were answered by the Product Lead on the owner'
 | PDC-52 | domain-state | What does the order become when the deadline passes with no answer, which states and exposures follow, and what is Later? (readiness packet Q31, from outline Q4) | A three states (awaiting-answer, accepted, cancelled), E1, E2, D1 and the four Later items as written; B a distinct auto-rejected state and new words; C support reopen now | A: as written. The PM's check that D1 holds no personal data beyond the order is still owed, else the Legal Adviser is asked | The owner's answer (answered-by: owner); same as the provisional answer; one repo |
 | PDC-53 | success | What success number and guardrail do we write? (readiness packet Q32, from outline Q8) | A the measures as written, 50%, 5 points and 10% as declared placeholders re-set after release; B numbers fixed now; C the PM's own | A: the measures as written; 50%, 5 points and 10% are declared placeholders re-set from the baseline after release | The owner's answer (answered-by: owner); the line that the PM does not sign on placeholders alone is removed. The second guardrail (late answers) is weak by design |
 | PDC-54 | assumption | Is 'a bare cancelled is tolerable and customers do not need didn't respond' an accepted bet? (readiness packet Q33, from outline Q9) | A accepted-risk with a signal that can fail; B refuted; C overridden, no signal | A: accepted-risk; shown false if more than 30% of silence-cancelled orders are followed by a customer contact in the 4 weeks after the switch (placeholder), read by the support lead and reviewed by the Product Lead | The owner's answer (answered-by: owner); same as the provisional answer; ASM-35 |
+| PDC-55 | promote | Which candidate is promoted? (readiness Q21) | candidate 1 (auto-timeout); candidate 2 (cancel on silence) | Candidate 2: the owner chose it in person, taking the recommendation, and gave no reason of their own beyond it. Also recorded: D1 checked by the PM (ASM-27); ASM-46, ASM-47, ASM-57, ASM-58 closed at their defaults (PDC-37) | Handover yes, 0 material FAILs in readiness round 12; candidate 1 is stale |
+| PDC-56 | assumption | Does the customer app's existing accepted line tell the customer the restaurant will make it? (readiness Q13, ASM-33) | A confirmed; B refuted | A: ASM-33 is confirmed: the order page already shows "The restaurant is making your food." for an accepted order, so MSG-02 uses those words with no app change | Keeps 1 repo; no new words. The owner's answer |
+| PDC-57 | assumption | Do other readers of order events tolerate a cancel that no restaurant staff made? (readiness Q14, ASM-34) | A confirmed; B refuted | A: ASM-34 is confirmed: tiffin-couriers and tiffin-restaurants tolerate a cancel of a placed order that no restaurant staff made | Keeps 1 repo; no reader changes. The owner's answer |
+| PDC-58 | assumption | Is 'customers need told apart didn't respond' an accepted bet? (readiness Q19, ASM-35) | A accepted-risk; B refuted; C overridden | A: ASM-35 is accepted-risk: shown false if more than 30% of silence-cancelled orders are followed by a customer contact in the 4 weeks after the switch (placeholder) | A bet real use settles, with a signal that can fail. The owner's answer |
 
 Size note: 12 requirements over 5 capabilities, 2.4 per capability, within the schema's bound.
 
@@ -339,10 +341,11 @@ The messages for "the restaurant didn't respond" and for a failed refresh are no
 
 ## manifest
 
+
 ```json
 {
   "id": "INIT-TIF-007",
-  "candidate": 2,
+  "candidate": null,
   "supersedes": null,
   "read": [
     "docs/prd/INIT-TIF-007/1.md",
@@ -1195,14 +1198,15 @@ The messages for "the restaurant didn't respond" and for a failed refresh are no
     },
     {
       "id": "ASM-27",
-      "evidence": "none",
+      "evidence": "observed",
       "kills_shape": false,
       "confirm_by": {
         "who": "legal-adviser",
         "stage": "prd-gate"
       },
-      "status": "open",
-      "from_outline": "D1 holds no personal data beyond the order"
+      "status": "confirmed",
+      "from_outline": "D1 holds no personal data beyond the order",
+      "status_note": "confirmed by the PM from the PRD's own D1 wording (readiness round 12, PDC-08, PDC-52): D1 holds an outcome, the fixed reason (no response), a time and the restaurant's late answer with its time; nothing about the customer beyond the order, kept on the order record under its retention. Limit: it rests on this wording; if the spec adds who answered or any customer field, D1 changes and the Legal Adviser is asked"
     },
     {
       "id": "ASM-28",
@@ -1434,8 +1438,9 @@ The messages for "the restaurant didn't respond" and for a failed refresh are no
         "who": "product-lead",
         "stage": "release"
       },
-      "status": "open",
-      "from_outline": "the abandonment rate on silence-cancelled orders is a second reading with no threshold"
+      "status": "overridden",
+      "from_outline": "the abandonment rate on silence-cancelled orders is a second reading with no threshold",
+      "status_note": "overridden at its default (owner's readiness Q25 A, PDC-37): no evidence either way; the default stands. A live PRD cannot carry an open assumption, so it is closed here as the owner's decision at its default"
     },
     {
       "id": "ASM-47",
@@ -1445,8 +1450,9 @@ The messages for "the restaurant didn't respond" and for a failed refresh are no
         "who": "legal-adviser",
         "stage": "release"
       },
-      "status": "open",
-      "from_outline": "Legal's wording on money"
+      "status": "overridden",
+      "from_outline": "Legal's wording on money",
+      "status_note": "overridden at its default (owner's readiness Q25 A, PDC-37): no evidence either way; the default stands. A live PRD cannot carry an open assumption, so it is closed here as the owner's decision at its default"
     },
     {
       "id": "ASM-48",
@@ -1570,9 +1576,9 @@ The messages for "the restaurant didn't respond" and for a failed refresh are no
         "who": "support-lead",
         "stage": "prd-gate"
       },
-      "status": "open",
+      "status": "overridden",
       "from_outline": "Support contact log has a reason tag for this",
-      "status_note": "as ASM-17"
+      "status_note": "overridden at its default (owner's readiness Q25 A, PDC-37): no evidence either way; the default stands. A live PRD cannot carry an open assumption, so it is closed here as the owner's decision at its default"
     },
     {
       "id": "ASM-58",
@@ -1582,9 +1588,9 @@ The messages for "the restaurant didn't respond" and for a failed refresh are no
         "who": "support-lead",
         "stage": "prd-gate"
       },
-      "status": "open",
+      "status": "overridden",
       "from_outline": "the support contact log has a reason tag for this",
-      "status_note": "as ASM-17"
+      "status_note": "overridden at its default (owner's readiness Q25 A, PDC-37): no evidence either way; the default stands. A live PRD cannot carry an open assumption, so it is closed here as the owner's decision at its default"
     }
   ],
   "decisions": [
@@ -1936,6 +1942,30 @@ The messages for "the restaurant didn't respond" and for a failed refresh are no
       "source_stage": "owner",
       "q": "Q33",
       "replaced_by": "PDC-33"
+    },
+    {
+      "id": "PDC-55",
+      "kind": "promote",
+      "source_stage": "promote",
+      "q": "Q21"
+    },
+    {
+      "id": "PDC-56",
+      "kind": "assumption",
+      "source_stage": "readiness",
+      "q": "Q13"
+    },
+    {
+      "id": "PDC-57",
+      "kind": "assumption",
+      "source_stage": "readiness",
+      "q": "Q14"
+    },
+    {
+      "id": "PDC-58",
+      "kind": "assumption",
+      "source_stage": "readiness",
+      "q": "Q19"
     }
   ],
   "challenge": {
@@ -1952,10 +1982,25 @@ The messages for "the restaurant didn't respond" and for a failed refresh are no
     "C11": "asked",
     "C12": "asked"
   },
-  "promote": null,
+  "promote": {
+    "q": "Q21",
+    "chosen_n": 2,
+    "readiness_recommended": 2,
+    "why": "The owner chose candidate 2 in person, taking the recommendation, and gave no reason of their own beyond it.",
+    "answers": []
+  },
   "handoff": {
     "stage": "write-prd",
-    "outcome": "pass"
+    "outcome": "promoted",
+    "forge": {
+      "title": "prd: INIT-TIF-007",
+      "body-from": "docs/prd/INIT-TIF-007.md",
+      "includable": [
+        "docs/prd/INIT-TIF-007.md",
+        "docs/readiness/INIT-TIF-007/report.md",
+        "docs/readiness/INIT-TIF-007/questions.md"
+      ]
+    }
   },
   "reopens": [
     {
