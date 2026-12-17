@@ -42,7 +42,7 @@ There is no trigger and no ship-by date (the owner's answer, decision packet Q29
 
 Counted by the customer's own action: customer contacts asking whether their order will be made, per 100 dinner-time orders, fall against the baseline by at least 50% (proposed, untested; the support lead sets the target at the PRD gate) within 4 weeks **of the silence outcome being switched on in production**. These are the owner's words (outline Q8 A) and the count is not widened. **The success number does not count until the switch is on:** before then every order behaves as today and a fall or rise in contacts says nothing about this change. It is read from support's contact log by the support lead. If there is no reason tag (ASM-17): support tallies contacts by hand for the period, or total dinner-time contacts per 100 orders is counted. A customer whose order was cancelled for silence may contact support with a different question (why, where is my food, will I be charged); those contacts are not in this number, so it does not see the contacts this shape creates. They are read separately as the signal of ASM-35 and of the "will I be charged" reports of REQ-18, and having a tag or tally that separates them is on the switch-on checklist (REQ-18). Counting them in the success number as well would be a wider measure than the owner's; the PM does not widen it alone. This also does not see orders where the customer never contacted support; the abandonment rate on silence-cancelled orders (customers who do not order again) is a second reading, with no threshold yet (ASM-35, ASM-46). This shape does not tell the customer how long to wait or why the order was cancelled, so contacts may fall less than under candidate 1 (ASM-35).
 
-**Guardrail.** Restaurant acceptance share no more than 5 points below baseline, and no more than 10% of silence-cancelled orders answered by the restaurant within 10 minutes after the deadline, over the 4 weeks after the switch is on. Both are declared placeholders (the owner's outline answer, PDC-10); the owner does not wait for the baseline, and the figures are re-set from it after release (PDC-36). The second reading is weak: a silence-cancelled order drops off the tablet, so the count of late answers reads near zero whatever restaurants do (PDC-18); the late answer is recorded on the order (REQ-04) so it can be counted, and the acceptance share is the guardrail that can fail.
+**Guardrail.** Restaurant acceptance share no more than 5 points below baseline, and no more than 10% of silence-cancelled orders answered by the restaurant within 10 minutes after the deadline, over the 4 weeks after the switch is on. Both are declared placeholders (the owner's outline answer, PDC-10); the owner does not wait for the baseline, and the figures are re-set from it after release (PDC-36). The second reading is weak: a silence-cancelled order drops off the tablet, so the count of late answers reads near zero whatever restaurants do (PDC-18); the late answer is recorded on the order (REQ-04) so it can be counted, and the acceptance share is the guardrail that can fail. The second reading can pass while customers still wait; the first guardrail (acceptance share) carries the real protection (Product Lead, MAN-2525; weak by design, carried from the owner).
 
 **Kill assumption.** Fails if cancellations for silence (reason: no response, D1) rise more than 10 points above the measured dinner-time baseline of unanswered orders at 5 minutes, for 2 consecutive weeks after the switch is on (placeholder, proposed, untested; PDC-32). The 20% line and the 30%-after-10-minutes line are dropped. Then the shape cancels orders restaurants would have made: customers lose food they wanted and restaurants lose sales. The line is a declared placeholder: the owner does not wait for the baseline (PDC-36), and the line is re-set from the measured baseline after release (ASM-19).
 
@@ -78,7 +78,7 @@ Support reopening a silence-cancelled order is not a capability of this phase: s
 | REQ-06 | CAP-02 | When a restaurant answer, a support cancel and the deadline arrive at the same moment, exactly one outcome stands (the one recorded first), and the customer sees one outcome. | unit |
 | REQ-07 | CAP-03 | The response deadline and the outcome given to silence are settings that can be changed without a rebuild: they are environment variables of the orders service, and a change takes effect when the service restarts (no new store or screen for settings). A runtime store that applies a change at once is heavier (new storage and a way to edit it, in the one repo and one wave) and is Later; this paper chooses the light option because the phase's budget is one wave and the switch changes rarely, and the cost is that turning the outcome off at dinner time takes a restart to apply. In production the silence outcome is off at release (REQ-18). With it off, no order is cancelled for silence, including an order that already carries a deadline: it stays awaiting-answer and the customer keeps the text they see today (MSG-01). A changed deadline value applies only to orders that get a deadline after the change and never overrides the off switch. | inspection |
 | REQ-08 | CAP-04 | While an order is awaiting-answer, the customer sees the app's existing waiting line (MSG-01). This phase does not tell the customer how long they may wait at most (Later; ASM-35). | live |
-| REQ-09 | CAP-04 | When an order becomes accepted or cancelled, the customer sees the app's existing line for it (MSG-02, MSG-03). A cancelled order shows MSG-03 whoever or whatever ended it: the restaurant saying no, support, or the deadline passing; the customer is not told which. None says anything about money (REQ-15). This phase changes none of the app's words (PDC-27); the Legal Adviser checks MSG-03 for use on a silence cancel, and it must neither promise nor imply a refund (ASM-25). | live |
+| REQ-09 | CAP-04 | When an order becomes accepted or cancelled, the customer sees the app's existing line for it (MSG-02, MSG-03). A cancelled order shows MSG-03 whoever or whatever ended it: the restaurant saying no, support, or the deadline passing; the customer is not told which. None says anything about money (REQ-15). This phase changes none of the app's words (PDC-27); the Legal Adviser checks MSG-03 for use on a silence cancel, and it must neither promise nor imply a refund (ASM-25). **Until the Legal Adviser confirms, no refund, money-safety or timing promise is made to the customer** (Product Lead, MAN-2525). | live |
 | REQ-15 | CAP-06 | A silence cancel adds no payment action of its own: it follows the same path as a restaurant rejection, which makes no payment call today (Tech Lead, MAN-2473). Rejection does not refund today. No requirement, message or journey of this PRD says or implies money back, and no customer text promises money safety or a 7-day refund until a payment owner is named and the Legal Adviser writes the wording. | inspection |
 | REQ-16 | CAP-01 | When the silence outcome is switched on, an order that is already awaiting-answer and has no deadline gets one counted from the moment of the switch (the full setting, 5 minutes unless changed), not from when it was placed; no order is cancelled at the instant of the switch. Orders that already have a deadline keep it only while the outcome stays on; if it is switched off, REQ-07 applies and none of them is cancelled for silence. | live |
 | REQ-18 | CAP-06 | The silence outcome is off in production at release and stays off until (a) the Product Lead has given the go on the initiative's issue, and (b) support has a contact reason tag, or a manual tally, that separates contacts asking whether the order will be made (the success measure) and contacts about a silence-cancelled order (the signal of ASM-35 and of 'charged for a cancelled order' reports, not part of the success number) from other contacts. The Release & Ops Lead then turns the setting on, after checking (b); nobody else does. **There is no payment gate** (PDC-30): the go does not wait for a payment owner, and the risk is stated plainly: a customer may be cancelled while still charged, and until a payment owner exists the Product Lead is the named contact for reports of a customer charged for a cancelled order (ASM-30, ASM-38; the owner's answer, readiness Q23 B). The go checklist records that contact. A real report of a customer charged for a cancelled order turns the switch off and returns the question to the owner. | inspection |
@@ -160,9 +160,9 @@ Budget: 1 repo (tiffin-orders), 1 wave (PDC-24). Cost inside that repo, found by
 
 | ASM | Assumption | Evidence | Dependent REQs | Default if false | Confirm-by | Status |
 |---|---|---|---|---|---|---|
-| ASM-01 | Restaurants often fail to answer new orders at dinner time (the support lead's account and the owner's declared figure, about 20% of dinner-time orders unanswered, 1 to 10 Dec 2026; no data file) | assumed | REQ-03 | Few orders go unanswered; the shape adds little: re-shape toward console-first or stop | support-lead, prd-gate | open |
-| ASM-02 | Same fact as ASM-01, as the outline recorded it again: Restaurants often fail to answer at dinner time | assumed | REQ-03 | As ASM-01 | support-lead, prd-gate | open |
-| ASM-03 | Same fact as ASM-01, as the outline recorded it again: restaurants often never answer | assumed | REQ-03 | As ASM-01 | support-lead, prd-gate | open |
+| ASM-01 | Restaurants often fail to answer new orders at dinner time (the support lead's account and the owner's declared figure, about 20% of dinner-time orders unanswered, 1 to 10 Dec 2026; no data file) | assumed | REQ-03 | Few orders go unanswered; the shape adds little: re-shape toward console-first or stop | support-lead, prd-gate | accepted-risk (Product Lead, MAN-2525): baseline unverified, the first read of the real contact log replaces it and the success number is not valid until then; shown false if fewer than about 20% of dinner-time orders are unanswered in the first real read of the order log |
+| ASM-02 | Same fact as ASM-01, as the outline recorded it again: Restaurants often fail to answer at dinner time | assumed | REQ-03 | As ASM-01 | support-lead, prd-gate | accepted-risk (Product Lead, MAN-2525): baseline unverified, the first read of the real contact log replaces it and the success number is not valid until then; shown false if fewer than about 20% of dinner-time orders are unanswered in the first real read of the order log |
+| ASM-03 | Same fact as ASM-01, as the outline recorded it again: restaurants often never answer | assumed | REQ-03 | As ASM-01 | support-lead, prd-gate | accepted-risk (Product Lead, MAN-2525): baseline unverified, the first read of the real contact log replaces it and the success number is not valid until then; shown false if fewer than about 20% of dinner-time orders are unanswered in the first real read of the order log |
 | ASM-04 | The trigger is the support lead's 1 to 10 Dec 2026 count (about 20% of dinner-time orders unanswered, about 30% after 10 minutes); no dated event and no ship-by date exists | assumed | — | A date turns up: re-plan the order of work, not the shape | product-lead, prd-gate | overridden (the owner, readiness Q29 B: there is no trigger; the phase goes on because dinner-time support load is already beyond capacity) |
 | ASM-05 | 1 repo (tiffin-orders) is enough for the chosen shape: it can set the deadline, cancel at it, and keep the reason, time and any late answer on the order | observed | REQ-01, REQ-03, REQ-04 | A second repo is a scope change that returns to the Product Lead; candidate 1 stands | tech-lead, grounding | confirmed (PDC-29): the deadline can be set when the order is placed, the cancel goes through the path a restaurant's no takes, and reason, time and late answer are kept on the order; checked by the Tech Lead in tiffin-orders app/routes.py:34-52, 73-76 and app/store.py:1 (MAN-2493). The cost is higher than first stated: see constraints |
 | ASM-06 | Same fact as ASM-05, as the outline recorded it again: the repos are enough | observed | REQ-01, REQ-03 | As ASM-05 | tech-lead, grounding | confirmed, as ASM-05 (Tech Lead, MAN-2493) |
@@ -170,27 +170,27 @@ Budget: 1 repo (tiffin-orders), 1 wave (PDC-24). Cost inside that repo, found by
 | ASM-08 | The restaurant tablet and the support console can show an auto-rejected status without a code change | observed | REQ-03 | — | tech-lead, grounding | refuted: the tablet removes any order that is not waiting and the console list shows only waiting orders, so neither shows it (Tech Lead, MAN-2476); no change is needed because this phase does not rely on them showing it, and E2 and E3 are dropped |
 | ASM-09 | Same fact as ASM-08, as the outline recorded it again: whether they show a new status without change | observed | REQ-03 | — | tech-lead, grounding | refuted, as ASM-08 |
 | ASM-10 | Same fact as ASM-08, as the outline recorded it again: the tablet or console can show auto-rejected without change | observed | REQ-03 | — | tech-lead, grounding | refuted, as ASM-08 |
-| ASM-11 | 5 minutes is a fair response deadline | assumed | REQ-03, REQ-07 | The deadline is a setting: change the value, no rebuild | legal-adviser, prd-gate | open |
-| ASM-12 | Same fact as ASM-11, as the outline recorded it again: 5 minutes is a fair wait | assumed | REQ-03, REQ-07 | As ASM-11 | legal-adviser, prd-gate | open |
+| ASM-11 | 5 minutes is a fair response deadline | assumed | REQ-03, REQ-07 | The deadline is a setting: change the value, no rebuild | legal-adviser, prd-gate | accepted-risk (Product Lead, MAN-2525): restricted wording, no refund, money-safety or timing promise until the Legal Adviser confirms; shown false if the Legal Adviser's answer sets a different deadline, or a customer reports a wrong promise about the wait |
+| ASM-12 | Same fact as ASM-11, as the outline recorded it again: 5 minutes is a fair wait | assumed | REQ-03, REQ-07 | As ASM-11 | legal-adviser, prd-gate | accepted-risk (Product Lead, MAN-2525): restricted wording, no refund, money-safety or timing promise until the Legal Adviser confirms; shown false if the Legal Adviser's answer sets a different deadline, or a customer reports a wrong promise about the wait |
 | ASM-13 | How an offline tablet reports itself is not known | none | REQ-05 | An offline tablet is treated as silence and the order is cancelled at the deadline, as REQ-05 says; if the tablet cannot be told apart from a slow answer, REQ-05 is unchanged but the baseline of silent orders is read with that in mind | tech-lead, grounding | carried to grounding |
 | ASM-14 | Same fact as ASM-13, as the outline recorded it again: how an offline tablet is reported | none | REQ-05 | As ASM-13 | tech-lead, grounding | carried to grounding |
 | ASM-15 | Rejecting an order already refunds or releases the customer's payment | observed | REQ-15 | — | tech-lead, grounding | refuted: the cancel path makes no payment call and no tiffin repo has payment code (Tech Lead, MAN-2473). Replaced by PDC-13: ship dark, REQ-15, REQ-18, ASM-30 |
 | ASM-16 | Same fact as ASM-15, as the outline recorded it again: refund behaviour on rejection | observed | REQ-15 | — | tech-lead, grounding | refuted, as ASM-15 |
-| ASM-17 | The support contact log has a reason tag for 'will my order be made' | none | — | Support tags contacts by hand for a sample period, or total dinner-time contacts per 100 orders is counted | support-lead, prd-gate | open |
-| ASM-18 | Same fact as ASM-17, as the outline recorded it again: a reason tag exists in support's contact log | none | — | As ASM-17 | support-lead, prd-gate | open |
+| ASM-17 | The support contact log has a reason tag for 'will my order be made' | none | — | Support tags contacts by hand for a sample period, or total dinner-time contacts per 100 orders is counted | support-lead, prd-gate | accepted-risk (Product Lead, MAN-2525): baseline unverified, the first read of the real contact log replaces it and the success number is not valid until then; shown false if support has no reason tag and no manual tally can separate the contacts by the switch-on check (REQ-18) |
+| ASM-18 | Same fact as ASM-17, as the outline recorded it again: a reason tag exists in support's contact log | none | — | As ASM-17 | support-lead, prd-gate | accepted-risk (Product Lead, MAN-2525): baseline unverified, the first read of the real contact log replaces it and the success number is not valid until then; shown false if support has no reason tag and no manual tally can separate the contacts by the switch-on check (REQ-18) |
 | ASM-19 | Baseline: how often orders go unanswered, how many customers are affected, what each contact costs, and the contact volume are not measured | none | — | The success target, guardrails and kill threshold are declared placeholders and are re-set after release | support-lead, release | overridden (the owner, readiness Q24: does not wait for the baseline) |
 | ASM-20 | Same fact as ASM-19, as the outline recorded it again: frequency of silence and contact volume | none | — | As ASM-19 | support-lead, release | overridden (the owner, readiness Q24: figures stay declared placeholders, re-set after release) |
 | ASM-21 | Same fact as ASM-19, as the outline recorded it again: no frequency or cost data exists | none | — | As ASM-19 | support-lead, release | overridden (the owner, readiness Q24: figures stay declared placeholders, re-set after release) |
 | ASM-22 | Same fact as ASM-19, as the outline recorded it again: how many customers are affected | none | — | As ASM-19 | support-lead, release | overridden (the owner, readiness Q24: figures stay declared placeholders, re-set after release) |
 | ASM-23 | Same fact as ASM-19, as the outline recorded it again: how often orders go unanswered | none | — | As ASM-19 | support-lead, release | overridden (the owner, readiness Q24: figures stay declared placeholders, re-set after release) |
 | ASM-24 | Same fact as ASM-19, as the outline recorded it again: how often silence happens | none | — | As ASM-19 | support-lead, release | overridden (the owner, readiness Q24: figures stay declared placeholders, re-set after release) |
-| ASM-25 | The Legal Adviser's view on the deadline and on showing today's customer line, "Your order was cancelled.", for an order cancelled because the restaurant did not answer is not known; the line must not promise or imply a refund | none | REQ-09 | Legal's wording replaces the MSG text; the requirement is unchanged | legal-adviser, prd-gate | open |
-| ASM-26 | Same fact as ASM-25, as the outline recorded it again: Legal's view on the wording | none | REQ-09 | As ASM-25 | legal-adviser, prd-gate | open |
+| ASM-25 | The Legal Adviser's view on the deadline and on showing today's customer line, "Your order was cancelled.", for an order cancelled because the restaurant did not answer is not known; the line must not promise or imply a refund | none | REQ-09 | Legal's wording replaces the MSG text; the requirement is unchanged | legal-adviser, prd-gate | accepted-risk (Product Lead, MAN-2525): restricted wording, no refund, money-safety or timing promise until the Legal Adviser confirms; shown false if the Legal Adviser's answer changes the cancelled line, or a customer reports they were told of a refund or a time |
+| ASM-26 | Same fact as ASM-25, as the outline recorded it again: Legal's view on the wording | none | REQ-09 | As ASM-25 | legal-adviser, prd-gate | accepted-risk (Product Lead, MAN-2525): restricted wording, no refund, money-safety or timing promise until the Legal Adviser confirms; shown false if the Legal Adviser's answer changes the cancelled line, or a customer reports they were told of a refund or a time |
 | ASM-27 | D1 (outcome, reason, time on the order) holds no personal data beyond the order | none | REQ-03 | Ask the Legal Adviser for the basis and retention before the gate | legal-adviser, prd-gate | confirmed (checked by the PM from the PRD's own D1 wording; it rests on this wording; if the spec adds who answered or any customer field, D1 changes and the Legal Adviser is asked) |
 | ASM-28 | The support console's existing accept action works on an auto-rejected order and the orders service takes it as a reopen | observed | — | — | tech-lead, grounding | refuted: the orders accept only allows a waiting order and the console list is filtered to waiting orders (Tech Lead, MAN-2476); reopen is Later |
 | ASM-29 | Other readers of the order status (couriers, any other consumer) are unaffected by this shape: it adds no status value | none | — | None for this shape: it adds no new status value and no contract, so no reader has to tolerate one; it rests on ASM-34 (a cancel no restaurant staff made), which is confirmed | tech-lead, grounding | carried to grounding (candidate 1's assumption; here it asks only that the Tech Lead sees no reader depends on a value this shape does not add) |
 | ASM-30 | Where the customer's money is handled and who owns it is not known; no payment owner is named, and the silence switch has no payment gate (the owner's answer, PDC-30) | none | REQ-15, REQ-18 | A customer is cancelled while still charged and nobody is accountable; the owner accepted it (ASM-38, overridden); the Product Lead is the named contact for such reports, and a real report turns the switch off and returns the question to the owner | payment-owner, release | overridden (the owner, outline Q5 C): ship with no payment gate; no payment owner is named; see ASM-38 |
-| ASM-31 | Restaurants answer late, after a silence cancel, often enough to need a support reopen; the signal is support contacts about silence-cancelled orders (ASM-17) | none | — | No reopen is built; the Later item stays Later | support-lead, prd-gate | open (the support lead brings the baseline of contacts about silence-cancelled orders before the PRD gate) |
+| ASM-31 | Restaurants answer late, after a silence cancel, often enough to need a support reopen; the signal is support contacts about silence-cancelled orders (ASM-17) | none | — | No reopen is built; the Later item stays Later | support-lead, prd-gate | accepted-risk (Product Lead, MAN-2525): baseline unverified, the first read of the real contact log replaces it and the success number is not valid until then; shown false if more than 30% of silence-cancelled orders are followed by a restaurant's late answer or a customer contact in the 4 weeks after the switch |
 | ASM-32 | A customer can cancel an order today while it is awaiting an answer | observed | — | — | tech-lead, grounding | refuted: the customer app order page shows one line of text and polls every 10 seconds, with no cancel button or handler; today it shows "We've sent your order to the restaurant." while placed and "Your order was cancelled." when cancelled (Tech Lead, MAN-2485: tiffin-customer-app/app/orders/[id]/page.tsx:6-23, lib/orders.ts). The customer-cancel requirement and journey are dropped; a Cancel button is Later |
 
 | ASM-33 | The customer app's existing line for an accepted order tells the customer the restaurant will make it | observed | REQ-09 | The app needs a line: a second repo, which returns to the Product Lead | tech-lead, grounding | confirmed: "The restaurant is making your food." (tiffin-customer-app/app/orders/[id]/page.tsx:7); read by the Product Lead acting for the owner, MAN-2494 |
@@ -482,6 +482,76 @@ The messages for "the restaurant didn't respond" and for a failed refresh are no
       "what": "ASM-54 is accepted as a risk, as ASM-36",
       "effect": "More than 30% of silence-cancelled orders are followed by a customer contact in the 4 weeks after the switch: bring the Later customer-words item in",
       "accepted_by": "owner (readiness Q20 A) and product-lead acting for the owner (readiness)"
+    },
+    {
+      "source": "assumption",
+      "ref": "ASM-01",
+      "what": "ASM-01 is accepted as a risk: the baseline is unverified",
+      "effect": "Shown false if fewer than about 20% of dinner-time orders are unanswered in the first real read of the order log",
+      "accepted_by": "product-lead, ruling MAN-2525, acting for the owner"
+    },
+    {
+      "source": "assumption",
+      "ref": "ASM-02",
+      "what": "ASM-02 is accepted as a risk: the baseline is unverified",
+      "effect": "Shown false if fewer than about 20% of dinner-time orders are unanswered in the first real read of the order log",
+      "accepted_by": "product-lead, ruling MAN-2525, acting for the owner"
+    },
+    {
+      "source": "assumption",
+      "ref": "ASM-03",
+      "what": "ASM-03 is accepted as a risk: the baseline is unverified",
+      "effect": "Shown false if fewer than about 20% of dinner-time orders are unanswered in the first real read of the order log",
+      "accepted_by": "product-lead, ruling MAN-2525, acting for the owner"
+    },
+    {
+      "source": "assumption",
+      "ref": "ASM-11",
+      "what": "ASM-11 is accepted as a risk: Legal's view is not known; restricted wording stands",
+      "effect": "Shown false if the Legal Adviser's answer sets a different deadline, or a customer reports a wrong promise about the wait",
+      "accepted_by": "product-lead, ruling MAN-2525 (fallback closure: no promise is made until the Legal Adviser confirms)"
+    },
+    {
+      "source": "assumption",
+      "ref": "ASM-12",
+      "what": "ASM-12 is accepted as a risk: Legal's view is not known; restricted wording stands",
+      "effect": "Shown false if the Legal Adviser's answer sets a different deadline, or a customer reports a wrong promise about the wait",
+      "accepted_by": "product-lead, ruling MAN-2525 (fallback closure: no promise is made until the Legal Adviser confirms)"
+    },
+    {
+      "source": "assumption",
+      "ref": "ASM-17",
+      "what": "ASM-17 is accepted as a risk: the baseline is unverified",
+      "effect": "Shown false if support has no reason tag and no manual tally can separate the contacts by the switch-on check (REQ-18)",
+      "accepted_by": "product-lead, ruling MAN-2525, acting for the owner"
+    },
+    {
+      "source": "assumption",
+      "ref": "ASM-18",
+      "what": "ASM-18 is accepted as a risk: the baseline is unverified",
+      "effect": "Shown false if support has no reason tag and no manual tally can separate the contacts by the switch-on check (REQ-18)",
+      "accepted_by": "product-lead, ruling MAN-2525, acting for the owner"
+    },
+    {
+      "source": "assumption",
+      "ref": "ASM-25",
+      "what": "ASM-25 is accepted as a risk: Legal's view is not known; restricted wording stands",
+      "effect": "Shown false if the Legal Adviser's answer changes the cancelled line, or a customer reports they were told of a refund or a time",
+      "accepted_by": "product-lead, ruling MAN-2525 (fallback closure: no promise is made until the Legal Adviser confirms)"
+    },
+    {
+      "source": "assumption",
+      "ref": "ASM-26",
+      "what": "ASM-26 is accepted as a risk: Legal's view is not known; restricted wording stands",
+      "effect": "Shown false if the Legal Adviser's answer changes the cancelled line, or a customer reports they were told of a refund or a time",
+      "accepted_by": "product-lead, ruling MAN-2525 (fallback closure: no promise is made until the Legal Adviser confirms)"
+    },
+    {
+      "source": "assumption",
+      "ref": "ASM-31",
+      "what": "ASM-31 is accepted as a risk: the baseline is unverified",
+      "effect": "Shown false if more than 30% of silence-cancelled orders are followed by a restaurant's late answer or a customer contact in the 4 weeks after the switch",
+      "accepted_by": "product-lead, ruling MAN-2525, acting for the owner"
     }
   ],
   "outline_questions": [
@@ -895,10 +965,13 @@ The messages for "the restaurant didn't respond" and for a failed refresh are no
       "kills_shape": true,
       "confirm_by": {
         "who": "support-lead",
-        "stage": "prd-gate"
+        "stage": "release"
       },
-      "status": "open",
-      "from_outline": "restaurants often fail to answer at dinner time (support lead's account and the owner's declared figure; no data file)"
+      "status": "accepted-risk",
+      "from_outline": "restaurants often fail to answer at dinner time (support lead's account and the owner's declared figure; no data file)",
+      "status_note": "accepted-risk (Product Lead, MAN-2525): a known unknown, not a default swapped in; the baseline is unverified: the first read of the real contact log replaces it, and the success number is not valid until then",
+      "shown_false_by": "fewer than about 20% of dinner-time orders are unanswered in the first real read of the order log",
+      "if_false": "As the row says"
     },
     {
       "id": "ASM-02",
@@ -906,10 +979,13 @@ The messages for "the restaurant didn't respond" and for a failed refresh are no
       "kills_shape": false,
       "confirm_by": {
         "who": "support-lead",
-        "stage": "prd-gate"
+        "stage": "release"
       },
-      "status": "open",
-      "from_outline": "Restaurants often fail to answer at dinner time"
+      "status": "accepted-risk",
+      "from_outline": "Restaurants often fail to answer at dinner time",
+      "status_note": "accepted-risk (Product Lead, MAN-2525): a known unknown, not a default swapped in; the baseline is unverified: the first read of the real contact log replaces it, and the success number is not valid until then",
+      "shown_false_by": "fewer than about 20% of dinner-time orders are unanswered in the first real read of the order log",
+      "if_false": "As the row says"
     },
     {
       "id": "ASM-03",
@@ -917,10 +993,13 @@ The messages for "the restaurant didn't respond" and for a failed refresh are no
       "kills_shape": false,
       "confirm_by": {
         "who": "support-lead",
-        "stage": "prd-gate"
+        "stage": "release"
       },
-      "status": "open",
-      "from_outline": "restaurants often never answer"
+      "status": "accepted-risk",
+      "from_outline": "restaurants often never answer",
+      "status_note": "accepted-risk (Product Lead, MAN-2525): a known unknown, not a default swapped in; the baseline is unverified: the first read of the real contact log replaces it, and the success number is not valid until then",
+      "shown_false_by": "fewer than about 20% of dinner-time orders are unanswered in the first real read of the order log",
+      "if_false": "As the row says"
     },
     {
       "id": "ASM-04",
@@ -1013,11 +1092,14 @@ The messages for "the restaurant didn't respond" and for a failed refresh are no
       "kills_shape": false,
       "confirm_by": {
         "who": "legal-adviser",
-        "stage": "prd-gate"
+        "stage": "release"
       },
-      "status": "open",
+      "status": "accepted-risk",
       "from_outline": "5 minutes is a fair response deadline",
-      "dependent": null
+      "dependent": null,
+      "status_note": "accepted-risk (Product Lead, MAN-2525): Restricted wording until the Legal Adviser answers: no refund, money-safety or timing promise is made to the customer (REQ-15, MSG-03); the Legal Adviser is asked for the real answer in a separate issue",
+      "shown_false_by": "the Legal Adviser's answer sets a different deadline, or a customer reports a wrong promise about the wait",
+      "if_false": "As the row says"
     },
     {
       "id": "ASM-12",
@@ -1025,10 +1107,13 @@ The messages for "the restaurant didn't respond" and for a failed refresh are no
       "kills_shape": false,
       "confirm_by": {
         "who": "legal-adviser",
-        "stage": "prd-gate"
+        "stage": "release"
       },
-      "status": "open",
-      "from_outline": "5 minutes is a fair wait"
+      "status": "accepted-risk",
+      "from_outline": "5 minutes is a fair wait",
+      "status_note": "accepted-risk (Product Lead, MAN-2525): Restricted wording until the Legal Adviser answers: no refund, money-safety or timing promise is made to the customer (REQ-15, MSG-03); the Legal Adviser is asked for the real answer in a separate issue",
+      "shown_false_by": "the Legal Adviser's answer sets a different deadline, or a customer reports a wrong promise about the wait",
+      "if_false": "As the row says"
     },
     {
       "id": "ASM-13",
@@ -1086,10 +1171,13 @@ The messages for "the restaurant didn't respond" and for a failed refresh are no
       "kills_shape": false,
       "confirm_by": {
         "who": "support-lead",
-        "stage": "prd-gate"
+        "stage": "release"
       },
-      "status": "open",
-      "from_outline": "the support contact log has a reason tag for 'will my order be made'"
+      "status": "accepted-risk",
+      "from_outline": "the support contact log has a reason tag for 'will my order be made'",
+      "status_note": "accepted-risk (Product Lead, MAN-2525): a known unknown, not a default swapped in; the baseline is unverified: the first read of the real contact log replaces it, and the success number is not valid until then",
+      "shown_false_by": "support has no reason tag and no manual tally can separate the contacts by the switch-on check (REQ-18)",
+      "if_false": "As the row says"
     },
     {
       "id": "ASM-18",
@@ -1097,10 +1185,13 @@ The messages for "the restaurant didn't respond" and for a failed refresh are no
       "kills_shape": false,
       "confirm_by": {
         "who": "support-lead",
-        "stage": "prd-gate"
+        "stage": "release"
       },
-      "status": "open",
-      "from_outline": "a reason tag exists in support's contact log"
+      "status": "accepted-risk",
+      "from_outline": "a reason tag exists in support's contact log",
+      "status_note": "accepted-risk (Product Lead, MAN-2525): a known unknown, not a default swapped in; the baseline is unverified: the first read of the real contact log replaces it, and the success number is not valid until then",
+      "shown_false_by": "support has no reason tag and no manual tally can separate the contacts by the switch-on check (REQ-18)",
+      "if_false": "As the row says"
     },
     {
       "id": "ASM-19",
@@ -1180,10 +1271,13 @@ The messages for "the restaurant didn't respond" and for a failed refresh are no
       "kills_shape": false,
       "confirm_by": {
         "who": "legal-adviser",
-        "stage": "prd-gate"
+        "stage": "release"
       },
-      "status": "open",
-      "from_outline": "the Legal Adviser's check that the cancelled line on a silence cancel promises or implies no refund (ASM-25)"
+      "status": "accepted-risk",
+      "from_outline": "the Legal Adviser's check that the cancelled line on a silence cancel promises or implies no refund (ASM-25)",
+      "status_note": "accepted-risk (Product Lead, MAN-2525): Restricted wording until the Legal Adviser answers: no refund, money-safety or timing promise is made to the customer (REQ-15, MSG-03); the Legal Adviser is asked for the real answer in a separate issue",
+      "shown_false_by": "the Legal Adviser's answer changes the cancelled line, or a customer reports they were told of a refund or a time",
+      "if_false": "As the row says"
     },
     {
       "id": "ASM-26",
@@ -1191,10 +1285,13 @@ The messages for "the restaurant didn't respond" and for a failed refresh are no
       "kills_shape": false,
       "confirm_by": {
         "who": "legal-adviser",
-        "stage": "prd-gate"
+        "stage": "release"
       },
-      "status": "open",
-      "from_outline": "Legal's view on the wording"
+      "status": "accepted-risk",
+      "from_outline": "Legal's view on the wording",
+      "status_note": "accepted-risk (Product Lead, MAN-2525): Restricted wording until the Legal Adviser answers: no refund, money-safety or timing promise is made to the customer (REQ-15, MSG-03); the Legal Adviser is asked for the real answer in a separate issue",
+      "shown_false_by": "the Legal Adviser's answer changes the cancelled line, or a customer reports they were told of a refund or a time",
+      "if_false": "As the row says"
     },
     {
       "id": "ASM-27",
@@ -1249,11 +1346,13 @@ The messages for "the restaurant didn't respond" and for a failed refresh are no
       "kills_shape": false,
       "confirm_by": {
         "who": "support-lead",
-        "stage": "prd-gate"
+        "stage": "release"
       },
-      "status": "open",
+      "status": "accepted-risk",
       "from_outline": "restaurants answer late, after a silence cancel, often enough to need a support reopen (PDC-16)",
-      "status_note": "open for the support lead: the baseline of support contacts about silence-cancelled orders, before the PRD gate (PDC-20, MAN-2484)"
+      "status_note": "accepted-risk (Product Lead, MAN-2525): a known unknown, not a default swapped in; the baseline is unverified: the first read of the real contact log replaces it, and the success number is not valid until then",
+      "shown_false_by": "more than 30% of silence-cancelled orders are followed by a restaurant's late answer or a customer contact in the 4 weeks after the switch",
+      "if_false": "As the row says"
     },
     {
       "id": "ASM-32",
