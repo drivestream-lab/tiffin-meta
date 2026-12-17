@@ -15,9 +15,9 @@ on-behalf-of: 0xbeefdead
 
 # Decisions — INIT-TIF-007
 
-- status: resolved
-- cycle: 1
-- checked-at: 2026-12-17T05:52:10Z
+- status: awaiting-owner
+- cycle: 2
+- checked-at: 2026-12-17T12:08:33Z
 
 ## Q1 — The packet holds 27 decisions, over the cap of 5: keep this phase or cut it? · round 1, 1 of 28
 
@@ -750,3 +750,125 @@ on-behalf-of: 0xbeefdead
 - applies-to: 2
 - from: outline Q8
 - provisional: B, with changes. Deadline 5 minutes, a setting, assumed. Success measure: customer contacts about whether the order will be made per 100 dinner-time orders against baseline within 4 weeks; support lead sets the target at the PRD gate, 50% placeholder 'proposed, untested'. Fallback if there is no reason tag: support tags contacts by hand for a sample period, or total dinner-time contacts per 100 orders. Guardrails from D1: restaurant acceptance share against baseline; share of auto-rejected orders answered within 10 minutes after the deadline; 5 points and 10% placeholders. Kill: auto-rejections above 20% of dinner-time orders for 2 consecutive weeks, provisional, applies if the baseline is late. If the support lead's numbers are not in by the gate the PM will not sign on placeholders alone. Success does not see orders with no support contact; the guardrail covers slow-but-open restaurants. (Product Lead, MAN-2470)
+
+## Q29 — What makes this the time to do it, and what happens if nothing ships? · round 2, 1 of 5
+
+- question: What makes this the time to do it, and what happens if nothing ships?
+- scenario: The brief says support can't keep up at dinner time but names no date or trigger. You chose that the PM names a trigger (packet Q24 B); the Product Lead acting for the PM named the support lead's 1 to 10 Dec 2026 count, and you now confirm it or choose another.
+- example: Trigger: the support lead's count for 1 to 10 Dec 2026, about 20% of dinner-time orders unanswered (about 30% after 10 minutes), at a volume support cannot phone through. No ship-by date exists. If nothing ships, customers keep waiting without a yes or no and learn only by calling; harm: high for customers, medium for support.
+- recommendation: A — It uses only figures you declared and invents no date; B and C leave the PRD with nothing to be late against.
+- rests-on: support cannot keep up at dinner time [observed: brief]; about 20% of dinner-time orders unanswered, 1 to 10 Dec 2026 [assumed: owner's declared figure, no data file in a repo]; no ship-by date exists [observed: owner, packet Q11.2]
+- options:
+
+| option | text | pros | cons |
+|---|---|---|---|
+| **A** | The trigger is the support lead's 1 to 10 Dec 2026 count (about 20% of dinner-time orders unanswered, about 30% after 10 minutes); no ship-by date. | A real, checkable trigger; no invented date. | The figures are your declared ones; the data file is not in a repo. |
+| **B** | No trigger; go on because dinner-time support load is already beyond capacity. | Honest, no invented date. | Nothing to be late against. |
+| **C** | No trigger and harm low: queue behind other work. | Frees capacity. | Contradicts the brief. |
+
+- raiser: product-manager
+- blocks: true
+- kind: problem-evidence
+- answer: 
+- round: 2
+- applies-to: 2
+- from: outline Q2
+- provisional: A. The PM names the support lead's 1 to 10 Dec 2026 count as the trigger; no ship-by date. (Product Lead acting for the PM, outline Q2)
+
+## Q30 — How often does an order go unanswered, what does each cost, and how much do we trust those numbers? · round 2, 2 of 5
+
+- question: How often does an order go unanswered, what does each cost, and how much do we trust those numbers?
+- scenario: The brief gives no count, cost or source. The outline records the problem as assumed from the support lead's account and your declared figures; the data file is not in a repo. You decide whether the problem stays assumed or waits for the file (the PRD does not wait for the baseline, your Q24 answer; assumption ASM-01 is the claim).
+- example: Restaurants leave some new orders unanswered, mostly at dinner time. Support finds them in the console and phones the restaurant; the customer waits without knowing. The figures (about 20% unanswered at 5 minutes, about 30% after 10 minutes, about INR 120 per contact) are the support lead's declared ones, 1 to 10 Dec 2026; the problem stays assumed until the data file is in a repo.
+- recommendation: A — It takes the brief at its word, keeps your Q24 decision not to wait, and carries the gap as a visible assumption.
+- rests-on: restaurants often fail to answer at dinner time [assumed: support lead's brief and your declared figure, no data file]; support phones restaurants from the console today [observed: brief]; contact volume is not measured [none]
+- options:
+
+| option | text | pros | cons | closes |
+|---|---|---|---|---|
+| **A** | Overridden by you: record the problem as assumed from the support lead's account and your declared figures; the data file is brought after release and the figures re-set from it. | Fastest and honest; matches your Q24 answer. | Success numbers rest on a declared, untested baseline. | overridden |
+| **B** | Confirmed: you give the numbers now and they are recorded as observed. | A real baseline. | Delays the PRD; the data file does not exist yet. | confirmed |
+| **C** | Open: park it: the support lead confirms the figures before the PRD gate. | A named owner for the figures. | Contradicts your Q24 answer that the PRD does not wait. | open |
+
+- raiser: product-manager
+- blocks: true
+- kind: assumption
+- answer: 
+- round: 2
+- applies-to: 2
+- from: outline Q1
+- provisional: A, with an addition: the problem is assumed, the baseline is a named open item for the support lead, job wording confirmed, support's console step-in stays in scope as Later, 'quickly' stays a word until a figure is set. (Product Lead acting for the PM, outline Q1; since extended by your declared figures)
+- evidence: declared
+
+## Q31 — When the deadline passes with no answer, what does the order become, which states and exposures follow, and what is Later? · round 2, 3 of 5
+
+- question: When the deadline passes with no answer, what does the order become, which states and exposures follow, and what is Later?
+- scenario: Cancel on silence uses today's cancelled status. Support reopen from the console would be a second repo. The order leaves the restaurant's tablet at the cancel, and the customer sees only today's lines.
+- example: Three states: awaiting-answer, accepted, cancelled; silence is the cancelled status with the reason, time and any late answer kept on the order, which a late answer does not change. Exposures: the customer sees today's lines (E1); the order leaves the tablet at the cancel (E2); data kept: reason, time and late answer on the order (D1). Later: wait time, a 'didn't respond' line with a next step, refresh-failure words, support reopen from the console.
+- recommendation: A — It follows the shape and the one-repo budget you set (packet Q5, Q15) and adds no repo.
+- rests-on: a restaurant reject and a customer or support cancel all end as cancelled today [observed: Tech Lead MAN-2473]; the tablet clears an order on any non-placed event [observed: Tech Lead MAN-2493]; D1 holds no personal data beyond the order [assumed]
+- options:
+
+| option | text | pros | cons |
+|---|---|---|---|
+| **A** | Accept three states (awaiting-answer, accepted, cancelled), E1, E2, D1 and the four Later items as written. | One meaning per state; no new status value; one repo. | The brief's support step-in from the console is Later; an offline tablet is treated as silent. |
+| **B** | Add a distinct auto-rejected state and new words in the app. | Silence is told apart from a reject. | Three repos; breaks the budget you set. |
+| **C** | Add support reopen from the console now. | Support can correct a wrong cancel. | A second repo; breaks the budget you set. |
+
+- raiser: product-manager
+- blocks: true
+- kind: domain-state
+- answer: 
+- round: 2
+- applies-to: 2
+- from: outline Q4
+- provisional: A. All three accepted as written; the PM checks that D1 holds no personal data beyond the order, else asks the Legal Adviser. (Product Lead acting for the PM, outline Q4)
+
+## Q32 — What success number and guardrail do we write? · round 2, 4 of 5
+
+- question: What success number and guardrail do we write?
+- scenario: The brief names no number. The outline's reading counts customer contacts asking whether their order will be made, per 100 dinner-time orders. You have decided (Q24) that the PRD does not wait for the baseline and the figures stay declared placeholders re-set after release. The Product Lead's earlier line 'the PM will not sign on placeholders alone' no longer holds and is removed.
+- example: Success: customer contacts asking whether their order will be made, per 100 dinner-time orders, fall against baseline (50% proposed, untested) within 4 weeks of the switch being on, counted in support's contact log. Guardrail: restaurant acceptance share no more than 5 points below baseline; no more than 10% of silence-cancelled orders answered within 10 minutes after the deadline (weak). Contacts about a silence-cancelled order are read separately (assumption ASM-35, requirement REQ-18).
+- recommendation: A — It is your Q24 answer applied to the measure; B and C need a baseline that does not exist.
+- rests-on: support cannot keep up at dinner time [observed: brief]; support's contact log has a reason tag [none]; a measured baseline [none]; 5 minutes is a fair wait [assumed]
+- options:
+
+| option | text | pros | cons |
+|---|---|---|---|
+| **A** | Use the measures as written, with 50%, 5 points and 10% as declared placeholders re-set from the baseline after release. | Ready now; matches your Q24 answer. | Untested thresholds; the second guardrail (late answers) reads near zero whatever restaurants do. |
+| **B** | Use the numbers as given with no later change. | Fixed now. | Untested against any baseline. |
+| **C** | The PM gives own numbers or measures. | PM judgement. | Needs input now. |
+
+- raiser: product-manager
+- blocks: true
+- kind: success
+- answer: 
+- round: 2
+- applies-to: 2
+- from: outline Q8
+- provisional: A, with changes. Deadline 5 minutes, a setting. Success counts contacts asking whether the order will be made; the 50%, 5 points and 10% are placeholders. The line that the PM will not sign on placeholders alone no longer holds. (Product Lead acting for the PM, outline Q8)
+
+## Q33 — Is 'a bare cancelled is tolerable and customers do not need didn't respond' an accepted bet? · round 2, 5 of 5
+
+- question: Is 'a bare cancelled is tolerable and customers do not need didn't respond' an accepted bet?
+- scenario: Cancel on silence tells the customer only 'Your order was cancelled.' Whether that is enough at dinner time is not known (assumption ASM-35). You accepted this bet in the earlier packet; the Product Lead acting for the PM recorded it again in the outline.
+- example: Accepted-risk, confirm-by the Product Lead at release; shown false if more than 30% of silence-cancelled orders are followed by a customer contact in the 4 weeks after the switch (proposed, untested); then the Later customer-words item is brought in.
+- recommendation: A — It is the only honest close for a bet that real use settles; B breaks your budget and C cannot fail.
+- rests-on: the contact log has a reason tag for this [none]; a bare 'cancelled' is tolerable at dinner time [assumed]; the owner accepted this before (packet Q22 A) [observed: decisions.md cycle 1]
+- options:
+
+| option | text | pros | cons | closes |
+|---|---|---|---|---|
+| **A** | Accepted-risk: accept the risk with a signal that can fail: more than 30% of silence-cancelled orders followed by a customer contact in 4 weeks (placeholder), read by the support lead and reviewed by the Product Lead. | Explicit, can fail, names who reads it. | The 30% is a placeholder; needs a contact reason tag or a manual tally. | accepted-risk |
+| **B** | Refuted: refuse the risk and build the words now. | No bet. | Three repos. | refuted |
+| **C** | Overridden: accept without a signal. | Nothing to measure. | The bet can never be shown false. | overridden |
+
+- raiser: product-manager
+- blocks: true
+- kind: assumption
+- answer: 
+- round: 2
+- applies-to: 2
+- from: outline Q9
+- provisional: A. Accepted-risk, confirm-by the Product Lead at release; shown false if more than 30% of silence-cancelled orders are followed by a customer contact in the 4 weeks after the switch. (Product Lead acting for the PM, outline Q9)
+- evidence: assumed

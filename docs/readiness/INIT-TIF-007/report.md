@@ -14,63 +14,56 @@ on-behalf-of: 0xbeefdead
 contributors: [mandate-test-2[bot]]
 ---
 
-# Readiness — INIT-TIF-007, round 8
+# Readiness — INIT-TIF-007, round 9
 
 ## impact
 
-Candidate 2 builds in tiffin-orders only: a response deadline, the cancel at it, the reason, time and any late answer kept on the order, and a switch that is off at release. tiffin-common, tiffin-customer-app, tiffin-restaurants, tiffin-console and tiffin-couriers are not changed. Candidate 1 (auto-timeout) changes tiffin-orders, tiffin-common and tiffin-customer-app and is stale after the reshape.
+Candidate 2 builds in tiffin-orders only: a response deadline, the cancel at it, the reason, time and any late answer kept on the order, and a switch that is off at release. tiffin-common, tiffin-customer-app, tiffin-restaurants, tiffin-console and tiffin-couriers are not changed. Candidate 1 (auto-timeout) is stale after the reshape.
 
 ## grounding
 
-Catalogue seams only: tiffin-couriers and tiffin-restaurants read order events; no payments service is in the catalogue (ASM-30). Nothing is mapped as-built here. ASM-07, ASM-13, ASM-14, ASM-29, ASM-37, ASM-39 and ASM-40 are carried to grounding for the Tech Lead.
+Catalogue seams only: tiffin-couriers and tiffin-restaurants read order events; no payments service is in the catalogue (ASM-30). Nothing is mapped as-built here. ASM-07, ASM-13, ASM-14, ASM-29, ASM-37, ASM-39 and ASM-40 stay carried to grounding for the Tech Lead.
 
 ## questions
 
-Round 8 judged candidate 2 on the reshaped outline (f3498bd) and the owner's round 7 answers. The loop is past its cap of 5 rounds, so the only question put to the owner was the escalation, Q22; the owner first answered accept, then answered B on the lettered card: extend once (in person). The Product Lead, asked as advice on MAN-2517, answered C on assumption ASM-38 (the silence switch has no payment gate; accepted, with the support lead routing "charged for a cancelled order" contacts to the Product Lead until a payment owner exists, a tripwire that turns the switch off on a real report, and the "will I be charged" contact count reported at the first review after the go). That answer is not a logged answer (a capped loop takes only the owner's in-person answers); it goes to the owner as advice with the packet, and ASM-38 stays open for the owner and the Product Lead at the PRD gate.
+No question to the PM this round (the extra round the owner granted at Q22 B). Every plain answer of rounds 4 to 8 is folded in candidate 2 (Q13, Q14, Q19, Q23 B, Q24, Q25 A); the owner's cycle 1 packet answers are decisions PDC-38 to PDC-49 (source_stage owner, each replaced by its outline decision). Decision packet cycle 2 puts the five outline answers given by the Product Lead acting (outline Q1, Q2, Q4, Q8, Q9) to the owner as Q29 to Q33. Q32 records that "the PM does not sign on placeholders alone" no longer holds after Q24.
 
 ## eval
 
-### Judgement of the two things the handoff asked about
-
-- The second guardrail reading (no more than 10% of silence-cancelled orders answered within 10 minutes after the deadline) is weak by the paper's own account (PDC-18): a silence-cancelled order drops off the tablet, so the count reads near zero whatever restaurants do. It is carried word for word from the owner's outline answer (outline Q8 A), so it stays under rule 8 and does not fail R15. My judgement: it is not worth keeping as a guardrail, because a green reading proves nothing; the acceptance-share reading is the one that can fail. Dropping it needs the owner's word, so it is flagged for the Product Lead at the gate, not changed here.
-- The kill line ("more than 10 points above the measured dinner-time baseline for 2 weeks") is carried from the owner (outline Q7 A). It detects restaurants answering less than the baseline, not the harm the paper names (cancelling orders restaurants would have made). Noted only: a carried decision I think is weak is a reshape reason, not a re-ask.
-
 ### Candidate 1
 
-Stale. `prd_lint` fails it (scope-lost; 31 outline-assumption-lost). R1 FAIL (3 repos against the outline's 1), R8 FAIL, R15 FAIL (kill 20% against the outline's 10 points), R17 FAIL (four states against three), R18 FAIL; V4 critical. Material FAILs 5. Critical 1. Handover: no.
+Stale, unchanged, handover no (R1, R8, R15, R17, R18; V4 critical), as in round 8.
 
 ### Candidate 2
 
-`prd_lint` PASS. R15 FAIL: the success measure counts "customer contacts about the outcome of a dinner-time order" (two kinds, including contacts about a silence-cancelled order whatever the question), where the outline counts "customer contacts asking whether their order will be made" (outline thresholds, Q8). Every other row passes with the quotes in the manifest. Material FAILs 1. Critical 0. Handover: no. The owner extended the loop once at the cap (Q22 B); R15 is to be fixed in the revise, not accepted.
+`prd_lint` PASS. R15 now PASSES: the success measure counts "customer contacts asking whether their order will be made" in the outline's words and states the count is not widened; contacts about a silence-cancelled order are read separately (ASM-35, REQ-18, "charged" reports) and not put to the owner. ASM-38 closes overridden with the Product Lead as named contact (PDC-34, REQ-18); ASM-19 to ASM-24, ASM-43 to ASM-45 and ASM-48 to ASM-51 close overridden with declared placeholders (PDC-36); ASM-46, ASM-47, ASM-57 and ASM-58 stay open at their defaults (PDC-37). Every other row carries its round 8 verdict. Material FAILs 0. Critical 0. Handover: yes.
+
+Carried and not changed: the second guardrail (no more than 10% late answers) is weak by the paper's own account (PDC-18) and the kill line detects restaurants answering less than baseline, not the harm named; both are the owner's outline words. Flagged for the Product Lead at the gate. The `re-asked` Q12 finding was ruled by the Product Lead in MAN-2507.
 
 ### Comparison
 
 | | Candidate 1 | Candidate 2 |
 |---|---|---|
-| Shape | auto-timeout, new auto-rejected status and new words | cancel on silence, today's cancelled status |
 | Budget | 3 repos, 1 wave (outline now 1 repo) | 1 repo, 1 wave |
-| Material FAILs | 5 | 1 (R15) |
-| Handover | no | no (R15) |
+| Material FAILs | 5 | 0 |
+| Handover | no | yes |
 
 ### red-team
 
-Kept from round 3: the rival is candidate 2, which does the same job as candidate 1, removes the new shared status value, the customer app change and its new words, and fits 1 repo and 1 wave.
+Kept from round 3: the rival is candidate 2, same job as candidate 1, removing the new shared status value, the customer app change and its new words, in 1 repo and 1 wave. The owner promoted candidate 2 (Q21).
 
 ### Recommendation
 
-Revise candidate 2 (`/write-prd` revise) in the one extra round the owner granted.
+Owner decides: resolve decision packet cycle 2 (Q29 to Q33), then promote candidate 2 (Q21).
 
-1. candidate 2 R15 fails: its success measure counts contacts about the outcome of a dinner-time order, two kinds, where the outline's words count contacts asking whether the order will be made. The fix is to carry the outline's words, or to put the wider count to the owner as one question in the extra round; the PM does not widen it alone.
-2. candidate 2 keeps the owner's cycle 1 packet answers (the changed Q5 budget, Q20 words and the rest) only through the reshaped outline: its decisions carry no `source_stage: owner` record of them, so `readiness_lint` reads them as unfolded and asks for a reshape. The outline (f3498bd) already carries them, so a second reshape would only repeat it; the revise adds them as owner decisions, each marked replaced by its outline decision. I judge that check right about the gap and wrong about the remedy.
-3. candidate 1 is handover no after the reshape (R1, R8, R15, R17, R18), so the revise goes to candidate 2.
-
-Answers recorded this round and folded by the revise: Q23 B (assumption ASM-38 closes overridden by the owner, with the Product Lead as the named contact for "charged for a cancelled order" reports, recorded in the go checklist of requirement REQ-18); Q24 (the owner does not wait for the baseline: the figures and thresholds stay declared placeholders, re-set after release; the PRD's "the PM does not sign on placeholders alone" no longer holds); Q25 A (ASM-46, ASM-47, ASM-57 and ASM-58 stay open at their defaults).
+1. candidate 2 is handover yes (R15 fixed, every row PASS); candidate 1 is handover no.
+2. outline Q1, Q2, Q4, Q8 and Q9 were answered for the owner by the Product Lead acting and are not in the packet's answered entries yet (Q29 to Q33).
 
 ## manifest
 ```json
 {
  "id": "INIT-TIF-007",
- "round": 8,
+ "round": 9,
  "history": [
   {
    "round": 1,
@@ -137,6 +130,13 @@ Answers recorded this round and folded by the revise: Q23 B (assumption ASM-38 c
     "R15",
     "R16"
    ]
+  },
+  {
+   "round": 8,
+   "action": "revise",
+   "failed": [
+    "R15"
+   ]
   }
  ],
  "escalation": {
@@ -157,7 +157,7 @@ Answers recorded this round and folded by the revise: Q23 B (assumption ASM-38 c
    "artifact": "prd-candidate",
    "repo": "drivestream-lab/tiffin-meta",
    "path": "docs/prd/INIT-TIF-007/2.md",
-   "commit": "10095504706e682f94ed085cdda26f2df8fd04e0",
+   "commit": "c197a4aadd6cb7df0d0d015c60c59e5fb6719677",
    "status": "unsigned"
   },
   {
@@ -370,7 +370,7 @@ Answers recorded this round and folded by the revise: Q23 B (assumption ASM-38 c
   },
   {
    "n": 2,
-   "handover": "no",
+   "handover": "yes",
    "rows": {
     "R1": {
      "verdict": "PASS",
@@ -438,9 +438,8 @@ Answers recorded this round and folded by the revise: Q23 B (assumption ASM-38 c
      "quote": "every CAP lists journeys: \"CAP-01 | ... | JRN-01, JRN-02, JRN-05\"; JRN-02 has five numbered steps ending \"the customer sees the cancelled line\""
     },
     "R15": {
-     "verdict": "FAIL",
-     "quote": "success-measure: \"customer contacts about the outcome of a dinner-time order ... \\\"Contacts about the outcome\\\" means two kinds, both counted ... contacts about an order that was cancelled for silence, whatever the customer asks\"; outline Q8 (thresholds) counts \"customer contacts asking whether their order will be made\" only. The counted thing's words changed from the outline (rule 8). The kill (\"more than 10 points above the measured dinner-time baseline for 2 weeks\") and the guardrail (5 points acceptance share; 10% late answers) carry the outline's words.",
-     "material": true
+     "verdict": "PASS",
+     "quote": "success-measure: \"customer contacts asking whether their order will be made, per 100 dinner-time orders ... These are the owner's words (outline Q8 A) and the count is not widened\"; the wider count is named as a separate reading (ASM-35, REQ-18) and not put to the owner"
     },
     "R16": {
      "verdict": "PASS",
@@ -552,23 +551,18 @@ Answers recorded this round and folded by the revise: Q23 B (assumption ASM-38 c
   "rival_shape": "cancel on silence: tiffin-orders alone cancels an order whose deadline passes with no answer, using today's cancelled status; no new shared status value, no customer app change"
  },
  "recommend": {
-  "action": "revise",
+  "action": "owner-decides",
   "n": 2,
   "reasons": [
    {
     "id": "1",
-    "text": "candidate 2 R15 fails: its success measure counts contacts about the outcome of a dinner-time order, two kinds, where the outline's words count contacts asking whether the order will be made",
+    "text": "candidate 2 is handover yes (R15 now carries the outline's words; every row PASS, prd_lint PASS), and candidate 1 is handover no (R1, R8, R15, R17, R18)",
     "candidate": 2
    },
    {
     "id": "2",
-    "text": "candidate 2 decisions carry no source_stage owner record of the owner's changed cycle 1 packet answers (PDC-03, PDC-05, PDC-22 replaced by outline decisions), so the revise adds them as replaced owner decisions",
+    "text": "outline Q1, Q2, Q4, Q8 and Q9 were answered for the owner by the Product Lead acting and have no owner answer in the packet yet; they are put in decision packet cycle 2 as Q29 to Q33",
     "candidate": 2
-   },
-   {
-    "id": "3",
-    "text": "candidate 1 is handover no after the reshape (R1, R8, R15, R17, R18), so the revise goes to candidate 2",
-    "candidate": 1
    }
   ]
  },
@@ -581,7 +575,7 @@ Answers recorded this round and folded by the revise: Q23 B (assumption ASM-38 c
  "red_team_skip": null,
  "handoff": {
   "stage": "run-readiness",
-  "outcome": "findings"
+  "outcome": "needs-input"
  },
  "folds": [
   {
