@@ -14,7 +14,7 @@ on-behalf-of: 0xbeefdead
 contributors: [mandate-test-2[bot]]
 ---
 
-# Readiness — INIT-TIF-007, round 5
+# Readiness — INIT-TIF-007, round 6
 
 ## impact
 
@@ -26,7 +26,7 @@ Catalogue seams only: tiffin-couriers and tiffin-restaurants read order-events; 
 
 ## questions
 
-Round 5 is the loop's cap (max-rounds 5), so its two questions were escalations and were put to the owner in person (docs/readiness/INIT-TIF-007/questions.md). Q20 (assumptions ASM-36 and ASM-37): the owner chose A, so ASM-36 is accepted-risk with the 30% signal of ASM-35 and ASM-37 is carried to grounding; the fold is in the manifest. Q21 (promote): the owner chose candidate 2, as recommended, and gave no reason of their own.
+Round 6 is a bookkeeping re-read of candidate 2 after write-prd round 3 (commit ce088bacee8b); no requirement changed and no question is asked. The loop is past its cap, so any question would be an escalation, and none is needed: the facts say owner-decides. Q20 (ASM-36 and ASM-37): the owner chose A, so ASM-36 is accepted-risk with the 30% signal of ASM-35 and ASM-37 is carried to grounding; the candidate now carries both. Q21 (promote): the owner chose candidate 2 and gave no reason of their own.
 
 In plain words, for the owner: the person is a customer who has ordered and is waiting. The phase builds, in the orders service only, a 5-minute deadline: if the restaurant says nothing, the order is cancelled and the customer sees the app's own "Your order was cancelled." It ships switched off in production until the payment owner says how a customer's money is released. Still assumed: that silence at dinner time is common (no figures yet), that customers tolerate a bare cancelled line (a 30% contact signal would show otherwise), and that the orders service returns exactly "accepted". Set aside: telling the customer how long to wait or why (Later, candidate 1 does it at the cost of three repos), support seeing and reopening a cancelled order (Later), and anything about payment (out of scope).
 
@@ -40,9 +40,9 @@ Unchanged since the last round (commit c547fc5, file at afa247c): R1 to R18, V1 
 
 `prd_lint` PASS. Material FAILs: 0. Critical: 0. Handover: yes. The round 4 Critical findings are fixed: V4 (ASM-13 now says cancelled; the size note is 12 requirements over 5 capabilities) and H1 (ASM-29 no longer cites a new value or CTR-02). V3 is fixed (REQ-07 picks environment variables and a restart; the failed refresh is stated as unchanged). R16 passes on the accepted exception of PDC-27 with its signal (ASM-35, ASM-36); the Legal Adviser's check of the cancelled line on a silence cancel is still open (ASM-25) and must neither promise nor imply a refund.
 
-A lint finding stays open: `re-asked` — Q12 asks assumption ASM-05 again for candidate 2 although Q4 settled it for candidate 1, because candidate 2's `reopens` no longer lists ASM-05 and ASM-06 (its shape changes the repo count from three to one, so the question was a different fact). I scored R8 PASS because Q12 is answered with the Tech Lead's source (MAN-2493) and ASM-05 is confirmed with it; the fix is two lines in candidate 2's `reopens` (ASM-05 and ASM-06, why: this shape needs one repo, not three) with no change to any requirement. The Product Lead decides whether that goes in before promote or the finding is accepted.
+Round 3 of the author's revise fixed the V5 should-fix: PDC-18 and PDC-19 now say silence-cancelled, and candidate 1 is named only to compare shapes. V5 is PASS.
 
-One should-fix remains (V5): the prose still names candidate 1 in places, and PDC-18 and PDC-19 still say "auto-rejected" for a state this candidate has no STA for and are not marked replaced. Promote cleans the wording; no requirement changes.
+One lint finding stays, and it is lint-only: `re-asked` — Q12 asks assumption ASM-05 again for candidate 2 although Q4 settled it for candidate 1. The shape changes the repo count from three to one, so Q12 asked a different fact; it is answered with the Tech Lead's source (MAN-2493) and ASM-05 is confirmed. Candidate 2's `reopens` does not list ASM-05 and ASM-06 because `prd_lint` refuses a reopen of an assumption that is not open (bad-reopen), and both are confirmed. The Product Lead ruled to ship without them (MAN-2507). Q12 is not asked again. If this comes back blocking, it goes to the Product Lead with the finding text.
 
 ### Comparison
 
@@ -51,7 +51,7 @@ One should-fix remains (V5): the prose still names candidate 1 in places, and PD
 | Shape | auto-timeout, new auto-rejected status and new words | cancel on silence, today's cancelled status |
 | Budget | 3 repos, 1 wave | 1 repo, 1 wave |
 | What the customer is told | how long to wait, "didn't respond", what to do next | today's three lines; wait time and next step Later |
-| Handover | yes | yes (V5 should-fix) |
+| Handover | yes | yes |
 
 ### red-team
 
@@ -68,7 +68,7 @@ Both candidates are handover yes and the owner chose candidate 2 (Q21). Q12 to Q
 ```json
 {
  "id": "INIT-TIF-007",
- "round": 5,
+ "round": 6,
  "history": [
   {
    "round": 1,
@@ -114,6 +114,13 @@ Both candidates are handover yes and the owner chose candidate 2 (Q21). Q12 to Q
     "V5",
     "H1"
    ]
+  },
+  {
+   "round": 5,
+   "action": "owner-decides",
+   "failed": [
+    "V5"
+   ]
   }
  ],
  "escalation": null,
@@ -122,14 +129,14 @@ Both candidates are handover yes and the owner chose candidate 2 (Q21). Q12 to Q
    "artifact": "prd-candidate",
    "repo": "drivestream-lab/tiffin-meta",
    "path": "docs/prd/INIT-TIF-007/1.md",
-   "commit": "afa247cdb8a9f97556622e72b69b62316701b592",
+   "commit": "c547fc5d1ed9dbc8020b1e01f5c2953d19b01aac",
    "status": "unsigned"
   },
   {
    "artifact": "prd-candidate",
    "repo": "drivestream-lab/tiffin-meta",
    "path": "docs/prd/INIT-TIF-007/2.md",
-   "commit": "20836cf45f970c1b6fbcabc3bf622300b9ca575d",
+   "commit": "ce088bacee8be56762f62710b254bf878b639742",
    "status": "unsigned"
   },
   {
@@ -153,13 +160,8 @@ Both candidates are handover yes and the owner chose candidate 2 (Q21). Q12 to Q
   },
   {
    "source": "prd-candidate",
-   "what": "candidate 2 has a V5 should-fix: prose names candidate 1 and PDC-18, PDC-19 name auto-rejected",
-   "effect": "promote cleans the wording; no requirement changes"
-  },
-  {
-   "source": "prd-candidate",
-   "what": "readiness_lint re-asked: Q12 asks ASM-05 again; candidate 2's reopens dropped ASM-05 and ASM-06",
-   "effect": "two lines in candidate 2's reopens (this shape needs one repo, not three) clear it; no requirement changes"
+   "what": "readiness_lint re-asked: Q12 asks ASM-05 again for candidate 2; its reopens do not list ASM-05 and ASM-06",
+   "effect": "lint-only: ASM-05 and ASM-06 are confirmed (Q12; Tech Lead MAN-2493), and prd_lint refuses a reopen of an assumption that is not open (bad-reopen); the Product Lead ruled to ship without them (MAN-2507); Q12 is not asked again; no requirement changes"
   }
  ],
  "read": [
@@ -457,9 +459,9 @@ Both candidates are handover yes and the owner chose candidate 2 (Q21). Q12 to Q
      "severity": "none"
     },
     "V5": {
-     "verdict": "FAIL",
-     "quote": "candidate 1 is cited by name in the summary, success-measure, Later, ASM-35, ASM-36 (\"as candidate 1 shows\"), PDC rows and seams; PDC-18 \"given that an auto-rejected order disappears from the tablet\" and PDC-19 \"no order is auto-rejected\" name a state this candidate has no STA for and are not marked replaced",
-     "severity": "should-fix"
+     "verdict": "PASS",
+     "quote": "PDC-18 \"given that a silence-cancelled order disappears from the tablet\" and PDC-19 \"with the outcome off no order is silence-cancelled\" name this candidate's own state; candidate 1 is named only to compare shapes (PDC-23, ASM-35)",
+     "severity": "none"
     },
     "V6": {
      "verdict": "PASS",
@@ -539,7 +541,7 @@ Both candidates are handover yes and the owner chose candidate 2 (Q21). Q12 to Q
   "reasons": [
    {
     "id": "1",
-    "text": "candidates 1 and 2 are both handover yes (R1 to R18, V1 to V6, H1 as scored; candidate 2 has one V5 should-fix), so the promote question was asked (Q21)",
+    "text": "candidates 1 and 2 are both handover yes (R1 to R18, V1 to V6, H1 all PASS, round 6), so the promote question was asked (Q21)",
     "candidate": 2
    },
    {
