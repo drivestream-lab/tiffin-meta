@@ -16,8 +16,8 @@ on-behalf-of: 0xbeefdead
 # Decisions — INIT-TIF-007
 
 - status: resolved
-- cycle: 2
-- checked-at: 2026-12-17T12:08:33Z
+- cycle: 3
+- checked-at: 2026-12-17T12:45:05Z
 
 ## Q1 — The packet holds 27 decisions, over the cap of 5: keep this phase or cut it? · round 1, 1 of 28
 
@@ -877,3 +877,184 @@ on-behalf-of: 0xbeefdead
 - from: outline Q9
 - provisional: A. Accepted-risk, confirm-by the Product Lead at release; shown false if more than 30% of silence-cancelled orders are followed by a customer contact in the 4 weeks after the switch. (Product Lead acting for the PM, outline Q9)
 - evidence: assumed
+
+## Q34 — Do you accept the unowned cost of cancel on silence (Q21-A)? · round 3, 1 of 7
+
+- question: Do you accept the cons of option A of Q21 that the PRD does not yet carry as its own line?
+- scenario: Q21-A accepted that the customer is told no wait time, no reason and no next step (assumption ASM-35, assumption ASM-36), and that storage, a scheduler and an atomic claim are new work in tiffin-orders. The PRD names these in prose but no one owns them as one accepted consequence.
+- example: Accepted consequences: the customer is told no wait time, reason or next step (owner Product Lead; signal assumption ASM-35); storage, scheduler and atomic claim are new work in tiffin-orders (owner Tech Lead; a miss returns to the Product Lead).
+- recommendation: A — It records what you already accepted in Q21 A and gives each cost an owner, without changing scope.
+- rests-on: Q21 A answered by owner [observed: decisions.md Q21]; the extra work fits one wave [assumed]
+- options:
+
+| option | text | pros | cons | edit |
+|---|---|---|---|---|
+| **A** | Accept as written: add one 'Accepted consequences' line with owners | Each con has a named owner and a trigger; no scope change | Adds one line to the PRD | add an Accepted consequences line to the PRD summary with owners |
+| **B** | Accept the customer-words gap only; tiffin-orders work stays a Tech Lead grounding item | Smaller edit | The engineering cost has no owner at the gate | add the customer-words line only |
+| **C** | Reject: bring customer words into this phase | Meets more of the brief | Second repo; contradicts Q15/Q16 and the 1-repo budget; goes back into the cycle | back into the cycle (a root) |
+
+- raiser: product-manager
+- blocks: true
+- kind: domain-state
+- answer: A — Accept as written: add one 'Accepted consequences' line with owners
+- answered-by: owner
+- round: 3
+- applies-to: 2
+- from: review unowned-con Q21-A
+- provisional: A — Accept as written (add one Accepted consequences line with owners)
+
+## Q35 — Does the red-team rival's bet need its own assumption? · round 3, 2 of 7
+
+- question: The red team's rival rests on 'Customers need the restaurant didn't respond told apart from cancelled. Evidence: None.' Is that bet an assumption of this PRD?
+- scenario: The rival shape is in the record but its bet is not an assumption id in the PRD, so a reader cannot see it is accepted. assumption ASM-35, assumption ASM-52 and assumption ASM-53 say the same thing in other words.
+- example: ASM-xx — Same fact as assumption ASM-35, from the red team's rival: customers need 'the restaurant didn't respond' told apart from 'cancelled'. accepted-risk as assumption ASM-35.
+- recommendation: A — The fact is the same as assumption ASM-35, so one signal covers it; a new bet would need a second number nobody has.
+- rests-on: the rival's bet equals assumption ASM-35 [observed: report.md red team]
+- options:
+
+| option | text | pros | cons | edit | closes |
+|---|---|---|---|---|---|
+| **A** | Tie it to ASM-35: add a same-fact row closed accepted-risk as ASM-35 | One bet, one signal, no duplicate | Another same-fact row | add a same-fact assumption row closed as assumption ASM-35 | accepted-risk |
+| **B** | Add it as a new assumption with its own signal | Separate signal | Duplicates assumption ASM-35 and needs a second number nobody has | add a new assumption row with its own signal | accepted-risk |
+| **C** | Leave as is: the rival is history, not a bet of this PRD | No edit | A reader cannot trace the rival to a closed bet | none | overridden |
+
+- raiser: product-manager
+- blocks: true
+- kind: assumption
+- answer: A — Tie it to ASM-35: add a same-fact row closed accepted-risk as ASM-35
+- answered-by: owner
+- round: 3
+- applies-to: 2
+- from: review rival-bet-missing red-team
+- provisional: A — Tie it to ASM-35 as a same-fact row
+- evidence: assumed
+
+## Q36 — Is assumption ASM-08 (refuted) moot in this shape? · round 3, 3 of 7
+
+- question: ASM-08 (refuted) speaks of an auto-rejected status the tablet and console can show; this shape has no such status. Moot, or still true for another reason?
+- scenario: assumption ASM-08 was refuted by the Tech Lead (the Tech Lead check): the tablet drops non-waiting orders and the console lists only waiting ones. This shape uses today's cancelled status and does not rely on either showing it.
+- example: assumption ASM-08, assumption ASM-09, assumption ASM-10: refuted (Tech Lead, the Tech Lead check); moot in this shape, which adds no new status; the support-visibility gap is a Later item.
+- recommendation: A — Nothing in the shape relies on the status being shown, and the gap is already a Later item.
+- rests-on: the tablet and console list only waiting orders [observed: Tech Lead the Tech Lead check]
+- options:
+
+| option | text | pros | cons | edit | closes |
+|---|---|---|---|---|---|
+| **A** | Moot: mark ASM-08, ASM-09, ASM-10 'moot in this shape', refuted fact kept as history | Clear; nothing relies on them | One note added | mark assumption ASM-08, 09, 10 moot in this shape, status refuted kept | refuted |
+| **B** | Still true: keep refuted and add why it matters (support cannot see silence-cancelled orders) | Keeps the fact visible | It is already in the Later item; duplicate | keep refuted, add a reason note | refuted |
+| **C** | Reopen: build the tablet and console view now | Meets 'support stepping in' | Second repo; contradicts Q21 | back into the cycle (a root) | open |
+
+- raiser: product-manager
+- blocks: true
+- kind: assumption
+- answer: A — Moot: mark ASM-08, ASM-09, ASM-10 'moot in this shape', refuted fact kept as history
+- answered-by: owner
+- round: 3
+- applies-to: 2
+- from: review moot-assumption ASM-08
+- provisional: A — Moot, kept as history
+- evidence: observed
+- checked-by: Tech Lead MAN-2476 (the tablet and console list only waiting orders)
+
+## Q37 — Is assumption ASM-35 in its current wording moot or still carried? · round 3, 4 of 7
+
+- question: ASM-35 (accepted-risk) speaks of 'didn't respond', which this shape dropped. Moot, or still true for another reason?
+- scenario: The shape tells the customer only 'cancelled', so the question is exactly whether customers need more. The bet is not moot; it is the main bet of the shape. The lint fires only on wording.
+- example: assumption ASM-35 — Customers do not need 'the restaurant didn't respond' told apart from a bare 'cancelled'. accepted-risk; shown false by more than 30% of silence-cancelled orders followed by a contact in 4 weeks (proposed, untested).
+- recommendation: A — It is the bet the shape stands on and its signal can fail.
+- rests-on: you accepted assumption ASM-35 in Q22 and Q33 [observed: decisions.md]
+- options:
+
+| option | text | pros | cons | edit | closes |
+|---|---|---|---|---|---|
+| **A** | Still true: re-word to 'a bare cancelled', keep accepted-risk and the 30% signal | Keeps the live bet and its signal | 30% is a placeholder until the baseline | re-word assumption ASM-35 to say a bare cancelled; status and 30% signal unchanged | accepted-risk |
+| **B** | Moot: drop it | Fewer rows | Loses the signal that brings customer words in | mark assumption ASM-35 moot and drop its signal | overridden |
+| **C** | Still true, with a different signal (name it) | Fits what support can measure | You supply a number nobody has | change the signal in assumption ASM-35 to the one named | accepted-risk |
+
+- raiser: product-manager
+- blocks: true
+- kind: assumption
+- answer: A — Still true: re-word to 'a bare cancelled', keep accepted-risk and the 30% signal
+- answered-by: owner
+- round: 3
+- applies-to: 2
+- from: review moot-assumption ASM-35
+- provisional: A — Still true; re-word to match the shape, keep the 30% signal
+- evidence: assumed
+
+## Q38 — Is assumption ASM-52 moot or still carried? · round 3, 5 of 7
+
+- question: ASM-52 repeats ASM-35 in other words (the outline recorded it again). Moot, or still true?
+- scenario: assumption ASM-52 is a same-fact duplicate of assumption ASM-35 and closes as assumption ASM-35.
+- example: assumption ASM-52 — Same fact as assumption ASM-35. accepted-risk (as assumption ASM-35).
+- recommendation: A — Same fact, same signal; the row stays traceable.
+- rests-on: assumption ASM-52 is the same fact as assumption ASM-35 [observed: PRD assumptions table]
+- options:
+
+| option | text | pros | cons | edit | closes |
+|---|---|---|---|---|---|
+| **A** | Still true as a same-fact row of ASM-35; close as ASM-35 | One signal covers both | Duplicate rows remain | re-word assumption ASM-52 as a same-fact row of assumption ASM-35 | accepted-risk |
+| **B** | Moot: merge into ASM-35 and drop the row | Cleaner table | Loses the trace to the outline | merge assumption ASM-52 into assumption ASM-35 | accepted-risk |
+| **C** | Give it its own signal | Separate reading | A second number nobody has | give assumption ASM-52 its own signal | accepted-risk |
+
+- raiser: product-manager
+- blocks: true
+- kind: assumption
+- answer: A — Still true as a same-fact row of ASM-35; close as ASM-35
+- answered-by: owner
+- round: 3
+- applies-to: 2
+- from: review moot-assumption ASM-52
+- provisional: A — Still true, same-fact row of ASM-35
+- evidence: assumed
+
+## Q39 — Is assumption ASM-53 moot or still carried? · round 3, 6 of 7
+
+- question: ASM-53 repeats ASM-35 in other words. Moot, or still true?
+- scenario: As assumption ASM-52: a same-fact duplicate of assumption ASM-35.
+- example: assumption ASM-53 — Same fact as assumption ASM-35. accepted-risk (as assumption ASM-35).
+- recommendation: A — Same fact, same signal.
+- rests-on: assumption ASM-53 is the same fact as assumption ASM-35 [observed: PRD assumptions table]
+- options:
+
+| option | text | pros | cons | edit | closes |
+|---|---|---|---|---|---|
+| **A** | Still true as a same-fact row of ASM-35; close as ASM-35 | One signal covers both | Duplicate rows remain | re-word assumption ASM-53 as a same-fact row of assumption ASM-35 | accepted-risk |
+| **B** | Moot: merge into ASM-35 and drop the row | Cleaner table | Loses the trace to the outline | merge assumption ASM-53 into assumption ASM-35 | accepted-risk |
+| **C** | Give it its own signal | Separate reading | A second number nobody has | give assumption ASM-53 its own signal | accepted-risk |
+
+- raiser: product-manager
+- blocks: true
+- kind: assumption
+- answer: A — Still true as a same-fact row of ASM-35; close as ASM-35
+- answered-by: owner
+- round: 3
+- applies-to: 2
+- from: review moot-assumption ASM-53
+- provisional: A — Still true, same-fact row of ASM-35
+- evidence: assumed
+
+## Q40 — Do the guardrails catch the harm this shape can cause? · round 3, 7 of 7
+
+- question: Does the guardrail (acceptance share within 5 points; at most 10% late answers) catch the harm cancel on silence can cause?
+- scenario: The harm: orders cancelled that a restaurant would have made, and customers cancelled while still charged. The acceptance-share guardrail can fail. The late-answer reading is weak by design: a silence-cancelled order leaves the tablet, so late answers read near zero (product decision PDC-18). Neither guardrail sees a customer charged for a cancelled order; that is covered only by the Product Lead contact and the switch-off in requirement REQ-18.
+- example: Guardrails: (1) restaurant acceptance share no more than 5 points below baseline; (2) no more than 10% late answers (weak by design); (3) any report of a customer charged for a cancelled order turns the switch off (requirement REQ-18).
+- recommendation: A — It keeps the budget and puts the one harm that costs a customer money on the guardrail list.
+- rests-on: late answers read near zero [observed: product decision PDC-18]; a payment owner does not exist [observed: assumption ASM-30]
+- options:
+
+| option | text | pros | cons | edit |
+|---|---|---|---|---|
+| **A** | Keep as written and add charged-for-cancelled reports as a third reading with the REQ-18 switch-off rule | Names the money harm in the guardrail section; no new number | A reading with no threshold but a stop rule | add a third guardrail reading to the success section and the switch-off rule |
+| **B** | Keep as written, no third reading | No edit | The harm that touches money has no guardrail line | none |
+| **C** | Replace the late-answer reading (show silence-cancelled orders on the tablet for 10 minutes) | A reading that can fail | Needs the tablet: second repo | back into the cycle (a root) |
+
+- raiser: product-manager
+- blocks: true
+- kind: success
+- answer: A — Keep as written and add charged-for-cancelled reports as a third reading with the REQ-18 switch-off rule
+- answered-by: owner
+- round: 3
+- applies-to: 2
+- from: review guardrail-fit success
+- provisional: A — Keep, with charged-for-cancelled reports as third reading
