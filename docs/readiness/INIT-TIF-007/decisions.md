@@ -15,16 +15,16 @@ on-behalf-of: 0xbeefdead
 
 # Decisions — INIT-TIF-007
 
-- status: awaiting-owner
+- status: resolved
 - cycle: 1
 - checked-at: 2026-12-17T05:52:10Z
 
 ## Q1 — The packet holds 27 decisions, over the cap of 5: keep this phase or cut it? · round 1, 1 of 28
 
 - question: The packet carries 27 decisions that were answered for you (acting) over five rounds, more than the cap of 5 in one packet. Do you keep the phase as candidate 2 shapes it, or cut it to a smaller one?
-- scenario: Candidate 2 is promoted (Q21), one repo and one wave. The count of decisions comes from three rounds on candidate 1 plus Q12 to Q19 on candidate 2, not from the size of the build: 7 of the 27 were replaced by candidate 2's own decisions (product decision PDC-03, product decision PDC-05, product decision PDC-06, product decision PDC-07, product decision PDC-09, product decision PDC-15, product decision PDC-22 and product decision PDC-24 to product decision PDC-29 stand in their place). A smaller phase would leave out the silence outcome itself, which is the brief's job.
+- scenario: Candidate 2 is promoted (Q21), one repo and one wave. The count of decisions comes from three rounds on candidate 1 plus Q12 to Q19 on candidate 2, not from the size of the build. A smaller phase would leave out the silence outcome itself, which is the brief's job.
 - example: Keep the phase as candidate 2 shapes it; decide the 27 in this packet in order, roots first. Nothing is cut; support stepping in from the console stays Later.
-- recommendation: A — the build is one repo and one wave and every part serves the brief's job; the high count is history, and cutting a part would drop the silence outcome or the switch that keeps it dark, so the PRD would no longer give any order a yes or no.
+- recommendation: A — The build is one repo and one wave and every part serves the brief's job; the high count is history, and cutting a part would drop the silence outcome or the switch that keeps it dark.
 - rests-on: the phase is one repo and one wave [observed: candidate 2 budget, PDC-24]; no part of it can be cut without losing the job [assumed]
 - options:
 
@@ -37,7 +37,8 @@ on-behalf-of: 0xbeefdead
 - raiser: product-manager
 - blocks: true
 - kind: scope-change
-- answer: 
+- answer: A — Keep the phase as candidate 2 shapes it and decide the 27 in order, roots first.
+- answered-by: owner
 - round: 1
 - applies-to: 2
 - from: question-log Q21
@@ -61,7 +62,8 @@ on-behalf-of: 0xbeefdead
 - raiser: product-manager
 - blocks: true
 - kind: scope-change
-- answer: 
+- answer: B — Later, ship dark: as A, and the silence outcome stays off in production (setting of requirement REQ-07) until the payment owner confirms how payment is released.
+- answered-by: owner
 - round: 1
 - applies-to: 2
 - from: question-log Q2
@@ -85,7 +87,8 @@ on-behalf-of: 0xbeefdead
 - raiser: product-manager
 - blocks: true
 - kind: scope-change
-- answer: 
+- answer: A — Later: no console change this phase; the reopen capability CAP-05 and requirements REQ-11 to REQ-14 move to the Later list.
+- answered-by: owner
 - round: 1
 - applies-to: 2
 - from: question-log Q5
@@ -109,7 +112,8 @@ on-behalf-of: 0xbeefdead
 - raiser: product-manager
 - blocks: true
 - kind: shape
-- answer: 
+- answer: A — Cancel on silence: tiffin-orders cancels at the deadline using today's cancelled status; no new status value, no customer app change
+- answered-by: owner
 - round: 1
 - applies-to: 2
 - from: question-log Q15
@@ -133,7 +137,8 @@ on-behalf-of: 0xbeefdead
 - raiser: product-manager
 - blocks: true
 - kind: budget
-- answer: 
+- answer: C — 3 repos, 1 wave (candidate 1's budget)
+- answered-by: owner
 - round: 1
 - applies-to: 2
 - from: question-log Q16
@@ -157,7 +162,8 @@ on-behalf-of: 0xbeefdead
 - raiser: product-manager
 - blocks: true
 - kind: budget
-- answer: 
+- answer: A — Budget 3 repos, 1 wave; phased: scope item SCP-01 and scope item SCP-02 now, reminders and console queue later
+- answered-by: owner
 - round: 1
 - applies-to: 2
 - from: outline Q3
@@ -181,7 +187,9 @@ on-behalf-of: 0xbeefdead
 - raiser: product-manager
 - blocks: true
 - kind: shape
-- answer: 
+- answer: A — auto-timeout across tiffin-orders, tiffin-common, tiffin-customer-app
+- answered-by: owner
+- owner-note: asked which shape stands when Q4 (cancel on silence) and Q7 disagree, the owner chose: cancel on silence stands (Q4 A); auto-timeout is not built
 - round: 1
 - applies-to: 2
 - from: outline Q4
@@ -205,7 +213,8 @@ on-behalf-of: 0xbeefdead
 - raiser: product-manager
 - blocks: true
 - kind: assumption
-- answer: 
+- answer: B — Refuted: rejection does not refund or release payment.
+- answered-by: owner
 - round: 1
 - applies-to: 2
 - from: question-log Q1
@@ -232,12 +241,16 @@ on-behalf-of: 0xbeefdead
 - raiser: product-manager
 - blocks: true
 - kind: assumption
-- answer: 
+- answer: A — Confirmed: the support lead brought figures that show regular silence at dinner time.
+- answered-by: owner
+- owner-note: owner's figure, declared: about 30% of orders unanswered after 10 minutes (support lead), 1 to 10 Dec 2026
 - round: 1
 - applies-to: 2
 - from: question-log Q3
 - provisional: C — ASM-01 stays open. The support lead brings the baseline (share of dinner-time orders unanswered in N minutes, support calls per night, minutes per call) before the PRD gate; ASM-19 waits on the same figures; success number, guardrails and kill threshold stay provisional and the PRD is not signed on the placeholders. (Product Lead, MAN-2475)
-- evidence: assumed
+- evidence: declared
+- declared-by: support-lead
+- checked-by: support-lead — about 30% of orders unanswered after 10 minutes, a figure given by the owner; the support lead's own data file is not yet in a repo
 
 ## Q10 — Are 3 repos enough for the auto-timeout shape? (assumption ASM-05) · round 1, 10 of 28
 
@@ -257,14 +270,15 @@ on-behalf-of: 0xbeefdead
 - raiser: product-manager
 - blocks: true
 - kind: assumption
-- answer: 
+- answer: A — Confirmed: the three repos are enough for the status, the timer and the customer view.
+- answered-by: owner
 - round: 1
 - applies-to: 2
-- from: question-log Q4
-- provisional: A — confirmed, with one condition. The three repos are enough for the status value (tiffin-common status type), the timer (tiffin-orders) and the customer view (tiffin-customer-app needs the new key, it renders blank on an unknown status). The restaurant tablet ignores the status value and the console never reads cancelled, so neither needs a change for the status. Condition: support accepting an auto-rejected order cannot work as built. The orders accept only allows placed (a change inside tiffin-orders), and the console list is filtered to placed, so support would never see the order; showing it needs a tiffin-console change, a fourth repo.
 - evidence: assumed
 - asked-to: tech-lead
 - checked-by: tech-lead — tiffin-common status type, tiffin-restaurants subscriber and routes, tiffin-console orders list, tiffin-customer-app order page, tiffin-orders routes (MAN-2476)
+- from: question-log Q4
+- provisional: A — confirmed, with one condition. The three repos are enough for the status value (tiffin-common status type), the timer (tiffin-orders) and the customer view (tiffin-customer-app needs the new key, it renders blank on an unknown status). The restaurant tablet ignores the status value and the console never reads cancelled, so neither needs a change for the status. Condition: support accepting an auto-rejected order cannot work as built. The orders accept only allows placed (a change inside tiffin-orders), and the console list is filtered to placed, so support would never see the order; showing it needs a tiffin-console change, a fourth repo.
 
 ## Q11 — The other open assumptions of candidate 1 · round 1, 11 of 28
 
@@ -284,13 +298,15 @@ on-behalf-of: 0xbeefdead
 - raiser: product-manager
 - blocks: true
 - kind: assumption
-- answer: 
+- answer: C — Go through all one by one.
+- answered-by: owner
+- owner-note: individual closes by the owner: ASM-01, 02, 03 confirmed (owner figure about 30% unanswered after 10 min, support lead, 1 to 10 Dec 2026); ASM-04 confirmed; ASM-06 confirmed; ASM-07 carried to grounding; ASM-08, 09, 10 refuted; ASM-11, 12 confirmed by owner (5 min fair); ASM-13, 14 carried to grounding; ASM-16 refuted; ASM-17, 18 closed (total dinner-time contacts per 100 orders is counted); ASM-19 to 24 owner declared 20% unanswered, about 5% customers affected, about INR 120 per contact (not reconciled with 30% after 10 min); ASM-25, 26 owner spoke to Legal and wants refund words (money safe, automatic refund in 7 days) in the customer line, refund and payment in a separate PRD; ASM-27 confirmed by owner; ASM-28 refuted; ASM-29 confirmed
 - round: 1
 - applies-to: 2
-- from: question-log Q6
-- provisional: A — accept all the recommended closes. Confirmed: ASM-06 (with the Tech Lead's condition) and ASM-04. Refuted: ASM-08, ASM-09, ASM-10, ASM-16, ASM-28. Carried to grounding (Tech Lead): ASM-07, ASM-13, ASM-14, ASM-29. Open for the support lead with the baseline before the PRD gate: ASM-02, ASM-03, ASM-17 to ASM-24. Open for the Legal Adviser, the PM brings the answer before the gate: ASM-11, ASM-12, ASM-25, ASM-26, ASM-27. (Product Lead, MAN-2478)
 - evidence: assumed
 - checked-by: tech-lead — tiffin-restaurants subscriber and routes, tiffin-console orders list, tiffin-orders routes (MAN-2473, MAN-2476)
+- from: question-log Q6
+- provisional: A — accept all the recommended closes. Confirmed: ASM-06 (with the Tech Lead's condition) and ASM-04. Refuted: ASM-08, ASM-09, ASM-10, ASM-16, ASM-28. Carried to grounding (Tech Lead): ASM-07, ASM-13, ASM-14, ASM-29. Open for the support lead with the baseline before the PRD gate: ASM-02, ASM-03, ASM-17 to ASM-24. Open for the Legal Adviser, the PM brings the answer before the gate: ASM-11, ASM-12, ASM-25, ASM-26, ASM-27. (Product Lead, MAN-2478)
 
 ## Q12 — The customer's own cancel · round 1, 12 of 28
 
@@ -310,7 +326,8 @@ on-behalf-of: 0xbeefdead
 - raiser: product-manager
 - blocks: true
 - kind: user-visible
-- answer: 
+- answer: C — New message: add a message for the customer's own cancel ("You cancelled your order. It will not be made.") with its next step.
+- answered-by: owner
 - round: 1
 - applies-to: 2
 - from: question-log Q7
@@ -334,7 +351,8 @@ on-behalf-of: 0xbeefdead
 - raiser: product-manager
 - blocks: true
 - kind: success
-- answer: 
+- answer: C — Keep the guardrail as written and say it is weak: it will read near zero.
+- answered-by: owner
 - round: 1
 - applies-to: 2
 - from: question-log Q8
@@ -358,7 +376,8 @@ on-behalf-of: 0xbeefdead
 - raiser: product-manager
 - blocks: true
 - kind: domain-state
-- answer: 
+- answer: C — Recompute: the switch and the setting apply to every waiting order at once (off removes deadlines; a new value restarts each deadline from the change).
+- answered-by: owner
 - round: 1
 - applies-to: 2
 - from: question-log Q9
@@ -382,12 +401,14 @@ on-behalf-of: 0xbeefdead
 - raiser: product-manager
 - blocks: true
 - kind: assumption
-- answer: 
+- answer: C — Go through the three one by one.
+- answered-by: owner
+- owner-note: owner then closed the three one by one: ASM-30 refuted (payment handled inside the tiffin repos; the Tech Lead found no payment code in any tiffin repo, MAN-2473, so this contradicts the code read); ASM-31 refuted (restaurants rarely answer late; no data given); ASM-32 confirmed (a customer can cancel today; the Tech Lead found no cancel in the customer app, MAN-2485, and no location was given)
 - round: 1
 - applies-to: 2
+- evidence: assumed
 - from: question-log Q10
 - provisional: B — ASM-30 open: the payment owner is outside the tiffin repos and unnamed; the Product Lead names them (Chief of Staff asked) and brings their answer to the decision packet; the silence outcome stays off (REQ-18) until then. ASM-31 open for the support lead, who brings the baseline of support contacts about auto-rejected orders before the PRD gate. ASM-32 checked now by the Tech Lead (customer app and orders service), confirmed or refuted before the round ends; if false REQ-17 is dropped. (Product Lead, MAN-2484)
-- evidence: assumed
 
 ## Q16 — Can a customer cancel while waiting? · round 1, 16 of 28
 
@@ -407,14 +428,16 @@ on-behalf-of: 0xbeefdead
 - raiser: product-manager
 - blocks: true
 - kind: assumption
-- answer: 
+- answer: A — Confirmed: a customer can cancel a waiting order today; say where (file, line) and the words shown afterwards.
+- answered-by: owner
+- owner-note: the owner confirmed a customer can cancel a waiting order, against the Tech Lead's reading that the customer app has no cancel button (MAN-2485); the file, line and words shown afterwards were not given
 - round: 1
 - applies-to: 2
-- from: question-log Q11
-- provisional: B — refuted. A customer cannot cancel a waiting order from the customer app today: the order page shows one line of text and polls every 10 seconds, with no button or handler, and lib/orders.ts has only getOrder. Today's words: a placed order shows "We've sent your order to the restaurant." and a cancelled order shows "Your order was cancelled." (no follow-up, not MSG-03). The orders service cancel route moves PLACED or ACCEPTED to CANCELLED; which other repo calls it was not read. REQ-17 and JRN-06 have nothing to guard and are dropped, or rewritten as new work that adds a Cancel button (a scope decision). (Tech Lead, MAN-2485)
 - evidence: none
 - asked-to: tech-lead
 - checked-by: tech-lead — tiffin-customer-app/app/orders/[id]/page.tsx:6-23, tiffin-customer-app/lib/orders.ts, tiffin-orders/app/routes.py:52-55 (MAN-2485)
+- from: question-log Q11
+- provisional: B — refuted. A customer cannot cancel a waiting order from the customer app today: the order page shows one line of text and polls every 10 seconds, with no button or handler, and lib/orders.ts has only getOrder. Today's words: a placed order shows "We've sent your order to the restaurant." and a cancelled order shows "Your order was cancelled." (no follow-up, not MSG-03). The orders service cancel route moves PLACED or ACCEPTED to CANCELLED; which other repo calls it was not read. REQ-17 and JRN-06 have nothing to guard and are dropped, or rewritten as new work that adds a Cancel button (a scope decision). (Tech Lead, MAN-2485)
 
 ## Q17 — Is one repo (tiffin-orders) enough for cancel on silence? (assumption ASM-05) · round 1, 17 of 28
 
@@ -434,14 +457,15 @@ on-behalf-of: 0xbeefdead
 - raiser: product-manager
 - blocks: true
 - kind: assumption
-- answer: 
+- answer: A — Confirmed: tiffin-orders can do all three
+- answered-by: owner
 - round: 1
 - applies-to: 2
-- from: question-log Q12
-- provisional: A — confirmed, with conditions. tiffin-orders alone can start the deadline in place(), cancel at it through the _move path, and keep reason, time and late answer on the order; tiffin-common, tiffin-restaurants, the customer app and the console need no change. The cost is higher than candidate 2 states: the store is an in-memory dict, there is no scheduler and no settings reading, so durable storage, a scheduler and an atomic claim are new work inside tiffin-orders; the deadline job may cancel only a placed order; the late answer is recorded in the existing 409 branch; requirement REQ-07 must say what "without a rebuild" means. assumption ASM-33 stays open.
 - evidence: none
 - asked-to: tech-lead
 - checked-by: tech-lead — tiffin-orders app/routes.py:34-52, 38-39, 73-76, app/store.py:1; tiffin-common tiffin_common/status.py; tiffin-restaurants app/routes.py, subscriber.py; events.py:20-21 (MAN-2493)
+- from: question-log Q12
+- provisional: A — confirmed, with conditions. tiffin-orders alone can start the deadline in place(), cancel at it through the _move path, and keep reason, time and late answer on the order; tiffin-common, tiffin-restaurants, the customer app and the console need no change. The cost is higher than candidate 2 states: the store is an in-memory dict, there is no scheduler and no settings reading, so durable storage, a scheduler and an atomic claim are new work inside tiffin-orders; the deadline job may cancel only a placed order; the late answer is recorded in the existing 409 branch; requirement REQ-07 must say what "without a rebuild" means. assumption ASM-33 stays open.
 
 ## Q18 — Does the customer app's existing accepted line tell the customer the restaurant will make it? (assum · round 1, 18 of 28
 
@@ -461,14 +485,15 @@ on-behalf-of: 0xbeefdead
 - raiser: product-manager
 - blocks: true
 - kind: assumption
-- answer: 
+- answer: A — Confirmed: the app shows a line that says the restaurant will make it (words and file quoted)
+- answered-by: owner
 - round: 1
 - applies-to: 2
-- from: question-log Q13
-- provisional: A — confirmed. The order page shows "The restaurant is making your food." for an accepted order (WORDS map, tiffin-customer-app/app/orders/[id]/page.tsx:7); MSG-02 uses those words with no app change. For grounding: tiffin-orders returning exactly "accepted" is not checked (the page shows blank for an unknown status); the line would also show for any new accept path; the app has no "rejected" line, so a reject reads correctly only because it maps to cancelled.
 - evidence: none
 - asked-to: tech-lead
 - checked-by: product-lead — tiffin-customer-app/app/orders/[id]/page.tsx:7 (MAN-2494)
+- from: question-log Q13
+- provisional: A — confirmed. The order page shows "The restaurant is making your food." for an accepted order (WORDS map, tiffin-customer-app/app/orders/[id]/page.tsx:7); MSG-02 uses those words with no app change. For grounding: tiffin-orders returning exactly "accepted" is not checked (the page shows blank for an unknown status); the line would also show for any new accept path; the app has no "rejected" line, so a reject reads correctly only because it maps to cancelled.
 
 ## Q19 — Do the other readers of order events handle a timer cancel? (assumption ASM-34) · round 1, 19 of 28
 
@@ -488,14 +513,15 @@ on-behalf-of: 0xbeefdead
 - raiser: product-manager
 - blocks: true
 - kind: assumption
-- answer: 
+- answer: A — Confirmed: both readers take it as any cancel (sources quoted)
+- answered-by: owner
 - round: 1
 - applies-to: 2
-- from: question-log Q14
-- provisional: A — confirmed. tiffin-couriers returns immediately unless the event is order.ready (app/subscriber.py:4-9), so a cancel of a placed order is dropped; offers are made only on order.ready, so none exists to clean up; tiffin-restaurants clears the order on any non-placed event (MAN-2493). Only the two catalogue readers were checked, in the local checkout. A cancel after order.ready leaves a stale offer, which is after cooking and out of scope.
 - evidence: none
 - asked-to: tech-lead
 - checked-by: product-lead — tiffin-couriers app/subscriber.py:4-9 (HEAD fc603d8, local checkout); tech-lead — tiffin-restaurants subscriber (MAN-2493); answered in MAN-2495
+- from: question-log Q14
+- provisional: A — confirmed. tiffin-couriers returns immediately unless the event is order.ready (app/subscriber.py:4-9), so a cancel of a placed order is dropped; offers are made only on order.ready, so none exists to clean up; tiffin-restaurants clears the order on any non-placed event (MAN-2493). Only the two catalogue readers were checked, in the local checkout. A cancel after order.ready leaves a stale offer, which is after cooking and out of scope.
 
 ## Q20 — What do the waiting, accepted and cancelled lines say, and what can the customer do next? · round 1, 20 of 28
 
@@ -515,7 +541,8 @@ on-behalf-of: 0xbeefdead
 - raiser: product-manager
 - blocks: true
 - kind: user-visible
-- answer: 
+- answer: B — New words in the app (wait time; "the restaurant didn't respond, you can order again")
+- answered-by: owner
 - round: 1
 - applies-to: 2
 - from: question-log Q17
@@ -539,7 +566,8 @@ on-behalf-of: 0xbeefdead
 - raiser: product-manager
 - blocks: true
 - kind: domain-state
-- answer: 
+- answer: A — Accept all three as written
+- answered-by: owner
 - round: 1
 - applies-to: 2
 - from: question-log Q18
@@ -563,12 +591,13 @@ on-behalf-of: 0xbeefdead
 - raiser: product-manager
 - blocks: true
 - kind: assumption
-- answer: 
+- answer: A — Accepted-risk, shown false if more than 30% of silence-cancelled orders are followed by a customer contact in the 4 weeks after the switch (proposed, untested), read from support's contact log by the support lead, reviewed by the Product Lead; then the Later customer-words item is brought in
+- answered-by: owner
 - round: 1
 - applies-to: 2
+- evidence: assumed
 - from: question-log Q19
 - provisional: A — accepted-risk. Assumption ASM-35 is accepted, confirm-by the Product Lead at release; shown false if more than 30% of silence-cancelled orders are followed by a customer contact in the 4 weeks after the switch (proposed, untested), read from support's contact log by the support lead; then the Later customer-words item is brought in. The 30% is a placeholder until support's baseline arrives and is re-set against it at the 4-week review; the signal needs a contact reason tag or a manual tally, put on the switch-on checklist; the abandonment rate on silence-cancelled orders is a second reading with no threshold yet.
-- evidence: assumed
 - shown_false_by: more than 30% of silence-cancelled orders followed by a customer contact in 4 weeks after the switch
 
 ## Q23 — How often does an order go unanswered, what does each cost, and how much do we trust those? · round 1, 23 of 28
@@ -589,7 +618,8 @@ on-behalf-of: 0xbeefdead
 - raiser: product-manager
 - blocks: true
 - kind: problem-evidence
-- answer: 
+- answer: A — Record the problem as assumed from the support lead's account, no numbers; baseline confirmed before the PRD gate
+- answered-by: owner
 - round: 1
 - applies-to: 2
 - from: outline Q1
@@ -613,7 +643,9 @@ on-behalf-of: 0xbeefdead
 - raiser: product-manager
 - blocks: true
 - kind: problem-evidence
-- answer: 
+- answer: B — PM names a trigger (date, campaign, growth target)
+- answered-by: owner
+- owner-note: the owner chose that the PM names a trigger but named none (no date, campaign or target given); no dated trigger is on file
 - round: 1
 - applies-to: 2
 - from: outline Q2
@@ -637,7 +669,8 @@ on-behalf-of: 0xbeefdead
 - raiser: product-manager
 - blocks: true
 - kind: domain-state
-- answer: 
+- answer: A — Silence = no: auto-rejected as unanswered; late answer changes nothing; support may reopen
+- answered-by: owner
 - round: 1
 - applies-to: 2
 - from: outline Q5
@@ -661,7 +694,8 @@ on-behalf-of: 0xbeefdead
 - raiser: product-manager
 - blocks: true
 - kind: exposure
-- answer: 
+- answer: A — Accept E1 and D1; E2 and E3 as assumptions for the Tech Lead; any restaurants/console change is a scope change
+- answered-by: owner
 - round: 1
 - applies-to: 2
 - from: outline Q6
@@ -685,7 +719,8 @@ on-behalf-of: 0xbeefdead
 - raiser: product-manager
 - blocks: true
 - kind: domain-state
-- answer: 
+- answer: B — Drop support reopen
+- answered-by: owner
 - round: 1
 - applies-to: 2
 - from: outline Q7
@@ -709,7 +744,8 @@ on-behalf-of: 0xbeefdead
 - raiser: product-manager
 - blocks: true
 - kind: success
-- answer: 
+- answer: A — Use the proposed numbers as given
+- answered-by: owner
 - round: 1
 - applies-to: 2
 - from: outline Q8
