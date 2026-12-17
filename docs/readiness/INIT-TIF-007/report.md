@@ -14,7 +14,7 @@ on-behalf-of: 0xbeefdead
 contributors: [mandate-test-2[bot]]
 ---
 
-# Readiness — INIT-TIF-007, round 10
+# Readiness — INIT-TIF-007, round 12
 
 ## impact
 
@@ -26,7 +26,9 @@ Catalogue seams only: tiffin-couriers and tiffin-restaurants read order events; 
 
 ## questions
 
-No question to the PM this round. Decision packet cycle 2 is resolved: Q29 to Q33 are the owner's answers (answered-by: owner). Q29 B differs from the provisional A: no trigger; go on because dinner-time support load is already beyond capacity, so the 1 to 10 Dec 2026 count is no longer the trigger and candidate 2's trigger wording must follow. Q30 A (overridden: problem assumed from the support lead's account and declared figures, baseline re-set after release), Q31 A (three states, E1, E2, D1, four Later items), Q32 A (50%, 5 points and 10% are declared placeholders; the line "the PM does not sign on placeholders alone" is removed), Q33 A (accepted-risk, 30% signal, read by the support lead, reviewed by the Product Lead). Owed: the PM's check that D1 holds no personal data beyond the order, else the Legal Adviser.
+No question to the PM this round. Q29 to Q33 are the owner's answers (answered-by: owner) and are not asked again; the revise (MAN-2522, 7264e67) folded them as PDC-50 to PDC-54. Q29's kind is problem-evidence, not a root, so the outcome is not a reshape.
+
+PM check owed from PDC-08 and PDC-52: D1 (reason, time and late answer on the order). D1 holds an outcome, the fixed reason (no response), a time, and the restaurant's late answer (accept or reject) with its time (REQ-03, REQ-04, nfr Privacy, Data flow D1). It names no customer, address, phone or payment detail, and it is kept on the order record that already holds the customer's data, under that record's retention, seen by the orders service only. No new personal data is collected beyond the order, so the PM's check holds and the Legal Adviser is not asked about D1 itself. Limit of the check: it rests on the PRD's own wording. If the spec adds who at the restaurant answered, or any customer field, D1 changes and the Legal Adviser is asked then. ASM-27 stays open in the PRD until promote records this check; its default (the Legal Adviser for basis and retention) stays on the gate list.
 
 ## eval
 
@@ -36,9 +38,9 @@ Stale, unchanged, handover no (R1, R8, R15, R17, R18; V4 critical), as in round 
 
 ### Candidate 2
 
-`prd_lint` PASS. R15 now PASSES: the success measure counts "customer contacts asking whether their order will be made" in the outline's words and states the count is not widened; contacts about a silence-cancelled order are read separately (ASM-35, REQ-18, "charged" reports) and not put to the owner. ASM-38 closes overridden with the Product Lead as named contact (PDC-34, REQ-18); ASM-19 to ASM-24, ASM-43 to ASM-45 and ASM-48 to ASM-51 close overridden with declared placeholders (PDC-36); ASM-46, ASM-47, ASM-57 and ASM-58 stay open at their defaults (PDC-37). Every other row carries its round 8 verdict. Material FAILs 0. Critical 0. Handover: yes.
+`prd_lint` PASS at 7264e67. The revise folded Q29 to Q33: PDC-50 replaces PDC-02 (no trigger; go on because dinner-time support load is already beyond capacity), ASM-04 closed overridden, PDC-51 to PDC-54 stand as answered, and the line "the PM does not sign on placeholders alone" is gone (PDC-53). Summary and why-now agree: "There is no trigger and no ship-by date". Every other row carries its round 10 verdict. Material FAILs 0. Critical 0. Handover: yes.
 
-Carried and not changed: the second guardrail (no more than 10% late answers) is weak by the paper's own account (PDC-18) and the kill line detects restaurants answering less than baseline, not the harm named; both are the owner's outline words. Flagged for the Product Lead at the gate. The `re-asked` Q12 finding was ruled by the Product Lead in MAN-2507.
+Carried, not changed: the second guardrail (no more than 10% late answers) is weak by design and carried from the owner (PDC-18, PDC-53); the kill line detects restaurants answering less than baseline, not the harm named. Flagged for the Product Lead at the gate. The `re-asked` Q12 (ASM-05) finding is lint-only and was ruled by the Product Lead in MAN-2507; it is not asked again.
 
 ### Comparison
 
@@ -54,20 +56,18 @@ Kept from round 3: the rival is candidate 2, same job as candidate 1, removing t
 
 ### Recommendation
 
-Revise candidate 2: `/write-prd` revise folds the owner's cycle 2 answers.
+Promote candidate 2. Its promote decision is already taken (Q21), so `/write-prd` promote has nothing left to ask except the assumptions still open.
 
-1. the owner changed Q29 to B (no trigger; go on because dinner-time support load is already beyond capacity); candidate 2 still names the 1 to 10 Dec 2026 count as the trigger, so it must follow.
-2. Q30 to Q33 stand as answered and are folded as owner decisions; the line "the PM does not sign on placeholders alone" is removed (Q32).
+1. candidate 2 is handover yes after the revise folded Q29 to Q33.
+2. the owner already chose candidate 2 (Q21).
 
-Carried to the Product Lead at the gate: the second guardrail (no more than 10% late answers) is weak by design and carried from the owner; the kill line detects restaurants answering less than baseline, not the harm named. The `re-asked` Q12 finding is lint-only and was ruled by the Product Lead in MAN-2507; Q12 is not asked again.
-
-Note: Q29's kind is problem-evidence, which the contract's `decision_packet.roots` does not list (scope-change, budget, shape), so readiness_lint derives `revise`, not `reshape`.
+Carried to the Product Lead at the gate: the weak second guardrail; the open assumptions ASM-27 (D1 check recorded above, Legal Adviser only if D1 grows), ASM-46, ASM-47, ASM-57 and ASM-58 at their defaults (PDC-37); the lint-only Q12 finding.
 
 ## manifest
 ```json
 {
  "id": "INIT-TIF-007",
- "round": 10,
+ "round": 12,
  "history": [
   {
    "round": 1,
@@ -145,6 +145,16 @@ Note: Q29's kind is problem-evidence, which the contract's `decision_packet.root
   {
    "round": 9,
    "action": "owner-decides",
+   "failed": []
+  },
+  {
+   "round": 10,
+   "action": "revise",
+   "failed": []
+  },
+  {
+   "round": 11,
+   "action": "revise",
    "failed": []
   }
  ],
@@ -560,17 +570,17 @@ Note: Q29's kind is problem-evidence, which the contract's `decision_packet.root
   "rival_shape": "cancel on silence: tiffin-orders alone cancels an order whose deadline passes with no answer, using today's cancelled status; no new shared status value, no customer app change"
  },
  "recommend": {
-  "action": "revise",
+  "action": "promote",
   "n": 2,
   "reasons": [
    {
     "id": "1",
-    "text": "the owner changed Q29 (outline Q2, kind problem-evidence) from the provisional A to B: no trigger, go on because dinner-time support load is already beyond capacity; candidate 2 has not folded it as an owner decision, so /write-prd revise folds it as PDC source_stage owner and the trigger wording in candidate 2 follows",
+    "text": "candidate 2 is handover yes after the revise folded the owner's cycle 2 answers Q29 to Q33 (PDC-50 to PDC-54); no blocking question is open and no answer reshapes it",
     "candidate": 2
    },
    {
     "id": "2",
-    "text": "Q30 to Q33 stand as answered (Q30 A overridden, Q31 A, Q32 A with the line 'the PM does not sign on placeholders alone' removed, Q33 A accepted-risk with the 30% signal); the revise folds them as owner decisions and the PM's check that D1 holds no personal data beyond the order is still owed (else the Legal Adviser)",
+    "text": "the owner already chose candidate 2 (Q21); the promote step has nothing left to ask except the assumptions still open (ASM-27, ASM-46, ASM-47, ASM-57, ASM-58)",
     "candidate": 2
    }
   ]
@@ -584,7 +594,36 @@ Note: Q29's kind is problem-evidence, which the contract's `decision_packet.root
  "red_team_skip": null,
  "handoff": {
   "stage": "run-readiness",
-  "outcome": "findings"
- }
+  "outcome": "pass"
+ },
+ "folds": [
+  {
+   "q": "Q13",
+   "option": "A",
+   "change": "ASM-33 is confirmed: the order page already shows \"The restaurant is making your food.\" for an accepted order, so MSG-02 uses those words with no app change",
+   "targets": [
+    "ASM-33"
+   ],
+   "closes": []
+  },
+  {
+   "q": "Q14",
+   "option": "A",
+   "change": "ASM-34 is confirmed: tiffin-couriers and tiffin-restaurants tolerate a cancel of a placed order that no restaurant staff made",
+   "targets": [
+    "ASM-34"
+   ],
+   "closes": []
+  },
+  {
+   "q": "Q19",
+   "option": "A",
+   "change": "ASM-35 is accepted-risk: shown false if more than 30% of silence-cancelled orders are followed by a customer contact in the 4 weeks after the switch (placeholder)",
+   "targets": [
+    "ASM-35"
+   ],
+   "closes": []
+  }
+ ]
 }
 ```
