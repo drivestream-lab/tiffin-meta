@@ -14,7 +14,7 @@ on-behalf-of: 0xbeefdead
 contributors: [mandate-test-2[bot]]
 ---
 
-# Readiness — INIT-TIF-007, round 9
+# Readiness — INIT-TIF-007, round 10
 
 ## impact
 
@@ -26,7 +26,7 @@ Catalogue seams only: tiffin-couriers and tiffin-restaurants read order events; 
 
 ## questions
 
-No question to the PM this round (the extra round the owner granted at Q22 B). Every plain answer of rounds 4 to 8 is folded in candidate 2 (Q13, Q14, Q19, Q23 B, Q24, Q25 A); the owner's cycle 1 packet answers are decisions PDC-38 to PDC-49 (source_stage owner, each replaced by its outline decision). Decision packet cycle 2 puts the five outline answers given by the Product Lead acting (outline Q1, Q2, Q4, Q8, Q9) to the owner as Q29 to Q33. Q32 records that "the PM does not sign on placeholders alone" no longer holds after Q24.
+No question to the PM this round. Decision packet cycle 2 is resolved: Q29 to Q33 are the owner's answers (answered-by: owner). Q29 B differs from the provisional A: no trigger; go on because dinner-time support load is already beyond capacity, so the 1 to 10 Dec 2026 count is no longer the trigger and candidate 2's trigger wording must follow. Q30 A (overridden: problem assumed from the support lead's account and declared figures, baseline re-set after release), Q31 A (three states, E1, E2, D1, four Later items), Q32 A (50%, 5 points and 10% are declared placeholders; the line "the PM does not sign on placeholders alone" is removed), Q33 A (accepted-risk, 30% signal, read by the support lead, reviewed by the Product Lead). Owed: the PM's check that D1 holds no personal data beyond the order, else the Legal Adviser.
 
 ## eval
 
@@ -54,16 +54,20 @@ Kept from round 3: the rival is candidate 2, same job as candidate 1, removing t
 
 ### Recommendation
 
-Owner decides: resolve decision packet cycle 2 (Q29 to Q33), then promote candidate 2 (Q21).
+Revise candidate 2: `/write-prd` revise folds the owner's cycle 2 answers.
 
-1. candidate 2 is handover yes (R15 fixed, every row PASS); candidate 1 is handover no.
-2. outline Q1, Q2, Q4, Q8 and Q9 were answered for the owner by the Product Lead acting and are not in the packet's answered entries yet (Q29 to Q33).
+1. the owner changed Q29 to B (no trigger; go on because dinner-time support load is already beyond capacity); candidate 2 still names the 1 to 10 Dec 2026 count as the trigger, so it must follow.
+2. Q30 to Q33 stand as answered and are folded as owner decisions; the line "the PM does not sign on placeholders alone" is removed (Q32).
+
+Carried to the Product Lead at the gate: the second guardrail (no more than 10% late answers) is weak by design and carried from the owner; the kill line detects restaurants answering less than baseline, not the harm named. The `re-asked` Q12 finding is lint-only and was ruled by the Product Lead in MAN-2507; Q12 is not asked again.
+
+Note: Q29's kind is problem-evidence, which the contract's `decision_packet.roots` does not list (scope-change, budget, shape), so readiness_lint derives `revise`, not `reshape`.
 
 ## manifest
 ```json
 {
  "id": "INIT-TIF-007",
- "round": 9,
+ "round": 10,
  "history": [
   {
    "round": 1,
@@ -137,6 +141,11 @@ Owner decides: resolve decision packet cycle 2 (Q29 to Q33), then promote candid
    "failed": [
     "R15"
    ]
+  },
+  {
+   "round": 9,
+   "action": "owner-decides",
+   "failed": []
   }
  ],
  "escalation": {
@@ -551,17 +560,17 @@ Owner decides: resolve decision packet cycle 2 (Q29 to Q33), then promote candid
   "rival_shape": "cancel on silence: tiffin-orders alone cancels an order whose deadline passes with no answer, using today's cancelled status; no new shared status value, no customer app change"
  },
  "recommend": {
-  "action": "owner-decides",
+  "action": "revise",
   "n": 2,
   "reasons": [
    {
     "id": "1",
-    "text": "candidate 2 is handover yes (R15 now carries the outline's words; every row PASS, prd_lint PASS), and candidate 1 is handover no (R1, R8, R15, R17, R18)",
+    "text": "the owner changed Q29 (outline Q2, kind problem-evidence) from the provisional A to B: no trigger, go on because dinner-time support load is already beyond capacity; candidate 2 has not folded it as an owner decision, so /write-prd revise folds it as PDC source_stage owner and the trigger wording in candidate 2 follows",
     "candidate": 2
    },
    {
     "id": "2",
-    "text": "outline Q1, Q2, Q4, Q8 and Q9 were answered for the owner by the Product Lead acting and have no owner answer in the packet yet; they are put in decision packet cycle 2 as Q29 to Q33",
+    "text": "Q30 to Q33 stand as answered (Q30 A overridden, Q31 A, Q32 A with the line 'the PM does not sign on placeholders alone' removed, Q33 A accepted-risk with the 30% signal); the revise folds them as owner decisions and the PM's check that D1 holds no personal data beyond the order is still owed (else the Legal Adviser)",
     "candidate": 2
    }
   ]
@@ -575,76 +584,7 @@ Owner decides: resolve decision packet cycle 2 (Q29 to Q33), then promote candid
  "red_team_skip": null,
  "handoff": {
   "stage": "run-readiness",
-  "outcome": "needs-input"
- },
- "folds": [
-  {
-   "q": "Q13",
-   "option": "A",
-   "change": "ASM-33 is confirmed: the order page shows \"The restaurant is making your food.\" for an accepted order (tiffin-customer-app/app/orders/[id]/page.tsx:7); MSG-02 uses those words",
-   "targets": [
-    "ASM-33",
-    "MSG-02"
-   ],
-   "closes": [],
-   "new": []
-  },
-  {
-   "q": "Q14",
-   "option": "A",
-   "change": "ASM-34 is confirmed: tiffin-couriers ignores every event but order.ready and tiffin-restaurants clears the order on any event that is not placed",
-   "targets": [
-    "ASM-34",
-    "REQ-03"
-   ],
-   "closes": [],
-   "new": []
-  },
-  {
-   "q": "Q19",
-   "option": "A",
-   "change": "ASM-35 is accepted-risk, confirm-by the Product Lead at release, shown false if more than 30% of silence-cancelled orders are followed by a customer contact in the 4 weeks after the switch",
-   "targets": [
-    "ASM-35"
-   ],
-   "closes": [],
-   "new": []
-  },
-  {
-   "q": "Q23",
-   "option": "B",
-   "change": "ASM-38 closes overridden by the owner with a named contact: until a payment owner is named the support lead sends every contact from a customer charged for a silence-cancelled order to the Product Lead; the go checklist in REQ-18 records the contact and the routing rule; a real report turns the switch off and returns the question to the owner",
-   "targets": [
-    "ASM-38",
-    "REQ-18"
-   ],
-   "closes": [],
-   "new": []
-  },
-  {
-   "q": "Q24",
-   "option": "A",
-   "change": "The baseline and declared figures (ASM-19 to ASM-24, ASM-43 to ASM-45, ASM-48 to ASM-51) close overridden by the owner: the figures and every threshold stay declared placeholders, re-set from real use after release; the PRD no longer waits for the support lead's data before the gate",
-   "targets": [
-    "ASM-19",
-    "ASM-43",
-    "ASM-44"
-   ],
-   "closes": [],
-   "new": []
-  },
-  {
-   "q": "Q25",
-   "option": "A",
-   "change": "ASM-46, ASM-47, ASM-57 and ASM-58 stay open at their defaults for after release and block nothing",
-   "targets": [
-    "ASM-46",
-    "ASM-47",
-    "ASM-57"
-   ],
-   "closes": [],
-   "new": []
-  }
- ]
+  "outcome": "findings"
+ }
 }
 ```
