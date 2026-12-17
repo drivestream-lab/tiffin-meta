@@ -477,3 +477,51 @@ on-behalf-of: 0xbeefdead
 - applies-to: 2
 - evidence: assumed
 - shown_false_by: more than 30% of silence-cancelled orders followed by a customer contact in 4 weeks after the switch
+
+## Q20 — Two new assumptions in candidate 2: ASM-36 and ASM-37 · round 5, 1 of 2
+
+- question: How should assumption ASM-36 and assumption ASM-37 be closed? ASM-36 is a bet only real use settles: a silence-cancelled customer sees today's cancelled line with no reason and no next step. ASM-37 is a code fact nobody has read yet; if false, the customer sees a blank line on accept and the fix is in the customer app (a second repo).
+- scenario: Candidate 2 added both after round 4, so no earlier question covered them. ASM-36 is a behaviour bet only real use settles: the customer sees the app's existing cancelled line with no reason and no next step (the exception recorded in product decision PDC-27). It shares its failure signal with assumption ASM-35 (accepted in Q19). ASM-37 is a code fact: the app maps the status "accepted" to "The restaurant is making your food." and shows a blank for a status it does not know; nobody has read what tiffin-orders returns for an accepted order. A live PRD carries no open assumption at the gate.
+- example: "ASM-36 accepted-risk, confirm-by the Product Lead at release; shown false if more than 30% of silence-cancelled orders are followed by a customer contact in the 4 weeks after the switch (proposed, untested), read as ASM-35. ASM-37 carried to grounding (Tech Lead): if false, the customer sees a blank line on accept and a customer app fix, a second repo, returns to the Product Lead."
+- recommendation: A — ASM-36 is a bet only real use settles and already has a signal that can fail, the same one accepted for ASM-35; ASM-37 is a code fact grounding checks in the repo anyway, and the PRD records what changes if it is false.
+- rests-on: the app maps "accepted" to its accepted line and shows a blank for an unknown status [observed: tiffin-customer-app/app/orders/[id]/page.tsx, MAN-2485]; tiffin-orders returns exactly "accepted" [assumed]; a bare cancelled line is tolerable [assumed]
+- options:
+
+| option | text | pros | cons | closes |
+|---|---|---|---|---|
+| **A** | ASM-36 accepted-risk, confirm-by the Product Lead at release, shown false by the same signal as ASM-35 (more than 30% of silence-cancelled orders followed by a customer contact in 4 weeks after the switch, proposed, untested; read from support's contact log by the support lead at the 4-week review). ASM-37 carried to grounding for the Tech Lead; if false, a blank line shows on accept and the fix is in the customer app, a second repo, which returns to the Product Lead. | The bet is explicit and can fail; the code fact is checked by the lane that reads the repo; no extra round trip. | ASM-37 stays unchecked until grounding; the 30% is a placeholder until the baseline arrives. | accepted-risk |
+| **B** | As A for ASM-36, but the Tech Lead reads tiffin-orders now and confirms or refutes ASM-37 before the round ends. | The accepted line is known to work before the PRD is promoted. | One more round trip; grounding reads it anyway. | accepted-risk |
+| **C** | ASM-36 refuted now: bring candidate 1's customer words into this phase. | Safest for the customer. | Contradicts the shape and budget chosen in Q15 and Q16 (one repo, one wave). | refuted |
+
+- raiser: product-manager
+- blocks: false
+- kind: prd-escalation
+- answer: A
+- answered-by: owner
+- round: 5
+- applies-to: 2
+- evidence: assumed
+- shown_false_by: more than 30% of silence-cancelled orders followed by a customer contact in 4 weeks after the switch
+
+## Q21 — Which candidate do you promote? · round 5, 2 of 2
+
+- question: Which candidate do you promote to the live PRD?
+- scenario: Both candidates score handover yes in round 5 (0 material FAILs, 0 Critical, clean lint), so readiness cannot pick; the promote decision is the owner's. Both ship dark until the payment owner confirms how payment is released (requirement REQ-18, assumption ASM-30).
+- example: "Candidate 2 is promoted: cancel on silence in tiffin-orders alone, today's cancelled status and today's customer lines, switched on only after the payment owner confirms how payment is released."
+- recommendation: A — It fits 1 repo and 1 wave, adds no shared status value or new customer words, and is reversible if more than 30% of silence-cancelled orders are followed by a customer contact in 4 weeks. It gives up telling the customer a wait time or a reason, an accepted exception in product decision PDC-27.
+- rests-on: candidate 2 is handover yes [observed: readiness round 5 eval]; tiffin-orders can hold the deadline, scheduler and claim in one wave [assumed]; customers tolerate the bare cancelled line [assumed]
+- options:
+
+| option | text | pros | cons |
+|---|---|---|---|
+| **A** | Candidate 2: tiffin-orders alone cancels an order whose 5-minute deadline passes with no answer, using today's cancelled status and today's three app lines. | 1 repo and 1 wave; no new shared status value; no new customer words; reversible. | The customer is told no wait time, no reason and no next step; the contact-rate bet (assumptions ASM-35 and ASM-36) is accepted risk; storage, a scheduler and an atomic claim are new work in tiffin-orders; one V5 should-fix. |
+| **B** | Candidate 1: auto-timeout with a new auto-rejected status and new customer words. | The customer is told how long to wait, that the restaurant didn't respond, and what to do next; no should-fix. | 3 repos; a new shared status value other readers must tolerate (assumption ASM-29); new words need the Legal Adviser (assumption ASM-25). |
+| **C** | Neither: revise. | Another write-prd round. | Readiness is at its round cap, so the escalation question comes first. |
+
+- raiser: product-manager
+- blocks: true
+- kind: prd-escalation
+- answer: A
+- answered-by: owner
+- round: 5
+- applies-to: 1,2
