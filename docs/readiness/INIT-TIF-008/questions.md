@@ -231,3 +231,28 @@ on-behalf-of: 0xbeefdead
 - applies-to: 1
 - evidence: assumed
 - shown_false_by: the release baseline signals named per assumption (status-chasing calls under 10% of dinner-peak contacts; fewer than 1 in 20 orders unanswered at N1; too few calls to see a 50% fall; support contacts per no-answer order above the baseline rate)
+
+## Q10 — Does the company's existing access layer already stand in front of the console? · round 2, 1 of 1
+
+- question: Can we sign a PRD that relies on the console being protected by the company's existing access layer (assumption ASM-12), or must that be checked first?
+- scenario: After round 1's Q7 (assumption ASM-11 refuted), requirement REQ-14 says support accept and cancel work only from the console, which sits behind the company's existing access layer and not a login of its own (product decision PDC-16, product decision PDC-17). Nobody has checked that the layer exists; the Security Engineer read code only, not deployment. If it does not exist, REQ-14 cannot be met inside the 5 repos and 3 waves budget and becomes discovered surface; if the console is public today the gap is critical even before this item.
+- example: Open: the Product Manager brings Platform's or Security's confirmation that the company's access layer stands in front of the console, at /resolve-decisions; the PRD does not sign until then.
+- recommendation: C — Nobody in this lane can read deployment, so A or B would be a guess; C leaves the check with the party that can do it, and a refuted answer is already handled by assumption ASM-12's default.
+- rests-on: the console has no login of its own today [observed: tiffin-orders/app/routes.py]; an access layer exists in front of the console [assumed]
+- options:
+
+| option | text | pros | cons | closes |
+|---|---|---|---|---|
+| **A** | Confirmed: Platform or Security checked and the layer stands in front of the console | ASM-12 closes; REQ-14 stands as written | Someone must check deployment now | confirmed |
+| **B** | Refuted: no such layer; raise as discovered surface with its cost; the PM decides cut, later or bring-in | Finds the gap before signing | May raise the budget or move requirement REQ-14 to Later, reshaping capability CAP-05 | refuted |
+| **C** | Open: the PM brings Platform's or Security's answer at /resolve-decisions; the PRD does not sign until then | Nothing guessed; the lane keeps moving | Signing waits on one outside answer | open |
+
+- raiser: product-manager
+- blocks: true
+- kind: assumption
+- answer: C — open: the PRD does not sign until Platform or Security confirms in writing, from the deployment and not from code, what stands in front of the console and how it was checked; the Product Manager brings it at /resolve-decisions; if refuted it is raised as discovered surface with its cost
+- answered-by: acting
+- round: 2
+- applies-to: 1
+- evidence: none
+- asked-to: Security Engineer
