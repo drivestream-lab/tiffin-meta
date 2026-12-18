@@ -13,7 +13,7 @@ model: claude-sonnet-5-5
 on-behalf-of: 0xbeefdead
 ---
 
-# Readiness report: INIT-TIF-008, round 2
+# Readiness report: INIT-TIF-008, round 3
 
 ## impact
 Candidate 1 touches tiffin-common (two new shared statuses), tiffin-orders (the deadline, the answer record, the caller checks), tiffin-restaurants (tablet listing, answers, the restaurant-owns-order check), tiffin-customer-app (waiting, accepted, could-not-be-accepted wording) and tiffin-console (overdue queue, support actions). Budget 5 repos, 3 waves; no change this round.
@@ -22,20 +22,18 @@ Candidate 1 touches tiffin-common (two new shared statuses), tiffin-orders (the 
 Catalogue seams only. tiffin-orders provides orders-api and order-events; tiffin-restaurants and tiffin-console consume orders-api; tiffin-common provides the order types. Who might care: the Tech Lead for restart persistence and sizing (ASM-05, ASM-08, ASM-09, carried to grounding), the Security Engineer or Platform for the access layer in front of the console (ASM-12), the Legal Adviser (ASM-10), Support (ASM-07).
 
 ## questions
-One question was asked in round 2, recorded in `docs/readiness/INIT-TIF-008/questions.md`, answered by whoever was acting for the owner.
-- Q10 ASM-12 (the access layer in front of the console) open (C): the Product Manager brings Platform's or Security's written deployment check at /resolve-decisions; the PRD does not sign until then.
-Round 1's nine answers (Q1 to Q9) are folded into the candidate (PDC-10 to PDC-18) and each row they touched is re-scored below. ASM-07 and ASM-10 stay open by design for /resolve-decisions. The three findings need no product decision: the author closes them by revising.
+No question was asked in round 3. Every assumption has an answer on record: ASM-07 (Q4), ASM-10 (Q6) and ASM-12 (Q10) are open by design and wait for /resolve-decisions; ASM-05, ASM-08 and ASM-09 are carried to grounding; ASM-01 to ASM-04 and ASM-06 are accepted as risks with a signal. No `OPQ-*` is open. Round 2's findings (R4/H1, R16, R12) are fixed in the candidate.
 
 ## eval
 ### Candidate 1
-Round 1 failing rows re-judged: R5, R6, R7, R8, V4 now PASS (REQ-13 to REQ-15, MSG-09, CTR-02 and CTR-03 refusal errors, ASM-11 refuted, role label only). R4, R12, R16 and H1 still FAIL, on new grounds that the revision exposed. Lint (`prd_lint.py`) passes. Handover: no.
+Lint (`prd_lint.py`) passes. Round 2 failing rows re-judged: R4, R12, R16 and H1 now PASS (REQ-16, MSG-10, nfr Migration). One new finding: V4. Handover: no.
 
 | Row | Verdict | Quote |
 |---|---|---|
 | R1 | PASS | job: "a customer who places an order learns soon whether their food is coming"; PDC-01 evidence assumed as the outline had it; PDC-02 budget 5 repos, 3 waves; shapes considered priced in repos |
 | R2 | PASS | CAP-05 carries REQ-13, REQ-14, REQ-15; every REQ cites a CAP (REQ-01 CAP-01 ... REQ-15 CAP-05) |
 | R3 | PASS | REQ-02 "Within 1 minute of the service being back, each such order becomes no-answer"; REQ-01 N2 = 10 minutes; each REQ has an evidence type |
-| R4 | FAIL | negative_paths CAP-04 "unavailable": "REQ-09", but REQ-09 is "The customer page cannot get the order's status" (MSG-04, customer); no REQ covers support's queue being unreachable or failing to load. Unauthorized (REQ-13 to REQ-15) and the waiting bounds (N2 10 minutes; queue 10 s) now pass |
+| R4 | PASS | negative_paths CAP-04 "unavailable": "REQ-16", and REQ-16 reads "Support's queue cannot be loaded, or what it shows is older than 30 seconds ... says it cannot be loaded or may be out of date, shows when it was last updated" (MSG-10); waiting bound REQ-10 "within 10 seconds"; N2 10 minutes |
 | R5 | PASS | actors: "Staff of another restaurant ... after this they are refused (REQ-13)"; "Anyone else who can reach the orders service or the console ... refused (REQ-14) and cannot read the recorded answers (REQ-15)" |
 | R6 | PASS | CTR-02 errors "refused, the order is not this restaurant's: MSG-09"; CTR-03 "refused, not the console or not support or the product team: MSG-09"; providers and consumers are services |
 | R7 | PASS | nfr Security "a restaurant answers only its own orders ... (REQ-13); support accept and cancel work only from the console ... (REQ-14, ASM-12); the recorded answers are readable only by support and the product team (REQ-15)"; all eight areas specified |
@@ -45,34 +43,34 @@ Round 1 failing rows re-judged: R5, R6, R7, R8, V4 now PASS (REQ-13 to REQ-15, M
 | R9 | PASS | open-questions "None. The first draft's one open question (a customer cancel button) is closed: later (PDC-11)" |
 | R10 | PASS | non-goals Won't: "support login and audit beyond the recorded outcome (the role \"support\" and the time)"; Later lists the support person (PDC-17); Adjacent "none. docs/prd holds no live PRD" |
 | R11 | PASS | REQ-13 "the identity of the restaurant comes from something the tablet cannot choose" states a rule, not a mechanism; REQ-07 "they see the waiting message (MSG-01)" |
-| R12 | FAIL | nfr Migration "orders placed before release keep their existing status and have no recorded answer" is silent on an order that is waiting, unanswered, at the moment of release: REQ-01 reads "A new order has waited N2" and REQ-10 shows orders that "waited N1", so whether such an order gets the deadline, the queue entry and the customer wording is neither covered, out nor discovered |
+| R12 | PASS | nfr Migration "An order that is still waiting, unanswered, at the moment of release is in: its deadline counts from when it was placed (REQ-01), so one already past N2 becomes no-answer within 1 minute of release (REQ-02), the others reach the support queue at N1 (REQ-10)" |
 | R13 | PASS | seams: tiffin-customer-app, tiffin-restaurants, tiffin-console, tiffin-orders, tiffin-common, all in config/service-catalog-drivestream-lab.yaml |
 | R14 | PASS | JRN-05 "1. Staff of one restaurant try to accept or decline an order that belongs to another restaurant. 2. They see MSG-09 and the order is unchanged (REQ-13). ... 4. The restaurant that owns the order still sees it waiting"; CAP-05 cites JRN-05 |
 | R15 | PASS | success-measure "customers' calls to support asking where an order is ... fall at least 50% against the release baseline within 4 weeks"; guardrail "orders reaching accepted-or-later as a share of placed orders do not fall more than 2 points"; kill "no-answer cancellations above 10% of dinner-peak orders in 2 consecutive weeks"; customer-cancel guardrail dropped (PDC-11) |
-| R16 | FAIL | messages MSG-01 to MSG-09: none for a support agent whose queue cannot be loaded or has gone stale (REQ-10, REQ-12 cover only "updates within 10 seconds" and the empty queue); MSG-04 is the customer's. MSG-09 now tells a refused caller "contact support" and MSG-03 names a next step, so the refusals pass |
+| R16 | PASS | MSG-10 "The list of waiting orders cannot be loaded, or may be out of date (last updated at [time]). Do not take an empty list to mean nothing is waiting. Reload the page and ... phone the restaurants"; REQ-16 cites MSG-10; JRN-03 step 6 shows it |
 | R17 | PASS | STA-06 "none in this item: no customer has a cancel path until the cancel button ships (Later, PDC-11)"; STA-01 to STA-05 each have one meaning and a mover; lifecycle create, change, dependency-lost in, retire out with why |
 | R18 | PASS | scope SCP-01 to SCP-04; CAP-05 serves SCP-02 and SCP-04; Later holds the customer cancel button (PDC-11) and the support person (PDC-17); the access rules are inside the 5 repos, 3 waves, sized by ASM-05 |
 | V1 | PASS | REQ-14 "the console itself sits behind the company's existing access layer, not a login of its own" is a boundary rule, not a component or layout |
 | V2 | PASS | Adjacent: "none. docs/prd holds no live PRD, so no line is touched" |
 | V3 | PASS | REQ-02 "within 1 minute"; REQ-07 "within one refresh of the page (10 seconds today)"; REQ-10 "within 10 seconds"; N1 3 minutes, N2 10 minutes. "quickly" and "soon" appear only in the job and title, bounded by N2 |
-| V4 | PASS | nfr Privacy "who or what answered as a role or system label ... never a person's name or ID" agrees with REQ-04, REQ-11 "as the role \"support\" ... does not record which person" and data_flows; nfr Security agrees with REQ-13 to REQ-15 and the summary |
+| V4 | FAIL | "Size: 15 requirements across 5 capabilities (an average of 3)" but REQ-01 to REQ-16 are defined (CAP-04 now has REQ-10, REQ-11, REQ-12, REQ-16): the count was not updated when REQ-16 was added |
 | V5 | PASS | cited ids CAP-01 to CAP-05, REQ-01 to REQ-15, JRN-01 to JRN-05, CTR-01 to CTR-04, STA-01 to STA-06, MSG-01 to MSG-09, ASM-01 to ASM-12, PDC-01 to PDC-18 are all defined; no OPQ cited |
 | V6 | N/A | no rival candidate exists; candidate 1 is handover no, so no red team ran |
-| H1 | FAIL | negative_paths CAP-04 "unavailable": "REQ-09" vs REQ-09 "The customer page cannot get the order's status": the cited REQ does not cover that category for support's queue. Every adjacent, exposure, data_flows, untrusted_input and STA-* item holds (below) |
+| H1 | PASS | negative_paths CAP-04 "unavailable": "REQ-16" now covers support's queue (REQ-16 "cannot be loaded ... older than 30 seconds"); every adjacent, exposure, data_flows, untrusted_input and STA-* item holds |
 
-Counts: 3 material FAILs (R4, R12, R16), 1 Critical (H1).
+Counts: 0 material FAILs, 1 Critical (V4).
 
-Item checks for H1: adjacent none; both exposures hold (REQ-08, REQ-03); the one data flow holds (REQ-04, REQ-11); no untrusted input; STA-01 to STA-06 hold. The only mismatch is the negative_paths citation.
+Item checks for H1: adjacent none; both exposures hold (REQ-08, REQ-03); the one data flow holds (REQ-04, REQ-11); no untrusted input; STA-01 to STA-06 hold.
 
 Comparison: one candidate only; no red team runs while candidate 1 is handover no.
 
-Recommendation: revise candidate 1 (`/write-prd` revise). (1) CAP-04 gets a real unavailable path: a REQ and a MSG for a queue that cannot load or is stale, and negative_paths cites it. (2) State what happens to orders already waiting when the release lands. Q4, Q6 and Q10 wait for /resolve-decisions; ASM-05, ASM-08, ASM-09 wait for grounding.
+Recommendation: revise candidate 1 (`/write-prd` revise). (1) Correct the Size line to the 16 requirements the table now holds. Nothing else fails; ASM-07, ASM-10 and ASM-12 wait for /resolve-decisions and ASM-05, ASM-08, ASM-09 for grounding.
 
 ## manifest
 ```json
 {
  "id": "INIT-TIF-008",
- "round": 2,
+ "round": 3,
  "history": [
   {
    "round": 1,
@@ -86,6 +84,16 @@ Recommendation: revise candidate 1 (`/write-prd` revise). (1) CAP-04 gets a real
     "R12",
     "R16",
     "V4",
+    "H1"
+   ]
+  },
+  {
+   "round": 2,
+   "action": "revise",
+   "failed": [
+    "R4",
+    "R12",
+    "R16",
     "H1"
    ]
   }
@@ -115,9 +123,8 @@ Recommendation: revise candidate 1 (`/write-prd` revise). (1) CAP-04 gets a real
      "quote": "REQ-02 \"Within 1 minute of the service being back, each such order becomes no-answer\"; REQ-01 N2 = 10 minutes; each REQ has an evidence type"
     },
     "R4": {
-     "verdict": "FAIL",
-     "material": true,
-     "quote": "negative_paths CAP-04 \"unavailable\": \"REQ-09\", but REQ-09 is \"The customer page cannot get the order's status\" (MSG-04, customer); no REQ covers support's queue being unreachable or failing to load. Unauthorized (REQ-13 to REQ-15) and the waiting bounds (N2 10 minutes; queue 10 s) now pass"
+     "verdict": "PASS",
+     "quote": "negative_paths CAP-04 \"unavailable\": \"REQ-16\", and REQ-16 reads \"Support's queue cannot be loaded, or what it shows is older than 30 seconds ... says it cannot be loaded or may be out of date, shows when it was last updated\" (MSG-10); waiting bound REQ-10 \"within 10 seconds\"; N2 10 minutes"
     },
     "R5": {
      "verdict": "PASS",
@@ -156,9 +163,8 @@ Recommendation: revise candidate 1 (`/write-prd` revise). (1) CAP-04 gets a real
      "quote": "REQ-13 \"the identity of the restaurant comes from something the tablet cannot choose\" states a rule, not a mechanism; REQ-07 \"they see the waiting message (MSG-01)\""
     },
     "R12": {
-     "verdict": "FAIL",
-     "material": true,
-     "quote": "nfr Migration \"orders placed before release keep their existing status and have no recorded answer\" is silent on an order that is waiting, unanswered, at the moment of release: REQ-01 reads \"A new order has waited N2\" and REQ-10 shows orders that \"waited N1\", so whether such an order gets the deadline, the queue entry and the customer wording is neither covered, out nor discovered"
+     "verdict": "PASS",
+     "quote": "nfr Migration \"An order that is still waiting, unanswered, at the moment of release is in: its deadline counts from when it was placed (REQ-01), so one already past N2 becomes no-answer within 1 minute of release (REQ-02), the others reach the support queue at N1 (REQ-10)\""
     },
     "R13": {
      "verdict": "PASS",
@@ -173,9 +179,8 @@ Recommendation: revise candidate 1 (`/write-prd` revise). (1) CAP-04 gets a real
      "quote": "success-measure \"customers' calls to support asking where an order is ... fall at least 50% against the release baseline within 4 weeks\"; guardrail \"orders reaching accepted-or-later as a share of placed orders do not fall more than 2 points\"; kill \"no-answer cancellations above 10% of dinner-peak orders in 2 consecutive weeks\"; customer-cancel guardrail dropped (PDC-11)"
     },
     "R16": {
-     "verdict": "FAIL",
-     "material": true,
-     "quote": "messages MSG-01 to MSG-09: none for a support agent whose queue cannot be loaded or has gone stale (REQ-10, REQ-12 cover only \"updates within 10 seconds\" and the empty queue); MSG-04 is the customer's. MSG-09 now tells a refused caller \"contact support\" and MSG-03 names a next step, so the refusals pass"
+     "verdict": "PASS",
+     "quote": "MSG-10 \"The list of waiting orders cannot be loaded, or may be out of date (last updated at [time]). Do not take an empty list to mean nothing is waiting. Reload the page and ... phone the restaurants\"; REQ-16 cites MSG-10; JRN-03 step 6 shows it"
     },
     "R17": {
      "verdict": "PASS",
@@ -201,9 +206,9 @@ Recommendation: revise candidate 1 (`/write-prd` revise). (1) CAP-04 gets a real
      "quote": "REQ-02 \"within 1 minute\"; REQ-07 \"within one refresh of the page (10 seconds today)\"; REQ-10 \"within 10 seconds\"; N1 3 minutes, N2 10 minutes. \"quickly\" and \"soon\" appear only in the job and title, bounded by N2"
     },
     "V4": {
-     "verdict": "PASS",
-     "severity": "none",
-     "quote": "nfr Privacy \"who or what answered as a role or system label ... never a person's name or ID\" agrees with REQ-04, REQ-11 \"as the role \\\"support\\\" ... does not record which person\" and data_flows; nfr Security agrees with REQ-13 to REQ-15 and the summary"
+     "verdict": "FAIL",
+     "severity": "critical",
+     "quote": "\"Size: 15 requirements across 5 capabilities (an average of 3)\" but REQ-01 to REQ-16 are defined (CAP-04 now has REQ-10, REQ-11, REQ-12, REQ-16): the count was not updated when REQ-16 was added"
     },
     "V5": {
      "verdict": "PASS",
@@ -216,9 +221,9 @@ Recommendation: revise candidate 1 (`/write-prd` revise). (1) CAP-04 gets a real
      "quote": "no rival candidate exists; candidate 1 is handover no, so no red team ran"
     },
     "H1": {
-     "verdict": "FAIL",
-     "severity": "critical",
-     "quote": "negative_paths CAP-04 \"unavailable\": \"REQ-09\" vs REQ-09 \"The customer page cannot get the order's status\": the cited REQ does not cover that category for support's queue. Every adjacent, exposure, data_flows, untrusted_input and STA-* item holds (below)"
+     "verdict": "PASS",
+     "quote": "negative_paths CAP-04 \"unavailable\": \"REQ-16\" now covers support's queue (REQ-16 \"cannot be loaded ... older than 30 seconds\"); every adjacent, exposure, data_flows, untrusted_input and STA-* item holds",
+     "severity": "none"
     }
    },
    "adjacent_checks": [],
@@ -294,17 +299,7 @@ Recommendation: revise candidate 1 (`/write-prd` revise). (1) CAP-04 gets a real
   "reasons": [
    {
     "id": "1",
-    "text": "candidate 1 R4 and H1 fail: negative_paths CAP-04 unavailable cites REQ-09, which is the customer page, so a support queue that cannot load has no REQ",
-    "candidate": 1
-   },
-   {
-    "id": "2",
-    "text": "candidate 1 R16 fails: no MSG tells a support agent the queue cannot be loaded or is stale",
-    "candidate": 1
-   },
-   {
-    "id": "3",
-    "text": "candidate 1 R12 fails: nfr Migration is silent on orders already waiting at release",
+    "text": "candidate 1 V4 fails: the Size line says 15 requirements but REQ-01 to REQ-16 are defined, so a count in the paper disagrees with its own requirements table",
     "candidate": 1
    }
   ]
@@ -320,7 +315,7 @@ Recommendation: revise candidate 1 (`/write-prd` revise). (1) CAP-04 gets a real
    "artifact": "prd-candidate",
    "repo": "drivestream-lab/tiffin-meta",
    "path": "docs/prd/INIT-TIF-008/1.md",
-   "commit": "1fa98d94174499e590256ddbb2cf65e2a2ea7de7",
+   "commit": "6fe4c076043084f3dc17012e219f714605c89157",
    "status": "unsigned"
   }
  ],
@@ -328,7 +323,7 @@ Recommendation: revise candidate 1 (`/write-prd` revise). (1) CAP-04 gets a real
   {
    "source": "prd-candidate",
    "what": "candidate 1 is committed on the initiative branch and not signed",
-   "effect": "revise folds the three findings into candidate 1"
+   "effect": "revise corrects the Size line; ASM-07, ASM-10 and ASM-12 stay open for /resolve-decisions, ASM-05, ASM-08 and ASM-09 go to grounding"
   }
  ]
 }
