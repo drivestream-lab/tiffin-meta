@@ -26,9 +26,9 @@ Catalogue seams only: the customer, restaurant staff and order-record owners map
 
 ## questions
 
-No question was asked this round. Q12 to Q16 (round 4) were answered by the Product Lead for the owner (acting) and are folded into candidate 2 at `72523e39f231`: Q12 to Q14 as decisions PDC-17 to PDC-24 and the statuses of ASM-09 and ASM-15; Q15 and Q16 as the statuses of ASM-16, ASM-17 and ASM-18 (no decision id), so this report records them as folds.
+No question was asked this round. Q12 to Q16 (round 4) were answered by the Product Lead for the owner (acting) and are folded into candidate 2 at `72523e39f231`: Q12 to Q14 as decisions PDC-17 to PDC-24 and the statuses of ASM-09 and ASM-15; Q15 and Q16 as the statuses of ASM-16, ASM-17 and ASM-18 (no decision id). Candidate 1 is the provisional promote (Q25 in the packet), so those two are not folds of the candidate that is promoted; if the owner promotes candidate 2 instead, `/write-prd` revise applies them.
 
-Not asked here, as the table allows: OPQ-01 (default A) and OPQ-02 (default later) are non-blocking and are put to the Product Lead at promote, one question each, then the promote question. The red-team skip is not offered (rival-required, item is large).
+After the report was written, the promote questions were put to the Product Lead (acting for the owner), one at a time: OPQ-01 = A (MAN-2609), OPQ-02 = B, later (MAN-2611), and the promote question = candidate 1 (MAN-2612). The loop is at its round cap, so `questions.md` refuses them (`bad-escalation-kind`); the Product Lead ruled in MAN-2610 that they be recorded in the decision packet and the manifest only. They are packet entries Q24, Q5 and Q25. The red-team skip is not offered (rival-required, item is large).
 
 Set aside, per the Product Lead's ruling (MAN-2605): `rival-over-budget` on candidate 2. Candidate 2 is itself the rival to candidate 1; the lint calls it large because its kill assumption ASM-16 is a bet, and wants a rival in under 2 repos, which can only be customer status only, a shape that fails the job. `red_team.budget` stays at 2 repos, 1 wave.
 
@@ -509,7 +509,12 @@ Kept from round 3 (the rival is candidate 2, drafted and scored): the rival does
    }
   ]
  },
- "promote_decision": null,
+ "promote_decision": {
+  "q": "Q25",
+  "chosen_n": 1,
+  "why": "Both candidates are handover yes, so this is a risk call; candidate 1's costs are known and can be undone, while candidate 2 rests on unchecked code facts (ASM-17, ASM-18), a bet (ASM-16), an assumed deadline (ASM-15) and a rollback that is not a clean undo. (Product Lead, acting for the owner, MAN-2612; provisional until the owner decides it in the decision packet.)",
+  "answers": []
+ },
  "red_team_skip": null,
  "handoff": {
   "stage": "run-readiness",
@@ -517,24 +522,77 @@ Kept from round 3 (the rival is candidate 2, drafted and scored): the rival does
  },
  "folds": [
   {
-   "q": "Q15",
-   "option": "A",
-   "change": "ASM-16 is accepted-risk, confirmed at release, shown false if more than 15% of orders are answered by the deadline on 3 or more dinner services in the 4 weeks after release; recording answer times ships in the same release (REQ-01, REQ-02, nfr Observability); the PRD says plainly that the restaurants that miss the deadline are the ones who lose orders",
+   "q": "Q3",
+   "option": "B",
+   "change": "ASM-11 is refuted: tiffin-orders has no retention rule (orders are an in-process dict with no delete, expiry or purge); the PRD claims none and builds no delete",
    "targets": [
-    "ASM-16",
-    "REQ-01",
-    "REQ-02"
+    "ASM-11"
    ],
    "closes": [],
    "new": []
   },
   {
-   "q": "Q16",
-   "option": "C",
-   "change": "ASM-17 and ASM-18 are carried to the Tech Lead at grounding; if ASM-17 is false the shape does not fit 1 wave or 2 repos and the PM is asked again; if ASM-18 is false each reader that acts on the stored state is named and handled, or sent to the PM as discovered surface",
+   "q": "Q5",
+   "option": "A",
+   "change": "ASM-03 is accepted-risk, confirmed at release; shown false if, on 3 or more dinner services in the 4 weeks after release, more than 10% of orders are still unanswered after 15 minutes; automatic decline then moves to the top of the later list",
    "targets": [
-    "ASM-17",
-    "ASM-18"
+    "ASM-03"
+   ],
+   "closes": [],
+   "new": []
+  },
+  {
+   "q": "Q6",
+   "option": "A",
+   "change": "ASM-02, ASM-04, ASM-05, ASM-07, ASM-08 and ASM-13 are accepted-risk at their PRD defaults, confirmed at release",
+   "targets": [
+    "ASM-02",
+    "ASM-04",
+    "ASM-05",
+    "ASM-07",
+    "ASM-08",
+    "ASM-13"
+   ],
+   "closes": [],
+   "new": []
+  },
+  {
+   "q": "Q7",
+   "option": "A",
+   "change": "ASM-14 is confirmed with two corrections: tiffin-restaurants turns the orders service's 409 into a bare HTTP 500 with the reason dropped; the orders service does not always keep the first answer today (cancel is allowed from placed or accepted), which REQ-04 changes",
+   "targets": [
+    "ASM-14",
+    "REQ-04"
+   ],
+   "closes": [],
+   "new": []
+  },
+  {
+   "q": "Q9",
+   "option": "A",
+   "change": "ASM-09 is accepted-risk at the PRD's figures, confirmed at release; shown false if the first 2 weeks of recorded answer times show them clearly unreachable or trivially met; the PM then re-sets them once",
+   "targets": [
+    "ASM-09"
+   ],
+   "closes": [],
+   "new": []
+  },
+  {
+   "q": "Q10",
+   "option": "A",
+   "change": "ASM-06 is accepted-risk, confirmed at release; shown false if, in the first 4 weeks after release, many orders are answered more than 15 minutes after placement and customers still phone support; push or SMS then moves up the Later list",
+   "targets": [
+    "ASM-06"
+   ],
+   "closes": [],
+   "new": []
+  },
+  {
+   "q": "Q11",
+   "option": "A",
+   "change": "ASM-01 is accepted-risk, confirmed at release; the first 2 weeks of recorded answer times confirm it or show it false, and the figures are re-set once (ASM-09)",
+   "targets": [
+    "ASM-01"
    ],
    "closes": [],
    "new": []
