@@ -14,7 +14,7 @@ on-behalf-of: 0xbeefdead
 contributors: [mandate-test-2[bot]]
 ---
 
-# Readiness report: INIT-TIF-009 (round 4)
+# Readiness report: INIT-TIF-009 (round 5)
 
 ## impact
 
@@ -26,49 +26,43 @@ Catalogue seams only: the customer, restaurant staff and order-record owners map
 
 ## questions
 
-Round 4 asked Q12 to Q16 of the Product Lead, acting for the owner; all five are answered and recorded in `questions.md`.
+No question was asked this round. Q12 to Q16 (round 4) were answered by the Product Lead for the owner (acting) and are folded into candidate 2 at `72523e39f231`: Q12 to Q14 as decisions PDC-17 to PDC-24 and the statuses of ASM-09 and ASM-15; Q15 and Q16 as the statuses of ASM-16, ASM-17 and ASM-18 (no decision id), so this report records them as folds.
 
-- **Q12 (A, shape, root):** candidate 2's shape, budget, states and scope (PDC-17, PDC-18, PDC-19, PDC-24). The brief's "support stepping in from the console" is dropped; the deadline serves the same need.
-- **Q13 (A, exposure):** the tablet stays unchanged; the PRD says plainly that staff may cook a cancelled order (PDC-21, PDC-22, PDC-23).
-- **Q14 (A, assumption):** PDC-20 as written; ASM-09 and ASM-15 accepted-risk, one re-set after 2 weeks of data. The 85% success and the 15% kill are one line, so there is no early warning before the kill fires.
-- **Q15 (A, assumption):** ASM-16 accepted-risk. Conditions: recording answer times ships in the same release (a must-have, the kill line cannot be read without it), and the PRD says plainly that the restaurants that miss the deadline are the ones who lose orders.
-- **Q16 (carried, assumption):** ASM-17 and ASM-18 carried to the Tech Lead at grounding, with a stated fallback if either is false. Q16 was asked with the options in a different order (carry, check ASM-17 now, accept as risk); the log needs the check options first, so it records confirmed, refuted, carried and notes that the Product Lead chose to carry.
+Not asked here, as the table allows: OPQ-01 (default A) and OPQ-02 (default later) are non-blocking and are put to the Product Lead at promote, one question each, then the promote question. The red-team skip is not offered (rival-required, item is large).
 
-Not asked this round, as the table allows: OPQ-01 (default A) and OPQ-02 (default later) are non-blocking and are asked at promote, after the revise. The red-team skip is not offered (rival-required, item is large).
+Set aside, per the Product Lead's ruling (MAN-2605): `rival-over-budget` on candidate 2. Candidate 2 is itself the rival to candidate 1; the lint calls it large because its kill assumption ASM-16 is a bet, and wants a rival in under 2 repos, which can only be customer status only, a shape that fails the job. `red_team.budget` stays at 2 repos, 1 wave.
 
-Set aside: `rival-over-budget` on candidate 2. Candidate 2 is itself the rival to candidate 1; the lint calls it large because its kill assumption ASM-16 is a bet (not observed) and wants a rival in under 2 repos, which can only be customer status only, a shape that fails the job. The Product Lead ruled it lint-only (MAN-2605); `red_team.budget` stays at 2 repos, 1 wave.
+**Not set aside, one lint finding:** `re-asked` (Q14 asks ASM-09, settled by Q6, again for candidate 2). The cause is that ASM-09 was removed from candidate 2's `reopens` in this revise, while its own prose says "ASM-09 was reopened for what this shape changes". The finding is right: the figures did change (85% success, 10-minute deadline as the cause, 15% kill and guardrail), so ASM-09 belongs in `reopens` with that reason. It is a one-line manifest fix and changes no requirement; `/write-prd` promote can make it. No row fails on it and nobody is asked again.
 
-For the owner at the merge: restaurants have no tablet way to withdraw an accepted order until the Later tablet item ships (both candidates), and rolling back candidate 2 is not a clean undo, because a deadline answer is not stored. Q12 to Q16 were answered by the Product Lead for the owner and go to the decision packet after the promote question, with Q1, Q4, Q5, Q8 and the accepted risks of Q6, Q9 to Q11.
+For the owner at the merge: restaurants have no tablet way to withdraw an accepted order until the Later tablet item ships (both candidates), and rolling back candidate 2 is not a clean undo, because a deadline answer is not stored. Q1, Q4, Q5, Q8, Q12 to Q16 and the accepted risks of Q6 and Q9 to Q11 were answered by the Product Lead for the owner and wait in the decision packet.
 
 ## eval
 
 ### Candidate 1
 
-Handover **yes**. The file is unchanged since round 3; `prd_lint.py` PASS; R1-R18, V1-V6 and H1 all PASS (quotes in the manifest). One non-blocking nit carried from round 3: the summary cites "the Q8 figures" by bare id.
+Handover **yes**. The file is unchanged since round 3 (`3baead61e2e8`); `prd_lint.py` PASS; R1-R18, V1-V6 and H1 all PASS (quotes in the manifest). One non-blocking nit carried from round 3: the summary cites "the Q8 figures" by bare id.
 
 ### Candidate 2 (the rival)
 
-Handover **no**. Material FAILs: none. Critical: none. Lint: `prd_lint.py` PASS. Every row passes on the prose with the answers treated as settled. Handover is no because eight of its decisions (PDC-17 to PDC-24) were drafted by the red team and are not yet decisions in the paper: the owner's answers to them (Q12, Q13, Q14) are not folded (`pending_decisions`), and ASM-09, 15, 16, 17, 18 still read open in it. Should-fix for the revise: bare "readiness Q6/Q10/Q11" citations, "readiness readiness Q10" and "owner (acting, readiness )" in the ASM-06 text and callout, and the Q15 conditions.
+Handover **yes**. Material FAILs: none. Critical: none. `prd_lint.py` PASS. Every row passes on the prose, scored blind: the earlier gaps are closed (the owner's answers Q12 to Q16 are in it; the 85% success and 15% kill are said to be one line; "a restaurant may cook a cancelled order" and "the restaurants that miss the deadline are the ones who lose orders" are said plainly; answer-time recording is a same-release must-have in REQ-01, REQ-02 and nfr Observability; bare question citations carry titles). Decisions PDC-17 to PDC-24 are now made (Q12 to Q14), so `pending_decisions` is empty. The one finding left is the `re-asked` lint item above; it is not a row failure.
 
-Comparison: candidate 1 does the job with a support queue (3 repos, ASM-03 a bet only release settles); candidate 2 does it with a deadline (2 repos, costs said plainly and accepted as bets). Neither is promoted here.
+Comparison: candidate 1 does the job with a support queue (3 repos, ASM-03 a bet only release settles); candidate 2 does it with a deadline (2 repos, costs said plainly and accepted as bets, ASM-17 and ASM-18 carried to grounding). Both do the same job. Neither is promoted here.
 
-Recommendation: **revise** candidate 2 (`/write-prd` revise folds Q12 to Q16).
+Recommendation: **owner-decides**: the decision packet is written (`decisions.md`) and the promote question, OPQ-01 and OPQ-02 follow.
 
-1. candidate 2: the root answer Q12 A applies to it and is not yet a readiness decision in the candidate.
-2. candidate 2 is handover no: the answers to PDC-20 to PDC-23 and ASM-09, 15, 16, 17, 18 are not in it (n=2).
-3. Q15's two conditions are not in candidate 2 yet (REQ-01, REQ-02, nfr Observability).
-4. candidate 1 stays handover yes, so the promote question is asked after the revise.
+1. candidate 1 and candidate 2 are both handover yes, so no revise is needed (n=2, n=1).
+2. answers given for the owner (acting) wait in the decision packet for the owner: Q1, Q4, Q5, Q8, Q12 to Q16 and the accepted risks of Q6, Q9 to Q11 (candidate 1, candidate 2).
 
 ## red-team
 
-Kept from round 3 (the rival is candidate 2, drafted and now scored): the rival does the same job and removes tiffin-console and the exposure of support deciding for the restaurant, and with them ASM-03, within 2 repos and 1 wave. Its costs are now the owner's to see, not the red team's to assume: a restaurant may cook an order the customer was told is cancelled (Q13 A), a customer may be told no when the restaurant would have said yes later (ASM-16, Q15 A), the 10-minute deadline is assumed (ASM-15, Q14 A), and a read-time rule that stays an M is unchecked (ASM-17, Q16).
+Kept from round 3 (the rival is candidate 2, drafted and scored): the rival does the same job and removes tiffin-console and the exposure of support deciding for the restaurant, and with them ASM-03, within 2 repos and 1 wave. Its costs are now said in the paper and accepted by the owner's acting answers: a restaurant may cook an order the customer was told is cancelled (Q13 A), a customer may be told no when the restaurant would have said yes later (ASM-16, Q15 A), the 10-minute deadline is assumed (ASM-15, Q14 A), and a read-time rule that stays an M is unchecked (ASM-17, Q16).
 
 ## manifest
 
 ```json
 {
  "id": "INIT-TIF-009",
- "round": 4,
+ "round": 5,
  "history": [
   {
    "round": 1,
@@ -92,6 +86,11 @@ Kept from round 3 (the rival is candidate 2, drafted and now scored): the rival 
    "round": 3,
    "action": "draft-rival",
    "failed": []
+  },
+  {
+   "round": 4,
+   "action": "revise",
+   "failed": []
   }
  ],
  "escalation": null,
@@ -114,20 +113,25 @@ Kept from round 3 (the rival is candidate 2, drafted and now scored): the rival 
    "artifact": "prd-candidate",
    "repo": "drivestream-lab/tiffin-meta",
    "path": "docs/prd/INIT-TIF-009/2.md",
-   "commit": "f6b9f07df930",
+   "commit": "72523e39f231",
    "status": "unsigned"
   }
  ],
  "callouts": [
   {
    "source": "prd-candidate",
-   "what": "both candidates are unsigned; candidate 1 was committed by Mandate at 3baead61e2e8, candidate 2 (the red team's rival) at f6b9f07df930",
+   "what": "both candidates are unsigned; candidate 1 was committed by Mandate at 3baead61e2e8 (unchanged), candidate 2 (the red team's rival) at 72523e39f231",
    "effect": "answers on them were given by the Product Lead acting for the owner and go to the decision packet"
   },
   {
    "source": "readiness",
-   "what": "Q16 was asked with options A carry, B check now, C accept as risk; the log needs the check options first, so it records A confirmed, B refuted, C carried and says the Product Lead chose to carry",
+   "what": "Q16 was asked with options A carry, B check now, C accept as risk; the log records A confirmed, B refuted, C carried and says the Product Lead chose to carry",
    "effect": "the owner sees in the packet that the choice was carry to grounding, not a check now"
+  },
+  {
+   "source": "prd-candidate",
+   "what": "readiness_lint says re-asked: Q14 asks ASM-09 (settled by Q6) again for candidate 2, because round 5's candidate 2 no longer lists ASM-09 in reopens (removed at the Product Lead's brief: the Q14 answer closes it). The prose still says ASM-09 'was reopened for what this shape changes' (assumptions note, status text)",
+   "effect": "the lint finding is not set aside: the fix is to keep ASM-09 in candidate 2's reopens with why (the figures changed to 85%, 10-minute deadline, 15% kill); it is a one-line manifest change that write-prd promote can make. No row fails on it and no one has to be asked again; the Product Lead is told in the hand-off"
   }
  ],
  "candidates": [
@@ -309,7 +313,7 @@ Kept from round 3 (the rival is candidate 2, drafted and now scored): the rival 
   },
   {
    "n": 2,
-   "handover": "no",
+   "handover": "yes",
    "rows": {
     "R1": {
      "verdict": "PASS",
@@ -329,7 +333,7 @@ Kept from round 3 (the rival is candidate 2, drafted and now scored): the rival 
     },
     "R5": {
      "verdict": "PASS",
-     "quote": "actors: \"Restaurant staff ... the actor this shape costs most (PDC-21)\"; \"Support staff: do not work a queue in this shape\"; \"Customers who closed the app: affected and not served\"",
+     "quote": "actors: \"Said plainly: a restaurant may cook a cancelled order\"; \"The restaurants that miss the deadline are the ones who lose orders (ASM-16)\"; \"Support staff: do not work a queue in this shape\"; \"Customers who closed the app: affected and not served\"",
      "material": true
     },
     "R6": {
@@ -352,7 +356,7 @@ Kept from round 3 (the rival is candidate 2, drafted and now scored): the rival 
     },
     "R8": {
      "verdict": "PASS",
-     "quote": "ASM-01..ASM-18 each with evidence, dependent REQs, default if false, confirm-by and status; ASM-09, 15, 16 closed accepted-risk by Q14 and Q15 and ASM-17, 18 carried to grounding by Q16 (answers settled, folded at revise)"
+     "quote": "ASM-01..ASM-18 each with evidence, dependent REQs, default if false, confirm-by and status; ASM-09, 15, 16 \"accepted-risk\" with shown_false_by (Q14, Q15); ASM-17, 18 \"carried\" to the Tech Lead at grounding with if_false (Q16); ASM-16 kill assumption: \"shown false if more than 15% of orders answered by the deadline on 3 or more dinner services\""
     },
     "R9": {
      "verdict": "PASS",
@@ -380,7 +384,7 @@ Kept from round 3 (the rival is candidate 2, drafted and now scored): the rival 
     },
     "R15": {
      "verdict": "PASS",
-     "quote": "success-measure: \"Counted by: restaurant staff answering orders ... Threshold: at least 85%. Window: weekly, over the 4 weeks after release\"; guardrail 15%; kill ASM-16 names the wrong behaviour (customers told no too often). Nit: kill and success are one line (Q14)"
+     "quote": "success-measure: \"Counted by: restaurant staff answering orders ... Threshold: at least 85%. Window: weekly, over the 4 weeks after release\"; guardrail 15%; kill ASM-16 names the wrong behaviour; \"the 85% success and the 15% kill are one line, so there is no early warning before the kill fires\" (Q14)"
     },
     "R16": {
      "verdict": "PASS",
@@ -411,12 +415,12 @@ Kept from round 3 (the rival is candidate 2, drafted and now scored): the rival 
     },
     "V4": {
      "verdict": "PASS",
-     "quote": "nfr Privacy (\"deadline answer's time and \\\"deadline\\\" ... are not stored separately\"), CTR-01 (\"for the deadline it is placed time plus the deadline\"), REQ-02 and STA-01 agree; rollback and REQ-03 agree",
+     "quote": "REQ-01, REQ-02, nfr Observability and success-measure all say recording answer times ships in the same release; CTR-01 \"for the deadline it is placed time plus the deadline\" and nfr Privacy \"not stored separately\" agree; rollback \"Not a clean undo\" and REQ-03 agree",
      "severity": "none"
     },
     "V5": {
      "verdict": "PASS",
-     "quote": "every cited id exists in the candidate; prd_lint PASS. Should-fix for the revise: bare \"readiness Q6/Q10/Q11\" citations and \"readiness readiness Q10\" in ASM-06 status_note; the report notes them, they carry no user-visible rule",
+     "quote": "every cited id exists in the candidate; prd_lint PASS; bare readiness citations now carry the question title (ASM-06, ASM-09, ASM-15, ASM-16)",
      "severity": "none"
     },
     "V6": {
@@ -426,7 +430,7 @@ Kept from round 3 (the rival is candidate 2, drafted and now scored): the rival 
     },
     "H1": {
      "verdict": "PASS",
-     "quote": "exposure \"an order the customer was told is cancelled ... still listed as waiting on the restaurant's tablet\" = actors and PDC-21; data_flows = nfr Privacy and PDC-07; budget 2 repos = PDC-18; success counted_by actor = REQ-01 counts staff answers",
+     "quote": "exposure \"an order the customer was told is cancelled ... still listed as waiting on the restaurant's tablet\" = actors \"Said plainly: a restaurant may cook a cancelled order\" and PDC-21; data_flows = nfr Privacy and PDC-07; budget 2 repos = PDC-18; success counted_by actor = REQ-01 counts staff answers",
      "severity": "none"
     }
    },
@@ -474,7 +478,8 @@ Kept from round 3 (the rival is candidate 2, drafted and now scored): the rival 
      "prose_id": "STA-03",
      "quote": "The restaurant rejected the order ... or the deadline passed with no answer and the order reads as cancelled"
     }
-   ]
+   ],
+   "pending_decisions": []
   }
  ],
  "red_team": {
@@ -489,27 +494,17 @@ Kept from round 3 (the rival is candidate 2, drafted and now scored): the rival 
   }
  },
  "recommend": {
-  "action": "revise",
-  "n": 2,
+  "action": "owner-decides",
+  "n": null,
   "reasons": [
    {
     "id": "1",
-    "text": "candidate 2: the root answer Q12 A (shape, budget, states, scope; PDC-17, PDC-18, PDC-19, PDC-24) applies to it and is not yet a readiness decision in the candidate; revise folds it",
+    "text": "candidate 1 and candidate 2 are both handover yes (R/V/H all PASS, prd_lint PASS), so a revise is not needed (n=1, n=2)",
     "candidate": 2
    },
    {
     "id": "2",
-    "text": "candidate 2 is handover no: PDC-20 to PDC-23 answered by Q13 and Q14 and ASM-09, ASM-15, ASM-16 (accepted-risk, Q14 and Q15) and ASM-17, ASM-18 (carried to grounding, Q16) are not yet in it (n=2)",
-    "candidate": 2
-   },
-   {
-    "id": "3",
-    "text": "Q15's two conditions are not in candidate 2 yet: recording answer times ships in the same release, and the PRD says plainly that restaurants that miss the deadline lose orders (REQ-01, REQ-02, nfr Observability)",
-    "candidate": 2
-   },
-   {
-    "id": "4",
-    "text": "candidate 1 stays handover yes and unchanged, so the promote question is asked after the revise, with the rival re-scored",
+    "text": "Q1, Q4, Q5, Q8 and Q12 to Q16 and the accepted risks of Q6 and Q9 to Q11 were answered for the owner (acting) and wait in the decision packet for the owner (candidate 2, candidate 1)",
     "candidate": 1
    }
   ]
@@ -518,48 +513,31 @@ Kept from round 3 (the rival is candidate 2, drafted and now scored): the rival 
  "red_team_skip": null,
  "handoff": {
   "stage": "run-readiness",
-  "outcome": "findings"
+  "outcome": "needs-input"
  },
- "pending_decisions": [
+ "folds": [
   {
-   "n": 2,
-   "decision": "PDC-17",
-   "q": "Q12"
+   "q": "Q15",
+   "option": "A",
+   "change": "ASM-16 is accepted-risk, confirmed at release, shown false if more than 15% of orders are answered by the deadline on 3 or more dinner services in the 4 weeks after release; recording answer times ships in the same release (REQ-01, REQ-02, nfr Observability); the PRD says plainly that the restaurants that miss the deadline are the ones who lose orders",
+   "targets": [
+    "ASM-16",
+    "REQ-01",
+    "REQ-02"
+   ],
+   "closes": [],
+   "new": []
   },
   {
-   "n": 2,
-   "decision": "PDC-18",
-   "q": "Q12"
-  },
-  {
-   "n": 2,
-   "decision": "PDC-19",
-   "q": "Q12"
-  },
-  {
-   "n": 2,
-   "decision": "PDC-20",
-   "q": "Q14"
-  },
-  {
-   "n": 2,
-   "decision": "PDC-21",
-   "q": "Q13"
-  },
-  {
-   "n": 2,
-   "decision": "PDC-22",
-   "q": "Q13"
-  },
-  {
-   "n": 2,
-   "decision": "PDC-23",
-   "q": "Q13"
-  },
-  {
-   "n": 2,
-   "decision": "PDC-24",
-   "q": "Q12"
+   "q": "Q16",
+   "option": "C",
+   "change": "ASM-17 and ASM-18 are carried to the Tech Lead at grounding; if ASM-17 is false the shape does not fit 1 wave or 2 repos and the PM is asked again; if ASM-18 is false each reader that acts on the stored state is named and handled, or sent to the PM as discovered surface",
+   "targets": [
+    "ASM-17",
+    "ASM-18"
+   ],
+   "closes": [],
+   "new": []
   }
  ]
 }
