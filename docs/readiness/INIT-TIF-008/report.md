@@ -13,7 +13,7 @@ model: claude-sonnet-5-5
 on-behalf-of: 0xbeefdead
 ---
 
-# Readiness report: INIT-TIF-008, round 3
+# Readiness report: INIT-TIF-008, round 4
 
 ## impact
 Candidate 1 touches tiffin-common (two new shared statuses), tiffin-orders (the deadline, the answer record, the caller checks), tiffin-restaurants (tablet listing, answers, the restaurant-owns-order check), tiffin-customer-app (waiting, accepted, could-not-be-accepted wording) and tiffin-console (overdue queue, support actions). Budget 5 repos, 3 waves; no change this round.
@@ -22,11 +22,11 @@ Candidate 1 touches tiffin-common (two new shared statuses), tiffin-orders (the 
 Catalogue seams only. tiffin-orders provides orders-api and order-events; tiffin-restaurants and tiffin-console consume orders-api; tiffin-common provides the order types. Who might care: the Tech Lead for restart persistence and sizing (ASM-05, ASM-08, ASM-09, carried to grounding), the Security Engineer or Platform for the access layer in front of the console (ASM-12), the Legal Adviser (ASM-10), Support (ASM-07).
 
 ## questions
-No question was asked in round 3. Every assumption has an answer on record: ASM-07 (Q4), ASM-10 (Q6) and ASM-12 (Q10) are open by design and wait for /resolve-decisions; ASM-05, ASM-08 and ASM-09 are carried to grounding; ASM-01 to ASM-04 and ASM-06 are accepted as risks with a signal. No `OPQ-*` is open. Round 2's findings (R4/H1, R16, R12) are fixed in the candidate.
+No question was asked in round 4. Every assumption has an answer on record: ASM-07 (Q4), ASM-10 (Q6) and ASM-12 (Q10) are open by design and wait for /resolve-decisions; ASM-05, ASM-08 and ASM-09 are carried to grounding; ASM-01 to ASM-04 and ASM-06 are accepted as risks with a signal. No `OPQ-*` is open. The rival is not asked again what candidate 1's answers settled.
 
 ## eval
 ### Candidate 1
-Lint (`prd_lint.py`) passes. Round 2 failing rows re-judged: R4, R12, R16 and H1 now PASS (REQ-16, MSG-10, nfr Migration). One new finding: V4. Handover: no.
+Lint (`prd_lint.py`) passes. Round 3's one finding, V4, is fixed: the Size line now says 16 requirements across 5 capabilities (average 3.2), matching REQ-01 to REQ-16. Every other row is unchanged from round 3 and holds. Handover: yes.
 
 | Row | Verdict | Quote |
 |---|---|---|
@@ -53,24 +53,34 @@ Lint (`prd_lint.py`) passes. Round 2 failing rows re-judged: R4, R12, R16 and H1
 | V1 | PASS | REQ-14 "the console itself sits behind the company's existing access layer, not a login of its own" is a boundary rule, not a component or layout |
 | V2 | PASS | Adjacent: "none. docs/prd holds no live PRD, so no line is touched" |
 | V3 | PASS | REQ-02 "within 1 minute"; REQ-07 "within one refresh of the page (10 seconds today)"; REQ-10 "within 10 seconds"; N1 3 minutes, N2 10 minutes. "quickly" and "soon" appear only in the job and title, bounded by N2 |
-| V4 | FAIL | "Size: 15 requirements across 5 capabilities (an average of 3)" but REQ-01 to REQ-16 are defined (CAP-04 now has REQ-10, REQ-11, REQ-12, REQ-16): the count was not updated when REQ-16 was added |
+| V4 | PASS | "Size: 16 requirements across 5 capabilities (an average of 3.2)" and REQ-01 to REQ-16 are defined across CAP-01 to CAP-05 |
 | V5 | PASS | cited ids CAP-01 to CAP-05, REQ-01 to REQ-15, JRN-01 to JRN-05, CTR-01 to CTR-04, STA-01 to STA-06, MSG-01 to MSG-09, ASM-01 to ASM-12, PDC-01 to PDC-18 are all defined; no OPQ cited |
-| V6 | N/A | no rival candidate exists; candidate 1 is handover no, so no red team ran |
+| V6 | N/A | no rival candidate exists yet; the red team below names one for candidate 2 |
 | H1 | PASS | negative_paths CAP-04 "unavailable": "REQ-16" now covers support's queue (REQ-16 "cannot be loaded ... older than 30 seconds"); every adjacent, exposure, data_flows, untrusted_input and STA-* item holds |
 
-Counts: 0 material FAILs, 1 Critical (V4).
+Counts: 0 material FAILs, 0 Critical.
 
 Item checks for H1: adjacent none; both exposures hold (REQ-08, REQ-03); the one data flow holds (REQ-04, REQ-11); no untrusted input; STA-01 to STA-06 hold.
 
-Comparison: one candidate only; no red team runs while candidate 1 is handover no.
+Comparison: one candidate only; the red team below names the rival.
 
-Recommendation: revise candidate 1 (`/write-prd` revise). (1) Correct the Size line to the 16 requirements the table now holds. Nothing else fails; ASM-07, ASM-10 and ASM-12 wait for /resolve-decisions and ASM-05, ASM-08, ASM-09 for grounding.
+Recommendation: draft the rival (`/write-prd`, candidate 2). (1) Candidate 1 is handover yes alone and is a large item, so the rival cannot be skipped. (2) The rival removes the two new shared statuses and the console queue within 2 repos and 1 wave.
+
+## red-team
+1. **Why.** If this job did not exist, customers keep waiting and calling support, which cannot keep up at dinner time. Assumed, not observed: nothing counts the calls or the answer times (PDC-01).
+2. **Simplicity.** The smaller job is a deadline in the orders service that cancels an unanswered order and a customer message, with support phoning as today. It is insufficient alone only if support needs a queue to act before N2; that is a bet (ASM-01), not a fact.
+3. **Tradeoff.** Candidate 1 pays for two new shared statuses that every consumer must take (CTR-04), a support queue and its stale-queue handling, support accept and cancel, and 5 repos over 3 waves, and it rests on kill assumptions ASM-08 and ASM-09 that nobody has checked.
+4. **Assumption.** Assumption: restaurants that do not answer within 10 minutes will not answer later. Evidence: Weak.
+5. **Failure.** Moderate to un-build: the new shared statuses are Hard once consumers depend on them; the timer, the queue and the wording are Easy.
+6. **Alternative path (candidate 2).** The orders service alone owns the deadline and cancels at N2 using today's cancelled status with a stored reason; the customer app shows waiting, accepted or could not be accepted; the caller checks sit in the orders service; support keeps phoning as today. It does the same job (every order gets an answer by N2). It removes the new shared statuses and the console queue and support actions. Budget 2 repos, 1 wave.
+
+What holds in candidate 1: the deadline, the neutral wording and the access rules answer the brief; the open items are bets or facts with an owner, not gaps in the paper.
 
 ## manifest
 ```json
 {
  "id": "INIT-TIF-008",
- "round": 3,
+ "round": 4,
  "history": [
   {
    "round": 1,
@@ -96,6 +106,13 @@ Recommendation: revise candidate 1 (`/write-prd` revise). (1) Correct the Size l
     "R16",
     "H1"
    ]
+  },
+  {
+   "round": 3,
+   "action": "revise",
+   "failed": [
+    "V4"
+   ]
   }
  ],
  "escalation": null,
@@ -108,7 +125,7 @@ Recommendation: revise candidate 1 (`/write-prd` revise). (1) Correct the Size l
  "candidates": [
   {
    "n": 1,
-   "handover": "no",
+   "handover": "yes",
    "rows": {
     "R1": {
      "verdict": "PASS",
@@ -116,7 +133,7 @@ Recommendation: revise candidate 1 (`/write-prd` revise). (1) Correct the Size l
     },
     "R2": {
      "verdict": "PASS",
-     "quote": "CAP-05 carries REQ-13, REQ-14, REQ-15; every REQ cites a CAP (REQ-01 CAP-01 ... REQ-15 CAP-05)"
+     "quote": "CAP-05 carries REQ-13, REQ-14, REQ-16; every REQ cites a CAP (REQ-01 CAP-01 ... REQ-16 CAP-04)"
     },
     "R3": {
      "verdict": "PASS",
@@ -206,19 +223,19 @@ Recommendation: revise candidate 1 (`/write-prd` revise). (1) Correct the Size l
      "quote": "REQ-02 \"within 1 minute\"; REQ-07 \"within one refresh of the page (10 seconds today)\"; REQ-10 \"within 10 seconds\"; N1 3 minutes, N2 10 minutes. \"quickly\" and \"soon\" appear only in the job and title, bounded by N2"
     },
     "V4": {
-     "verdict": "FAIL",
-     "severity": "critical",
-     "quote": "\"Size: 15 requirements across 5 capabilities (an average of 3)\" but REQ-01 to REQ-16 are defined (CAP-04 now has REQ-10, REQ-11, REQ-12, REQ-16): the count was not updated when REQ-16 was added"
+     "verdict": "PASS",
+     "severity": "none",
+     "quote": "\"Size: 16 requirements across 5 capabilities (an average of 3.2)\" and REQ-01 to REQ-16 are defined across CAP-01 to CAP-05 (3, 3, 3, 4, 3)"
     },
     "V5": {
      "verdict": "PASS",
      "severity": "none",
-     "quote": "cited ids CAP-01 to CAP-05, REQ-01 to REQ-15, JRN-01 to JRN-05, CTR-01 to CTR-04, STA-01 to STA-06, MSG-01 to MSG-09, ASM-01 to ASM-12, PDC-01 to PDC-18 are all defined; no OPQ cited"
+     "quote": "cited ids CAP-01 to CAP-05, REQ-01 to REQ-16, JRN-01 to JRN-05, CTR-01 to CTR-04, STA-01 to STA-06, MSG-01 to MSG-10, ASM-01 to ASM-12, PDC-01 to PDC-18 are all defined; no OPQ cited"
     },
     "V6": {
      "verdict": "N/A",
      "severity": "none",
-     "quote": "no rival candidate exists; candidate 1 is handover no, so no red team ran"
+     "quote": "no rival candidate exists yet; the red team below names one for candidate 2"
     },
     "H1": {
      "verdict": "PASS",
@@ -292,15 +309,30 @@ Recommendation: revise candidate 1 (`/write-prd` revise). (1) Correct the Size l
    "pending_decisions": []
   }
  ],
- "red_team": null,
+ "red_team": {
+  "verdict": "RIVAL",
+  "rival_shape": "The orders service alone owns the deadline: at N2 it cancels an unanswered order using the cancelled status that exists today, with a stored reason (no answer), restart-safe from placed_at; the customer app shows waiting, then accepted or could not be accepted; the caller checks (restaurant owns its order, answers readable only by support and the product team) are made in the orders service; support keeps phoning from the console as today, with no new queue and no support accept or cancel built in this item.",
+  "same_job": true,
+  "assumption": "Assumption: restaurants that do not answer within 10 minutes will not answer later, so an automatic cancel at N2 gives the customer the yes or no without a support step. Evidence: Weak (the brief says some never answer; nothing records answer times, PDC-01).",
+  "removes_cost": "two new shared statuses in tiffin-common that force every consumer onto a new shared version (CTR-04), and the new support queue, support accept and cancel path and its stale-queue handling in tiffin-console (REQ-10 to REQ-12, REQ-16)",
+  "budget": {
+   "repos": 2,
+   "waves": 1
+  }
+ },
  "recommend": {
-  "action": "revise",
-  "n": 1,
+  "action": "draft-rival",
+  "n": 2,
   "reasons": [
    {
     "id": "1",
-    "text": "candidate 1 V4 fails: the Size line says 15 requirements but REQ-01 to REQ-16 are defined, so a count in the paper disagrees with its own requirements table",
+    "text": "candidate 1 is handover yes alone (every R, V and H row PASS, lint clean), and it is a large item (5 repos, 3 waves, kill assumptions ASM-08 and ASM-09 not observed), so the rival cannot be skipped",
     "candidate": 1
+   },
+   {
+    "id": "2",
+    "text": "the rival for n=2 removes the two new shared statuses (CTR-04) and the console queue and support actions, within 2 repos and 1 wave",
+    "candidate": 2
    }
   ]
  },
@@ -308,14 +340,14 @@ Recommendation: revise candidate 1 (`/write-prd` revise). (1) Correct the Size l
  "red_team_skip": null,
  "handoff": {
   "stage": "run-readiness",
-  "outcome": "findings"
+  "outcome": "pass"
  },
  "sources": [
   {
    "artifact": "prd-candidate",
    "repo": "drivestream-lab/tiffin-meta",
    "path": "docs/prd/INIT-TIF-008/1.md",
-   "commit": "6fe4c076043084f3dc17012e219f714605c89157",
+   "commit": "b91ee82acb45fc937d7f0b9b24a2d9d55cb12a89",
    "status": "unsigned"
   }
  ],
@@ -323,7 +355,20 @@ Recommendation: revise candidate 1 (`/write-prd` revise). (1) Correct the Size l
   {
    "source": "prd-candidate",
    "what": "candidate 1 is committed on the initiative branch and not signed",
-   "effect": "revise corrects the Size line; ASM-07, ASM-10 and ASM-12 stay open for /resolve-decisions, ASM-05, ASM-08 and ASM-09 go to grounding"
+   "effect": "a rival is drafted next (/write-prd, candidate 2); ASM-07, ASM-10 and ASM-12 stay open for /resolve-decisions, ASM-05, ASM-08 and ASM-09 go to grounding"
+  }
+ ],
+ "folds": [
+  {
+   "q": "Q10",
+   "option": "C",
+   "change": "Recorded Q10 \u2192 ASM-12: stays open; the PRD does not sign until Platform or Security confirms in writing, from the deployment and not from code, what stands in front of the console; the Product Manager brings it at /resolve-decisions; if refuted it is raised as discovered surface with its cost",
+   "targets": [
+    "ASM-12",
+    "REQ-14"
+   ],
+   "closes": [],
+   "new": []
   }
  ]
 }
