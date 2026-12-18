@@ -289,3 +289,129 @@ contributors: [mandate-test-2[bot]]
 - applies-to: 1
 - evidence: assumed
 - shown_false_by: the first 2 weeks of recorded answer times show a count one support shift cannot work
+
+## Q12 — Do we accept the rival's shape, budget, states and scope? · round 4, 1 of 5
+
+- question: Do we build candidate 2's shape: the orders service answers a silent order itself at a deadline, with no support queue and no console?
+- scenario: Candidate 1 (support-first queue, 3 repos, 1 wave) is ready. The red team's rival, candidate 2, does the same job in 2 repos (tiffin-orders, tiffin-customer-app) and 1 wave. Its four decisions were drafted by the red team and nobody has made them: product decision PDC-17 shape, product decision PDC-18 budget, product decision PDC-19 states (waiting and the deadline answer are derived, not stored), product decision PDC-24 (scope items SCP-02 and SCP-03 are served by the deadline instead of a queue). They stand or fall together. This is a root decision. A "no" leaves candidate 1 as the only candidate.
+- example: "Shape: the orders service answers a silent order itself; past 10 minutes (assumed) the order reads as cancelled, 'The restaurant could not be reached in time'. Budget 2 repos, 1 wave. Waiting and the deadline answer are derived, not stored. The queue and support's answer are not built; SCP-02 and SCP-03 are served by the deadline."
+- recommendation: A — It is the only shape that gives every silent order an answer inside the small appetite; its costs are said plainly and get their own questions. Choosing A does not promote candidate 2.
+- rests-on: the queue's value rests on ASM-03 (assumption) [assumed]; a read-time rule avoids the scheduler [assumed]; the tablet shows no cancelled state [observed: Tech Lead, tiffin-restaurants app/routes.py]
+- options:
+
+| option | text | pros | cons |
+|---|---|---|---|
+| **A** | Accept all four: deadline answer; 2 repos, 1 wave; waiting and the deadline answer derived at read time; SCP-02 and SCP-03 served by the deadline | Removes tiffin-console, the support queue and the support-decides-for-restaurant exposure, and assumption ASM-03. Every silent order gets an answer with no people at dinner | The customer is told no when the restaurant might have said yes later. Rollback is not a clean undo. An M and not an L is unchecked (assumption ASM-17) |
+| **B** | Accept shape and budget, but store the deadline answer as a status written by a scheduler (PDC-19 option B) | Other readers see the same state as the customer. Cleaner rollback | A scheduler is an L; outside the small appetite |
+| **C** | Refuse the rival: candidate 1 only | Keeps the outline's decided shape; a person can say yes | 3 repos; a queue that needs people at dinner; ASM-03 stays a bet; support decides for restaurants whose tablet cannot show it (product decision PDC-16) |
+
+- raiser: product-manager
+- blocks: true
+- kind: shape
+- answer: A — Accept candidate 2's shape, budget, states and scope as one set (PDC-17, PDC-18, PDC-19, PDC-24). The brief's "support stepping in from the console" is dropped; the deadline serves the same need. Costs the owner should see: a restaurant may cook an order the customer was told is cancelled; a customer may be told no when the restaurant would have said yes later; switching the rule off does not cleanly undo it; the 10-minute deadline is assumed (ASM-15); a read-time rule and an M-sized task are unchecked (ASM-17). Does not promote candidate 2.
+- answered-by: acting
+- round: 4
+- applies-to: 2
+- actor: claude-code
+- actor-type: agent
+
+## Q13 — Do we accept that a restaurant may cook an order the customer was told is cancelled? · round 4, 2 of 5
+
+- question: Candidate 2 leaves the restaurant tablet unchanged. Do we accept the cost that restaurant staff keep seeing a deadline-cancelled order as waiting, may accept it late and meet an unexplained error, and may cook it?
+- scenario: Q12 is recorded (A): candidate 2's shape, budget, states and scope. Three red-team decisions about restaurant staff are not made: product decision PDC-21 (exposure: staff may cook an order the customer was told is cancelled), product decision PDC-22 (a late answer is refused by the orders service; the tablet turns the refusal into a bare 500, assumption ASM-14; "tablet told" is the first tablet item in Later), product decision PDC-23 (the deadline answer sends the tablet no event; the tablet shows no cancelled state, assumption ASM-10). In both candidates a restaurant that accepted an order and cannot make it has no tablet way to withdraw it (product decision PDC-16) until the Later tablet item ships.
+- example: "Staff may see a deadline-cancelled order as waiting on the tablet and accept it late; the orders service refuses, the customer still sees no, and the restaurant sees an unexplained error and may cook the order. The tablet is not changed in this phase; 'tablet told when an answer is refused or the deadline answered' is first among tablet items in Later."
+- recommendation: A — The job is the customer's answer and the tablet is a further repo outside the budget; the cost is stated plainly and the guardrail counts cancellations.
+- rests-on: the tablet shows no cancelled state [observed: Tech Lead, tiffin-restaurants app/routes.py]; the tablet turns the refusal into a bare 500 [observed: Tech Lead, tiffin-restaurants app/routes.py:24]; how often a restaurant answers after the deadline [assumed]
+- options:
+
+| option | text | pros | cons |
+|---|---|---|---|
+| **A** | Accept all three as written: tablet unchanged; the PRD says plainly that staff may cook a cancelled order and see an unexplained error; "tablet told" is first among tablet items in Later | Stays in 2 repos and 1 wave; the cost is stated in actors, summary and non-goals | A restaurant can cook food nobody will pay for and support gets the phone call; nothing in the release stops it |
+| **B** | Bring in the tablet change: a third repo (tiffin-restaurants) shows a deadline-cancelled order as cancelled and why an answer was refused; budget raised to 3 repos | Removes the cost at its source | Over the small appetite; the tablet client is not in these repos (not checked) |
+| **C** | Accept as written, and the release waits for the first tablet item in Later | The cost cannot reach restaurants without a fix coming | The release waits for a later initiative nobody has sized; no withdraw path until then either way |
+
+- raiser: product-manager
+- blocks: true
+- kind: exposure
+- answer: A — Accept as written: the tablet stays unchanged in this phase and the PRD states the cost plainly. Restaurant staff may see a deadline-cancelled order as waiting, may accept it late, may meet an unexplained error and may cook it. Covers PDC-21, PDC-22 and PDC-23. If the cancellation count shows late answers are common, the "tablet told" item is pulled forward as the next initiative. How often a restaurant answers after the deadline is assumed.
+- answered-by: acting
+- round: 4
+- applies-to: 2
+
+## Q14 — What number says candidate 2 worked, and do we accept the deadline figure as a bet? · round 4, 3 of 5
+
+- question: For assumptions ASM-09 and ASM-15 and product decision PDC-20: do we accept the red team's success measure, kill, guardrail and 10-minute deadline as a bet?
+- scenario: Q12 and Q13 are recorded (A). The outline's success figure (95% answered within 10 minutes) would be true by itself in candidate 2, because the deadline answers every order in 10 minutes. So product decision PDC-20 counts what restaurants do: at least 85% of dinner-time (18:00-21:00) orders accepted or rejected by restaurant staff themselves within the deadline; kill: more than 15% answered by the deadline on 3 or more dinner services in 4 weeks; guardrail: cancelled orders (any reason) at or below 15% of dinner-time orders in any week; one re-set after 2 weeks of data. Assumption ASM-09 (the figures, reopened) and assumption ASM-15 (10 minutes is long enough for restaurants that would answer, short enough for a customer waiting for dinner) are assumed; nothing records answer times today. The 85% success and the 15% kill are the same line; the guardrail is separate (it also counts rejections).
+- example: "Success: at least 85% of dinner-time (18:00-21:00) orders are accepted or rejected by restaurant staff within 10 minutes of being placed, weekly, for the 4 weeks after release. Kill: more than 15% answered by the deadline on 3 or more dinner services. Guardrail: cancelled orders at or below 15% of dinner-time orders in any week. The 10-minute deadline and the figures are assumed; the PM may re-set them once after 2 weeks of recorded data."
+- recommendation: A — B waits for data that does not exist before release, and C needs facts nobody has; A can fail and has a one-time re-set.
+- rests-on: how long restaurants take to answer today [assumed]; 10 minutes feels quick to a customer waiting for dinner [assumed]; the outline's measure would be true by itself in this shape [observed: docs/prd/INIT-TIF-009/2.md success-measure]
+- options:
+
+| option | text | pros | cons | closes |
+|---|---|---|---|---|
+| **A** | Accept PDC-20 as written; ASM-09 and ASM-15 are accepted-risk bets, shown false if the first 2 weeks of recorded answer times show the deadline answering far more than 15% of orders, or customers still phoning support; the PM re-sets figures and deadline once, recording old figure, new figure and data | A number that can fail; keeps the outline's 10-minute bound and 15% guardrail; one re-set with real data | The first 2 weeks are judged against a bar that may be wrong; success and kill are one measure, so no early warning | accepted-risk |
+| **B** | Accept the measure and guardrail, but leave the deadline open until 2 weeks of recorded answer times exist | Deadline set from data | No data exists before release; the release would wait for data it creates | open |
+| **C** | Replace the figures: the PM names different numbers now | The PM's numbers | Needs facts only the PM has; nothing in this paper supports others | overridden |
+
+- raiser: product-manager
+- blocks: false
+- kind: assumption
+- answer: A — Accept PDC-20 as written; ASM-09 and ASM-15 are accepted-risk bets confirmed at release. Shown false if the first 2 weeks of recorded answer times show the deadline answering far more than 15% of orders, or customers keep phoning support. The PM may re-set figures and deadline once, recording the old figure, the new figure and the data. The first 2 weeks are judged against a bar that may be wrong; success and kill are one line, so there is no early warning before the kill fires; the guardrail is separate.
+- answered-by: acting
+- round: 4
+- applies-to: 2
+- evidence: assumed
+- shown_false_by: the first 2 weeks of recorded answer times show the deadline answering far more than 15% of orders, or customers still phone support
+
+## Q15 — Do we build candidate 2 on the bet that silent restaurants would mostly not have answered anyway? · round 4, 4 of 5
+
+- question: For assumption ASM-16 (the kill assumption of candidate 2): do we accept it as a bet only real use can settle?
+- scenario: Q12 to Q14 are recorded (A). Candidate 2 cancels an order at 10 minutes (assumed) with no one acting. It rests on ASM-16: restaurants that miss the deadline would mostly not have answered soon anyway, so the deadline costs few orders a restaurant would have made a little later. If false, customers are told no too often and restaurants lose orders. Nothing records answer times today, so it cannot be checked before release. It is a kill assumption, asked now so that a refusal reshapes now. The kill line (product decision PDC-20): more than 15% of orders answered by the deadline on 3 or more dinner services in the 4 weeks after release; the PM then re-sets the deadline once, or asks for the support-first shape (candidate 1).
+- example: "ASM-16 is a bet only recorded dinner services can settle: restaurants that miss the deadline would mostly not have answered soon anyway. Accepted as a risk at release; shown false if more than 15% of orders are answered by the deadline on 3 or more dinner services in the 4 weeks after release. The PM then re-sets the deadline once, or asks for the support-first shape."
+- recommendation: A — It cannot be checked before release and the kill line is stated; B and C would act on figures nobody has.
+- rests-on: restaurants that miss 10 minutes would mostly not have answered soon [assumed]; nothing records answer times today [observed: docs/prd/INIT-TIF-009/1.md intent]
+- options:
+
+| option | text | pros | cons | closes |
+|---|---|---|---|---|
+| **A** | Accepted risk: build on the bet; shown false if more than 15% of orders are answered by the deadline on 3 or more dinner services in the 4 weeks after release; the PM then re-sets the deadline once or asks for the support-first shape | Tested by the first real dinner services, with a stated line and next step | Until then customers may be told no on orders restaurants would have made | accepted-risk |
+| **B** | Refuted: restaurants that miss 10 minutes often answer soon after; reshape | Avoids the cancel cost up front | Needs facts nobody has; drops the only 2-repo shape | refuted |
+| **C** | Replace it: keep candidate 2 but the PM names a longer deadline now | Fewer wrongly cancelled orders | A longer wait is the pain this item removes; a figure with no basis | overridden |
+
+- raiser: product-manager
+- blocks: false
+- kind: assumption
+- answer: A — Accepted risk: build on ASM-16, confirmed at release. Shown false if more than 15% of orders are answered by the deadline on 3 or more dinner services in the 4 weeks after release; the PM then re-sets the deadline once or asks for the support-first shape (candidate 1). Conditions from the Product Lead: recording answer times ships in the same release (a must-have, the kill line cannot be read without it), and the PRD states plainly that the restaurants that miss the deadline are the ones who lose orders. Still unknown: the real share of restaurants that answer within a few minutes after the deadline.
+- answered-by: acting
+- round: 4
+- applies-to: 2
+- evidence: assumed
+- shown_false_by: more than 15% of orders are answered by the deadline on 3 or more dinner services in the 4 weeks after release
+
+## Q16 — Do we carry the two code facts of candidate 2 to grounding? · round 4, 5 of 5
+
+- question: For assumptions ASM-17 and ASM-18: do we leave both for the Tech Lead to check against the code at grounding, with a stated fallback if either is false?
+- scenario: Q12 to Q15 are recorded (A). Two facts of candidate 2 only the code settles, and this lane cannot read the code. Assumption ASM-17: the orders service can give every reader the deadline answer when the order is read, with nothing running at the deadline, and this is an M-sized task and not the L the outline sized for automatic decline (evidence: none). If false, candidate 2 does not fit 1 wave or 2 repos. Assumption ASM-18: what the other readers of an order (restaurants, couriers, the console, anything that refunds) do with an order that is stored as placed but reads as cancelled by the deadline (evidence: none). If false, each reader that acts on the stored state is named at grounding and handled, or sent to the PM as discovered surface. Neither is a kill assumption.
+- example: "ASM-17 and ASM-18 are carried to grounding: the Tech Lead checks them against the orders service and the other readers of an order. If ASM-17 is false the shape does not fit 1 wave or 2 repos and the PM is asked again. If ASM-18 is false, each reader that acts on the stored state is named and handled, or sent to the PM as discovered surface."
+- recommendation: C — Both are code facts for the Tech Lead's grounding step, and the budget is already stated with its fallback.
+- rests-on: a read-time rule avoids the scheduler [assumed]; the other readers of an order are not known [none]; the outline sized automatic decline as an L with a scheduler [observed: docs/prd/INIT-TIF-009/2.md constraints]
+- options:
+
+| option | text | pros | cons | closes |
+|---|---|---|---|---|
+| **A** | Confirmed: the Tech Lead checks both against the code now and they hold | A budget miss is found before more rounds | An extra Tech Lead issue before the gate, sizing an unpromoted shape | confirmed |
+| **B** | Refuted: the Tech Lead finds the read-time rule does not fit or readers break; reshape | Avoids building on a shape that does not fit | Needs the code read now | refuted |
+| **C** | Carry both to grounding; who: Tech Lead; if false: ASM-17 the PM is asked again about the budget; ASM-18 each reader that acts on the stored state is handled or sent to the PM as discovered surface | The code is read once, by the person who can, at the step made for it | If ASM-17 is false, paper rounds were spent on a shape that does not fit | carried |
+
+- raiser: product-manager
+- blocks: false
+- kind: assumption
+- answer: C — (asked as options A carry, B check ASM-17 now, C accept as risk; the Product Lead chose to carry; options reordered at record time so the check comes first, as the log requires) ASM-17 and ASM-18 are carried to grounding: the Tech Lead checks them against the orders service and the other readers of an order. If ASM-17 is false the shape does not fit 1 wave or 2 repos and the PM is asked again. If ASM-18 is false, each reader that acts on the stored state is named and handled, or sent to the PM as discovered surface. ASM-18 matters most for anything that refunds.
+- answered-by: acting
+- round: 4
+- applies-to: 2
+- evidence: none
+- asked-to: tech-lead
+- carry_stage: grounding
+- carry_who: tech-lead
+- if_false: ASM-17 false: the shape does not fit 1 wave or 2 repos and the PM is asked again about the budget; ASM-18 false: each reader that acts on the stored state is named and handled, or sent to the PM as discovered surface
