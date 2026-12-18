@@ -11,13 +11,14 @@ actor: claude-code
 actor-type: agent
 model: claude-sonnet-5-5
 on-behalf-of: 0xbeefdead
+contributors: [mandate-test-2[bot]]
 ---
 
-# Readiness report: INIT-TIF-009 (round 1)
+# Readiness report: INIT-TIF-009 (round 2)
 
 ## impact
 
-Candidate 1 touches tiffin-orders, tiffin-console and tiffin-customer-app. The restaurant tablet (tiffin-restaurants) is affected but not changed.
+Candidate 1 touches tiffin-orders, tiffin-console and tiffin-customer-app. The restaurant tablet (tiffin-restaurants) is affected but not changed; its accept and reject calls turn the orders service's refusal into a bare 500 (Q7).
 
 ## grounding
 
@@ -25,14 +26,12 @@ Catalogue seams only: the customer, support and order-record owners map to the t
 
 ## questions
 
-Six questions this round, all answered (docs/readiness/INIT-TIF-009/questions.md):
-- Q1 (scope-change, root): restaurant staff meet an order support already answered. Answered B: Later; the orders service refuses the second answer distinguishably; the PRD says plainly a restaurant may cook a cancelled order. Answered for the owner (acting).
-- Q2 (ASM-10): refuted by the Tech Lead from code. The tablet drops a support-cancelled order from its waiting list and shows no cancelled state; the 15-minute limit on support's cancel applies.
-- Q3 (ASM-11): refuted by the Tech Lead. tiffin-orders has no retention rule.
-- Q4 (data-flow): A, acting. Record "support" only; drop the staff id; ASM-12 closes as not needed.
-- Q5 (kill assumption ASM-03): A, acting. Accepted risk, release stage, shown false by more than 10% unanswered after 15 minutes on 3 or more dinner services.
-
-- Q6 (assumptions): A, acting. ASM-02, ASM-04, ASM-05, ASM-07, ASM-08, ASM-13 accepted as risk at their defaults; ASM-01, ASM-06, ASM-09 are decided one by one next round.
+Five questions this round, all answered (docs/readiness/INIT-TIF-009/questions.md). Q8 was added mid-round when Q7 found a gap, so the round has 5 questions, not 4.
+- Q7 (ASM-14, Tech Lead, checked from code): A, confirmed with two corrections. tiffin-restaurants turns the orders service's 409 into a bare HTTP 500 with the reason dropped (app/routes.py:24, :30); how the tablet shows a 500 is not in the code. The orders service does not always keep the first answer: cancel is allowed from placed or accepted (tiffin-orders app/routes.py:55), so a restaurant reject after a support accept succeeds.
+- Q8 (scope-change, root): A, one answer per order. Once an order is accepted or cancelled, any later accept, reject or cancel is refused and the first stands; the restaurant sees the same unexplained error; a tablet message is first among the Later tablet items. Answered for the owner (acting). Revise adds an orders-service task.
+- Q9 (ASM-09): A, accepted risk at the PRD's figures; the PM may re-set them once after 2 weeks of data.
+- Q10 (ASM-06): A, accepted risk; shown false if many orders are answered after 15 minutes and customers still phone support in the first 4 weeks; push or SMS then moves up.
+- Q11 (ASM-01): A, accepted risk; the first 2 weeks of recorded answer times confirm it or show it false.
 
 OPQ-01 is non-blocking (default A) and is asked at promote.
 
@@ -40,31 +39,39 @@ OPQ-01 is non-blocking (default A) and is asked at promote.
 
 ### Candidate 1
 
-Handover **no**. Material FAILs: R7b, R16. Critical: V4, H1. Should-fix: V3.
+Handover **no**. Material FAILs: R6. Critical: none. Round 1's R7b, R16, V3, V4 and H1 now PASS.
 
-- R16 FAIL: REQ-04 / MSG-02 leave restaurant staff with no message when their answer is refused.
-- R7b FAIL and H1 critical: retention "under the existing rule" (PDC-07) is false (Q3); and Q4 removes the staff id, so the data flow and ASM-12 change.
-- V4 critical: nfr Privacy and REQ-10 disagree with Q2 and Q3 until revised.
-- V3 should-fix: REQ-06 "stays first among equals by wait" has no meaning.
+- R6 FAIL: CTR-01 and REQ-04 say the first answer stands, but tiffin-orders allows cancel from accepted (Q7), so a restaurant reject after a support accept succeeds and the customer sees yes, then no. Q8 (A) decides the rule; the contract must say a cancel or reject after any answer is refused.
+- The revised data flow ("answer time and whether the restaurant or support answered") is judged in data_checks: it holds (PDC-14, PDC-07; no staff id, no retention rule claimed).
+- All other rows PASS (see manifest quotes). Only one candidate; no comparison.
 
-All other rows PASS (see manifest quotes). Only one candidate; no comparison.
+Recommendation: **revise** candidate 1, folding Q7 to Q11:
+1. candidate 1 is handover no (R6): CTR-01 and REQ-04 contradict tiffin-orders (Q7).
+2. Q8 is an answered root decision not yet in the candidate.
 
-Recommendation: **revise** candidate 1, folding Q1 to Q5:
-1. candidate 1 is handover no (R16, R7b).
-2. Q1 is an answered root decision not yet in the candidate.
-3. H1 is critical until data_flows and ASM-11 / ASM-12 are corrected.
+Fold notes for the revise: ASM-14 closes confirmed (the tablet gets a bare 500; the PRD says "the service returns a generic 500 with no reason", and the tablet display is unknown); REQ-04, CTR-01 and the Later tablet item say one answer per order, including a cancel or reject after an accept, and add the orders-service task (one rule, small, inside tiffin-orders; the Tech Lead sizes it); the actors paragraph says a restaurant cannot withdraw a support-accepted order through the tablet and must phone support; ASM-09, ASM-06 and ASM-01 close accepted-risk with `shown_false_by` as answered; the owner should know at the merge that restaurants have no tablet way to withdraw an accepted order until the Later item ships.
 
-Fold notes for the revise: ASM-10 refuted (default applies: support cancels only orders waiting 15 minutes or more; PRD says the tablet drops the order without a reason, and live-or-reload is unknown); ASM-11 refuted and the PRD no longer claims an existing rule; ASM-12 not needed; ASM-03 accepted-risk with `shown_false_by`; Later gains "tablet told when support already answered" (first tablet item) and "per-staff accountability (staff id with a retention delete and Legal)".
-
-No red team this round (handover no; revise first). No decision packet yet: Q1, Q4 and Q5 were answered for the owner and will go to it after the revise.
+No red team this round (handover no; revise first). No decision packet yet: Q1, Q4, Q5, Q8, and the accepted risks of Q6 and Q9 to Q11 were answered for the owner and will go to it after the revise.
 
 ## manifest
 
 ```json
 {
  "id": "INIT-TIF-009",
- "round": 1,
- "history": [],
+ "round": 2,
+ "history": [
+  {
+   "round": 1,
+   "action": "revise",
+   "failed": [
+    "R7b",
+    "R16",
+    "V3",
+    "V4",
+    "H1"
+   ]
+  }
+ ],
  "escalation": null,
  "read": [
   "docs/prd/INIT-TIF-009/1.md",
@@ -76,14 +83,14 @@ No red team this round (handover no; revise first). No decision packet yet: Q1, 
    "artifact": "prd-candidate",
    "repo": "drivestream-lab/tiffin-meta",
    "path": "docs/prd/INIT-TIF-009/1.md",
-   "commit": "9ae3131c496f",
+   "commit": "e92936acb43a",
    "status": "unsigned"
   }
  ],
  "callouts": [
   {
    "source": "prd-candidate",
-   "what": "the PRD candidate is not signed; it was committed by Mandate at 9ae3131c496f",
+   "what": "the PRD candidate is not signed; it was committed by Mandate at e92936acb43a",
    "effect": "answers on it were given by the Product Lead acting for the owner and go to the decision packet"
   }
  ],
@@ -113,8 +120,9 @@ No red team this round (handover no; revise first). No decision packet yet: Q1, 
      "quote": "actors: \"Restaurant staff: answer on the tablet today ... affected when support decides for them\"; REQ-12 covers non-support"
     },
     "R6": {
-     "verdict": "PASS",
-     "quote": "CTR-01 tiffin-orders to tiffin-console; CTR-02 tiffin-orders to tiffin-customer-app, with errors"
+     "verdict": "FAIL",
+     "material": true,
+     "quote": "CTR-01: \"A second answer is refused and the first stands\" and REQ-04 \"The first answer and its time stand\"; Q7 (tiffin-orders app/routes.py:55) shows cancel is allowed from accepted, so a restaurant reject after a support accept succeeds; Q8 A decides one answer per order and the contract does not yet say a cancel or reject after any answer is refused"
     },
     "R7": {
      "verdict": "PASS",
@@ -126,9 +134,8 @@ No red team this round (handover no; revise first). No decision packet yet: Q1, 
      "quote": "untrusted_input: \"the cancel reason support chooses\" handling \"validated\" (PDC-11)"
     },
     "R7b": {
-     "verdict": "FAIL",
-     "quote": "nfr Privacy: \"Kept: for as long as the order record is kept, under the orders service's existing rule for order records\" (ASM-11); Q3 observed no such rule in tiffin-orders",
-     "material": true
+     "verdict": "PASS",
+     "quote": "nfr Privacy: \"The orders service has no retention rule for order records today ... this PRD adds none and builds no delete, and does not claim one exists\" (Q3, Q4 A)"
     },
     "R8": {
      "verdict": "PASS",
@@ -163,9 +170,8 @@ No red team this round (handover no; revise first). No decision packet yet: Q1, 
      "quote": "success-measure: \"Counted by: restaurant staff or support answering orders ... Threshold: at least 95%. Window: weekly, over the 4 weeks after release\"; guardrail 15%"
     },
     "R16": {
-     "verdict": "FAIL",
-     "quote": "REQ-04: \"the second person is told who answered and when (MSG-02)\"; MSG-02 \"Support answers an order already answered\" tells only support; restaurant staff who answer second meet a refusal with no message (Q1 answered B: the PRD must say so plainly)",
-     "material": true
+     "verdict": "PASS",
+     "quote": "REQ-04: \"restaurant staff who answer second may see an unexplained error and may cook an order support already cancelled (PDC-13)\"; Q7 A confirms a generic 500 with no reason"
     },
     "R17": {
      "verdict": "PASS",
@@ -186,14 +192,14 @@ No red team this round (handover no; revise first). No decision packet yet: Q1, 
      "severity": "none"
     },
     "V3": {
-     "verdict": "FAIL",
-     "quote": "REQ-06: \"stays first among equals by wait\" has no defined meaning; nfr Performance \"within 30 seconds (starting figure, ASM-13)\" is bounded",
-     "severity": "should-fix"
+     "verdict": "PASS",
+     "quote": "REQ-06: \"the longer an order has waited, the higher it sits, and orders with the same wait are ordered by earliest placed time\"",
+     "severity": "none"
     },
     "V4": {
-     "verdict": "FAIL",
-     "quote": "nfr Privacy \"existing rule for order records\" vs Q3 (observed: no rule); nfr Observability and REQ-10 vs ASM-10 refuted (the tablet shows no cancelled state), so REQ-10 needs the 15-minute limit",
-     "severity": "critical"
+     "verdict": "PASS",
+     "quote": "nfr Privacy and REQ-10 now agree with Q2 and Q3: \"Support cannot cancel an order that has waited less than 15 minutes (MSG-12)\"",
+     "severity": "none"
     },
     "V5": {
      "verdict": "PASS",
@@ -206,9 +212,9 @@ No red team this round (handover no; revise first). No decision packet yet: Q1, 
      "severity": "none"
     },
     "H1": {
-     "verdict": "FAIL",
-     "quote": "data_flows: \"answer time and who answered ... retention: as long as the order record is kept, under the orders service's existing rule\" holds false (Q3: no rule; PDC-07); the staff id basis (ASM-12) is now moot (Q4 A)",
-     "severity": "critical"
+     "verdict": "PASS",
+     "quote": "PDC-14 \"Record support only\"; data_flows \"no staff member recorded\"; no retention rule is claimed (PDC-07)",
+     "severity": "none"
     }
    },
    "adjacent_checks": [],
@@ -228,11 +234,11 @@ No red team this round (handover no; revise first). No decision packet yet: Q1, 
    ],
    "data_checks": [
     {
-     "data": "answer time and who answered (restaurant, or a support staff member), kept on each order",
+     "data": "answer time and whether the restaurant or support answered, kept on each order (no staff member recorded)",
      "to": "server-store",
-     "holds": false,
+     "holds": true,
      "prose_id": "PDC-07",
-     "quote": "under the orders service's existing rule for order records; no separate copy, log or export"
+     "quote": "no staff member's name or id is recorded (PDC-14) ... Kept: for as long as the order record is kept ... this PRD adds none and builds no delete, and does not claim one exists"
     }
    ],
    "input_checks": [
@@ -273,17 +279,12 @@ No red team this round (handover no; revise first). No decision packet yet: Q1, 
   "reasons": [
    {
     "id": "1",
-    "text": "candidate 1 is handover no: R16 FAILs (restaurant staff meet a refusal with no message, REQ-04 / MSG-02) and R7b FAILs (retention under an existing rule that Q3 found does not exist)",
+    "text": "candidate 1 is handover no: R6 FAILs, CTR-01 and REQ-04 say the first answer stands but tiffin-orders allows cancel from accepted (Q7)",
     "candidate": 1
    },
    {
     "id": "2",
-    "text": "Q1 is an answered root question (scope-change) not yet a decision in candidate 1 (REQ-04, Later list), so the PRD is revised, not promoted",
-    "candidate": 1
-   },
-   {
-    "id": "3",
-    "text": "H1 is a critical FAIL: data_flows retention (PDC-07) is false, and Q4 (A) drops the staff id from REQ-02, MSG-02 and JRN-04",
+    "text": "Q8 is an answered root question (scope-change, A: one answer per order) not yet a decision in candidate 1 (REQ-04, CTR-01, PDC-13, Later list)",
     "candidate": 1
    }
   ]

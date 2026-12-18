@@ -11,6 +11,7 @@ actor: claude-code
 actor-type: agent
 model: claude-sonnet-5-5
 on-behalf-of: 0xbeefdead
+contributors: [mandate-test-2[bot]]
 ---
 
 # Questions — INIT-TIF-009
@@ -164,3 +165,127 @@ on-behalf-of: 0xbeefdead
 - applies-to: 1
 - evidence: assumed
 - shown_false_by: real use after release shows the default does not hold: the 10% unanswered kill test, or the 2-week data re-set
+
+## Q7 — What does the restaurant tablet show when its answer is refused? · round 2, 1 of 5
+
+- question: When support has already answered an order and restaurant staff then tap accept or reject, what does the tablet show them (assumption ASM-14)?
+- scenario: requirement REQ-04 says the PRD must tell the truth about what a restaurant sees. The PRD says "a restaurant may see an unexplained error" and marks it assumed (evidence none). The tablet is in tiffin-restaurants, outside the three repos in the budget and not changed in this phase. This is checkable from code, so it is asked of the Tech Lead and not carried to grounding. It is a different case from Q2 (a cancelled order dropping off the waiting list): this is the second tap.
+- example: "When the orders service refuses a second answer, tiffin-restaurants passes the tablet a generic server error (HTTP 500) with no reason; the tablet client is not in the code, so how it shows that is unknown."
+- recommendation: A — The Tech Lead read tiffin-restaurants and found the refusal is lost and replaced by a bare 500, which is the PRD's assumed case; no other option fits what the code shows.
+- rests-on: the tablet client is outside the three repos [observed: docs/prd/INIT-TIF-009/1.md seams]; tiffin-restaurants turns the orders service's 409 into a bare 500 [observed: tiffin-restaurants app/routes.py:24, :30]; how the tablet displays a 500 [assumed]
+- options:
+
+| option | text | pros | cons | closes |
+|---|---|---|---|---|
+| **A** | Confirmed: the tablet gets an unexplained or generic error; nothing says the order was already answered. | PRD wording stands as written | Restaurant staff stay confused; stays first tablet item in Later | confirmed |
+| **B** | Refuted: the tablet shows something else (a silent success, a crash, a retry loop, or an error naming the cause). | PRD says what really happens | A silent success would let a restaurant cook a cancelled order believing its tap worked | refuted |
+| **C** | Cannot tell from the code. | Honest | ASM-14 carried to grounding; PRD keeps "may see" wording | open |
+
+- raiser: product-manager
+- blocks: false
+- kind: assumption
+- answer: A — Confirmed with two corrections. tiffin-restaurants turns the orders service's 409 (reason such as order_is_cancelled) into a bare HTTP 500 with the reason dropped; how the tablet shows a 500 is not in the code. Correction 1: the orders service does not always keep the first answer; cancel is allowed from PLACED or ACCEPTED, so support accepts then the restaurant rejects succeeds with no error. A 409 happens only for support accepted then restaurant accepts, support cancelled then restaurant accepts, and support cancelled then restaurant rejects. Correction 2: the tablet drops an order from its waiting list on any event after order.placed, so the second tap mostly happens on a stale screen.
+- answered-by: acting
+- round: 2
+- applies-to: 1
+- asked-to: tech-lead
+- evidence: observed
+- checked-by: tech-lead, tiffin-restaurants app/routes.py:24 and :30, app/subscriber.py:5-8; tiffin-orders app/routes.py:13-21 and :55
+
+## Q8 — Support accepts, then the restaurant rejects: which answer stands? · round 2, 2 of 5
+
+- question: When support has accepted a silent order for a restaurant and the restaurant then taps reject, which answer stands, and what does the customer see?
+- scenario: requirement REQ-04 and contract CTR-01 say the first answer stands and a second is refused. The Tech Lead read the code (Q7): that holds only for three cases. The orders service allows cancel from placed or accepted (tiffin-orders app/routes.py:55), so after a support accept, a restaurant reject succeeds and the customer, told yes, is later told no. It is a user-visible outcome and a rule in tiffin-orders (inside the 3-repo budget), so it blocks.
+- example: "Once an order has an answer, any later answer is refused by the orders service and the first stands: support accepts, then a restaurant reject changes nothing. A restaurant that cannot make the order must phone support; a tablet message for that is first among tablet items in Later. The restaurant sees the same unexplained error."
+- recommendation: A — The job is one clear answer for the customer, and A makes REQ-04 true everywhere for a small change inside the budget; B contradicts the job and C adds a rule the pain does not need.
+- rests-on: the orders service allows cancel from accepted [observed: tiffin-orders app/routes.py:55, Tech Lead, Q7]; the change fits inside tiffin-orders and 1 wave [assumed]; how often a restaurant rejects after a support accept [assumed]
+- options:
+
+| option | text | pros | cons |
+|---|---|---|---|
+| **A** | One answer per order: once an order is accepted or cancelled, any later accept, reject or cancel is refused and the first stands. | The customer never gets yes then no; REQ-04 and CTR-01 are true as written; the success count stays clean | Changes the orders service's cancel rule (a small task, in budget); a restaurant cannot withdraw a support-accepted order through the tablet until the Later tablet item |
+| **B** | Keep today's rule: accept can still be cancelled; the customer may see yes, then no. | No change to the orders service; a restaurant can always withdraw | The opposite of the job; the answer time and success count become ambiguous |
+| **C** | Limit the exception: a reject cancels an accept only when the accept was the restaurant's own. | Restaurant keeps its own right to withdraw; support's accept is final | Two rules and a who-answered check on every cancel; a larger task than A |
+
+- raiser: product-manager
+- blocks: true
+- kind: scope-change
+- answer: A — One answer per order. Once support or the restaurant has accepted or cancelled, the orders service refuses any later accept, reject or cancel and the first answer stands; REQ-04 and CTR-01 stay as written. A restaurant that cannot make a support-accepted order cannot say so through the tablet and must phone support; a tablet message for that case goes first among the Later tablet items, and the restaurant sees the same unexplained error. Revise adds an orders-service task so a cancel or reject after any answer gets the same refusal. Assumed: the change fits in tiffin-orders and one wave (Tech Lead sizes it). The owner should know at the merge that restaurants have no tablet way to withdraw an accepted order until the Later item ships.
+- answered-by: acting
+- round: 2
+- applies-to: 1
+
+## Q9 — Do we accept the success figures as a bet? · round 2, 3 of 5
+
+- question: For assumption ASM-09: do we build on the PRD's assumed figures (95% of dinner-time orders answered within 10 minutes; kill at more than 10% unanswered after 15 minutes; support's cancel allowed after 15 minutes; guardrail of at most 15% cancelled) as a bet, with one re-set after 2 weeks of data?
+- scenario: Nothing records answer times today, so none of the five figures can be checked before release; only recorded dinner services settle them. Requirements REQ-06, REQ-10 and REQ-14 take their 10- and 15-minute bounds from them, and success is judged by them. A live PRD carries no open assumption, so this closes as accepted-risk or is decided on its own.
+- example: "ASM-09 is a bet only recorded dinner services can settle: the figures are accepted as a risk at release. It is shown false if the first 2 weeks of recorded answer times show them clearly unreachable or trivially met; the PM then re-sets them once."
+- recommendation: A — Nobody can measure before the answer time is recorded, and the PRD already allows one re-set from real data; waiting only delays the first number.
+- rests-on: no answer times are recorded today [observed: docs/prd/INIT-TIF-009/1.md intent]; the five figures are the outline's starting figures [assumed]
+- options:
+
+| option | text | pros | cons | closes |
+|---|---|---|---|---|
+| **A** | Accepted risk at the PRD's figures; the PM may re-set them once after 2 weeks of recorded data, writing the old figure, new figure and the data. | Starts now; the re-set rule is already in the PRD | If the figures are far off, 2 weeks of dinner services are judged against a wrong bar | accepted-risk |
+| **B** | Decide other figures now; the old ones are overridden. | A target believed from day one | No data for these either; reopens the bounds in REQ-06, REQ-10, REQ-14 and the message text | overridden |
+| **C** | Open: the figures are brought measured at the decision packet. | Honest | Holds the gate; nothing can be measured until the build exists | open |
+
+- raiser: product-manager
+- blocks: false
+- kind: assumption
+- answer: A — Accepted risk at the PRD's figures (95% within 10 minutes; kill at more than 10% unanswered after 15 minutes; cancel allowed after 15 minutes; guardrail 15%), confirmed at release. Shown false if the first 2 weeks of recorded answer times show them clearly unreachable or trivially met; the PM then re-sets them once, recording the old figure, new figure and the data. The first 2 weeks are judged against a bar that may be wrong; the one-time re-set is the guard.
+- answered-by: acting
+- round: 2
+- applies-to: 1
+- evidence: assumed
+- shown_false_by: the first 2 weeks of recorded answer times show the figures clearly unreachable or trivially met
+
+## Q10 — Do customers return to the app while they wait? · round 2, 4 of 5
+
+- question: For assumption ASM-06: do we build on the bet that customers return to the app while they wait, so a status shown in the app reaches them?
+- scenario: The customer view (requirements REQ-13 and REQ-16) only reaches someone who has the app open. A customer who closes the app after ordering hears nothing in this phase (push or SMS is Later, and assumption ASM-05 says no notification channel exists in these repos). Only real use shows how many return. The default if false is in the PRD: those customers are unserved and push or SMS moves up; open question OPQ-01 counts them (orders answered more than 15 minutes after placement, as a proxy). A live PRD carries no open assumption.
+- example: "ASM-06 is a bet only real use settles: customers return to the app while they wait. Accepted risk, confirmed at release; shown false if, in the first 4 weeks after release, many orders are answered more than 15 minutes after placement and customers still phone support. Push or SMS then moves up the Later list."
+- recommendation: A — Push or SMS is an L outside the budget, and the PRD already names the fallback and the proxy that would show it false; deciding now would add cost for a customer count nobody has.
+- rests-on: push or SMS needs a channel not in these repos [observed: docs/prd/INIT-TIF-009/1.md Later list, assumption ASM-05]; customers return to the app while they wait [assumed]
+- options:
+
+| option | text | pros | cons | closes |
+|---|---|---|---|---|
+| **A** | Accepted risk: build on it; shown false at release if the OPQ-01 proxy shows many late-answered orders and customers still phone support. | Starts now; the fallback and the counting proxy exist | Customers who leave the app still call support until push or SMS ships | accepted-risk |
+| **B** | Decide now that customers do not return: bring push or SMS in. | Reaches customers who leave | Needs a channel that does not exist in these repos (an L); outside the 1-wave, 3-repo budget; goes back to the outline | overridden |
+| **C** | Open: app session data is brought at the decision packet. | Real evidence before the gate | Holds the gate; the data may not exist | open |
+
+- raiser: product-manager
+- blocks: false
+- kind: assumption
+- answer: A — Accepted risk: build on the bet that customers return to the app while they wait; confirmed at release by the PM. Shown false if, in the first 4 weeks after release, many orders are answered more than 15 minutes after placement (the OPQ-01 proxy) and customers still phone support; push or SMS then moves up the Later list. Customers who close the app hear nothing in this phase.
+- answered-by: acting
+- round: 2
+- applies-to: 1
+- evidence: assumed
+- shown_false_by: in the first 4 weeks after release many orders are answered more than 15 minutes after placement and customers still phone support
+
+## Q11 — Do we size the queue on a guess of unanswered orders? · round 2, 5 of 5
+
+- question: For assumption ASM-01: how many orders go unanswered per night is not measured. Do we build on that as a bet, sizing the queue from recorded data after 2 weeks?
+- scenario: The problem size is the support lead's account only (brief MAN-2570); nothing records answer times today, so it cannot be checked before release. It sets how large the support queue is at dinner (requirements REQ-05 and REQ-06) and, with assumption ASM-03, whether one support shift can keep up. The default if false is in the PRD: size the queue on recorded data after 2 weeks and re-set the figures once (assumption ASM-09). A live PRD carries no open assumption.
+- example: "ASM-01 is a bet only recorded dinner services settle: how many orders go unanswered per night. Accepted risk, confirmed at release; the first 2 weeks of recorded answer times size the queue, and the figures are re-set once if the count is far off."
+- recommendation: A — The build itself records the first real count, and the shape does not change with a larger or smaller count inside one dinner service.
+- rests-on: no answer times are recorded today [observed: docs/prd/INIT-TIF-009/1.md intent]; the support lead's account is the only evidence [observed: brief MAN-2570]; the count is small enough for one shift to work [assumed]
+- options:
+
+| option | text | pros | cons | closes |
+|---|---|---|---|---|
+| **A** | Accepted risk: build on it; confirmed or shown false from the first 2 weeks of recorded answer times. | Starts now; recording is the first thing this item builds | Support may be over- or under-prepared for the first dinners | accepted-risk |
+| **B** | Ask the support lead for a rough count per dinner now, and bring it. | An anecdote before the build | Not a measure; cannot be checked; delays the answer | overridden |
+| **C** | Open: a measured number is brought at the decision packet. | Honest | Holds the gate; no number exists until answer times are recorded | open |
+
+- raiser: product-manager
+- blocks: false
+- kind: assumption
+- answer: A — Accepted risk: build on it; confirmed at release. The first 2 weeks of recorded answer times confirm it or show it false (a count one support shift cannot work, which also bears on ASM-03); if the count is far off the figures are re-set once (ASM-09).
+- answered-by: acting
+- round: 2
+- applies-to: 1
+- evidence: assumed
+- shown_false_by: the first 2 weeks of recorded answer times show a count one support shift cannot work
