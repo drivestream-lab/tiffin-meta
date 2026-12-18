@@ -14,11 +14,11 @@ on-behalf-of: 0xbeefdead
 contributors: [mandate-test-2[bot]]
 ---
 
-# Readiness report: INIT-TIF-009 (round 2)
+# Readiness report: INIT-TIF-009 (round 3)
 
 ## impact
 
-Candidate 1 touches tiffin-orders, tiffin-console and tiffin-customer-app. The restaurant tablet (tiffin-restaurants) is affected but not changed; its accept and reject calls turn the orders service's refusal into a bare 500 (Q7).
+Candidate 1 touches tiffin-orders, tiffin-console and tiffin-customer-app. The restaurant tablet (tiffin-restaurants) is affected but not changed: it turns the orders service's refusal into a bare 500 (ASM-14), so a restaurant cannot withdraw an order support accepted except by phoning support (PDC-16).
 
 ## grounding
 
@@ -26,39 +26,38 @@ Catalogue seams only: the customer, support and order-record owners map to the t
 
 ## questions
 
-Five questions this round, all answered (docs/readiness/INIT-TIF-009/questions.md). Q8 was added mid-round when Q7 found a gap, so the round has 5 questions, not 4.
-- Q7 (ASM-14, Tech Lead, checked from code): A, confirmed with two corrections. tiffin-restaurants turns the orders service's 409 into a bare HTTP 500 with the reason dropped (app/routes.py:24, :30); how the tablet shows a 500 is not in the code. The orders service does not always keep the first answer: cancel is allowed from placed or accepted (tiffin-orders app/routes.py:55), so a restaurant reject after a support accept succeeds.
-- Q8 (scope-change, root): A, one answer per order. Once an order is accepted or cancelled, any later accept, reject or cancel is refused and the first stands; the restaurant sees the same unexplained error; a tablet message is first among the Later tablet items. Answered for the owner (acting). Revise adds an orders-service task.
-- Q9 (ASM-09): A, accepted risk at the PRD's figures; the PM may re-set them once after 2 weeks of data.
-- Q10 (ASM-06): A, accepted risk; shown false if many orders are answered after 15 minutes and customers still phone support in the first 4 weeks; push or SMS then moves up.
-- Q11 (ASM-01): A, accepted risk; the first 2 weeks of recorded answer times confirm it or show it false.
+None this round. Q7 to Q11 were answered in round 2 and are folded into the candidate (ASM-14 confirmed; PDC-16 one answer per order in REQ-04, CTR-01, actors and Later; ASM-09, 06, 01 accepted-risk with `shown_false_by`). Every assumption is closed or accepted-risk with a way to show it false. The only open question, OPQ-01, is non-blocking (default A) and is asked at promote. The red-team skip is not offered: the item is large (3 repos, `rival-required`).
 
-OPQ-01 is non-blocking (default A) and is asked at promote.
+For the owner at the merge: restaurants have no tablet way to withdraw an accepted order until the Later tablet item ships; they must phone support. The orders-service task for the one-answer rule is assumed to fit 1 wave (ASM-02); the Tech Lead sizes it at spec.
 
 ## eval
 
 ### Candidate 1
 
-Handover **no**. Material FAILs: R6. Critical: none. Round 1's R7b, R16, V3, V4 and H1 now PASS.
+Handover **yes**. Material FAILs: none. Critical: none. Lint: `prd_lint.py` PASS. R6 now PASS (CTR-01 refuses any later accept, reject or cancel and names who and when). All other rows PASS, see manifest quotes. One non-blocking nit: the summary's "the Q8 figures" cites the outline's question by bare id; the success-measure section already names them (ASM-09).
 
-- R6 FAIL: CTR-01 and REQ-04 say the first answer stands, but tiffin-orders allows cancel from accepted (Q7), so a restaurant reject after a support accept succeeds and the customer sees yes, then no. Q8 (A) decides the rule; the contract must say a cancel or reject after any answer is refused.
-- The revised data flow ("answer time and whether the restaurant or support answered") is judged in data_checks: it holds (PDC-14, PDC-07; no staff id, no retention rule claimed).
-- All other rows PASS (see manifest quotes). Only one candidate; no comparison.
+Only one candidate, so there is no comparison. Recommendation: **draft-rival**, a candidate 2 within 2 repos and 1 wave.
 
-Recommendation: **revise** candidate 1, folding Q7 to Q11:
-1. candidate 1 is handover no (R6): CTR-01 and REQ-04 contradict tiffin-orders (Q7).
-2. Q8 is an answered root decision not yet in the candidate.
+1. candidate 1 is handover yes alone: R1-R18, V1-V6 and H1 all PASS, lint clean.
+2. the item is large (3 repos), so a rival is required and the skip is not offered; it must fit 2 repos and 1 wave (n=2).
 
-Fold notes for the revise: ASM-14 closes confirmed (the tablet gets a bare 500; the PRD says "the service returns a generic 500 with no reason", and the tablet display is unknown); REQ-04, CTR-01 and the Later tablet item say one answer per order, including a cancel or reject after an accept, and add the orders-service task (one rule, small, inside tiffin-orders; the Tech Lead sizes it); the actors paragraph says a restaurant cannot withdraw a support-accepted order through the tablet and must phone support; ASM-09, ASM-06 and ASM-01 close accepted-risk with `shown_false_by` as answered; the owner should know at the merge that restaurants have no tablet way to withdraw an accepted order until the Later item ships.
+## red-team
 
-No red team this round (handover no; revise first). No decision packet yet: Q1, Q4, Q5, Q8, and the accepted risks of Q6 and Q9 to Q11 were answered for the owner and will go to it after the revise.
+1. **Why:** if this job did not exist, customers keep calling support at dinner and support keeps phoning restaurants. Assumed, not measured (the support lead's account, MAN-2570).
+2. **Simplicity:** customer status only (1 repo). It shows waiting and "taking longer", but nobody answers a silent order, so the job is not done.
+3. **Tradeoff:** a third repo (tiffin-console); support deciding for restaurants (PDC-06) with the tablet unable to show or withdraw it (PDC-16); a queue that needs people at dinner; a kill assumption (ASM-03) that only release can settle.
+4. **Assumption:** Assumption: support can work a queue faster than phoning blind (ASM-03). Evidence: Anecdotal.
+5. **Failure:** Easy to un-build: no stored status, and recorded answer times stay.
+6. **Alternative path:** candidate 2 lets the orders service itself answer a silent order: past a stated deadline the order reads as cancelled with the reason "The restaurant could not be reached in time", worked out when the order is read, so no scheduler. The customer app shows waiting, yes or no; the orders service records answer time and who answered. Two repos (tiffin-orders, tiffin-customer-app), 1 wave. It removes tiffin-console and the support-acts-for-restaurant exposure, and with them ASM-03. It brings its own costs, for the PM to weigh: the restaurant may still see and cook an order the customer was told is cancelled, and a deadline figure that is assumed. The Tech Lead must size the read-time rule; the outline sized automatic decline as an L with a scheduler, so whether a read-time rule avoids that is itself an assumption for the rival to carry.
+
+No decision packet yet: the answers given for the owner (Q1, Q4, Q5, Q8 and the accepted risks of Q6, Q9 to Q11) go to it after the promote question.
 
 ## manifest
 
 ```json
 {
  "id": "INIT-TIF-009",
- "round": 2,
+ "round": 3,
  "history": [
   {
    "round": 1,
@@ -70,12 +69,20 @@ No red team this round (handover no; revise first). No decision packet yet: Q1, 
     "V4",
     "H1"
    ]
+  },
+  {
+   "round": 2,
+   "action": "revise",
+   "failed": [
+    "R6"
+   ]
   }
  ],
  "escalation": null,
  "read": [
   "docs/prd/INIT-TIF-009/1.md",
   "docs/outline/INIT-TIF-009.md",
+  "docs/readiness/INIT-TIF-009/questions.md",
   "config/service-catalog-drivestream-lab.yaml"
  ],
  "sources": [
@@ -83,21 +90,21 @@ No red team this round (handover no; revise first). No decision packet yet: Q1, 
    "artifact": "prd-candidate",
    "repo": "drivestream-lab/tiffin-meta",
    "path": "docs/prd/INIT-TIF-009/1.md",
-   "commit": "e92936acb43a",
+   "commit": "3baead61e2e8",
    "status": "unsigned"
   }
  ],
  "callouts": [
   {
    "source": "prd-candidate",
-   "what": "the PRD candidate is not signed; it was committed by Mandate at e92936acb43a",
+   "what": "the PRD candidate is not signed; it was committed by Mandate at 3baead61e2e8",
    "effect": "answers on it were given by the Product Lead acting for the owner and go to the decision packet"
   }
  ],
  "candidates": [
   {
    "n": 1,
-   "handover": "no",
+   "handover": "yes",
    "rows": {
     "R1": {
      "verdict": "PASS",
@@ -120,9 +127,9 @@ No red team this round (handover no; revise first). No decision packet yet: Q1, 
      "quote": "actors: \"Restaurant staff: answer on the tablet today ... affected when support decides for them\"; REQ-12 covers non-support"
     },
     "R6": {
-     "verdict": "FAIL",
+     "verdict": "PASS",
      "material": true,
-     "quote": "CTR-01: \"A second answer is refused and the first stands\" and REQ-04 \"The first answer and its time stand\"; Q7 (tiffin-orders app/routes.py:55) shows cancel is allowed from accepted, so a restaurant reject after a support accept succeeds; Q8 A decides one answer per order and the contract does not yet say a cancel or reject after any answer is refused"
+     "quote": "CTR-01 invariants: \"One answer per order: once an order is accepted or cancelled, any later accept, reject or cancel, from the console or the restaurant tablet, is refused and the first stands (this changes today's rule that allows cancel from accepted)\"; errors \"already answered, including a cancel or reject after an accept (returns who and when)\""
     },
     "R7": {
      "verdict": "PASS",
@@ -139,7 +146,7 @@ No red team this round (handover no; revise first). No decision packet yet: Q1, 
     },
     "R8": {
      "verdict": "PASS",
-     "quote": "ASM-01..ASM-13 each with evidence, dependent REQs, default if false, confirm-by and status; outline assumptions carried word for word"
+     "quote": "ASM-01..ASM-14 each with evidence, dependent REQs, default if false, confirm-by and status; ASM-14 \"confirmed (readiness Q7)\"; ASM-01, 06, 09 \"accepted-risk\" with shown_false_by"
     },
     "R9": {
      "verdict": "PASS",
@@ -155,7 +162,7 @@ No red team this round (handover no; revise first). No decision packet yet: Q1, 
     },
     "R12": {
      "verdict": "PASS",
-     "quote": "actors: \"Restaurant staff: ... affected when support decides for them (PDC-06, ASM-10)\"; the second-answer case for restaurant staff is answered by Q1 (B, Later)"
+     "quote": "actors: \"A restaurant that cannot make an order support accepted cannot say so on the tablet and must phone support\"; Later: \"Tablet told when an answer is refused ... a way to withdraw a support-accepted order\""
     },
     "R13": {
      "verdict": "PASS",
@@ -171,7 +178,7 @@ No red team this round (handover no; revise first). No decision packet yet: Q1, 
     },
     "R16": {
      "verdict": "PASS",
-     "quote": "REQ-04: \"restaurant staff who answer second may see an unexplained error and may cook an order support already cancelled (PDC-13)\"; Q7 A confirms a generic 500 with no reason"
+     "quote": "REQ-04: \"Support is shown that as MSG-02\"; the restaurant's refusal is decided as Later (PDC-13, PDC-16) and said plainly in actors: \"the restaurant sees an unexplained error\""
     },
     "R17": {
      "verdict": "PASS",
@@ -179,7 +186,7 @@ No red team this round (handover no; revise first). No decision packet yet: Q1, 
     },
     "R18": {
      "verdict": "PASS",
-     "quote": "scope SCP-01..SCP-04; later \"automatic decline on a deadline; push or SMS; tablet reminders\"; budget 3 repos"
+     "quote": "constraints: \"plus one small orders-service task for the one-answer rule (PDC-16), assumed to fit 1 wave; the Tech Lead sizes it at spec\"; repos stay tiffin-orders, tiffin-console, tiffin-customer-app (PDC-03)"
     },
     "V1": {
      "verdict": "PASS",
@@ -198,17 +205,17 @@ No red team this round (handover no; revise first). No decision packet yet: Q1, 
     },
     "V4": {
      "verdict": "PASS",
-     "quote": "nfr Privacy and REQ-10 now agree with Q2 and Q3: \"Support cannot cancel an order that has waited less than 15 minutes (MSG-12)\"",
+     "quote": "REQ-04, CTR-01, actors and PDC-16 all say one answer per order and the first stands; nfr Reliability: \"The first answer stands (REQ-04)\"",
      "severity": "none"
     },
     "V5": {
      "verdict": "PASS",
-     "quote": "every cited id (CAP, REQ, JRN, CTR, OPQ, ASM, PDC, MSG, STA) exists in the candidate; no walk-time paper cited",
+     "quote": "every cited id (CAP, REQ, JRN, CTR, OPQ, ASM, PDC, MSG, STA) exists in the candidate (PDC-16 now defined); prd_lint PASS",
      "severity": "none"
     },
     "V6": {
-     "verdict": "N/A",
-     "quote": "n/a: no red team run this round (handover no, revise)",
+     "verdict": "PASS",
+     "quote": "red team ran this round: rival 2 does the same job (every order gets a yes or no) and removes tiffin-console and the support-acts-for-restaurant exposure",
      "severity": "none"
     },
     "H1": {
@@ -272,20 +279,30 @@ No red team this round (handover no; revise first). No decision packet yet: Q1, 
    "pending_decisions": []
   }
  ],
- "red_team": null,
+ "red_team": {
+  "verdict": "RIVAL",
+  "rival_shape": "Silent orders are answered by the orders service itself, with no support queue: an order with no answer after a stated deadline is read as cancelled (reason \"The restaurant could not be reached in time\") when the orders service is asked, with no scheduler; the customer app shows waiting, yes or no; the orders service records answer time and who answered (restaurant, or the deadline). Repos: tiffin-orders and tiffin-customer-app.",
+  "same_job": true,
+  "assumption": "support can work a queue faster than phoning blind (ASM-03); a deadline answer is clearer to the customer than a slower human one",
+  "removes_cost": "the tiffin-console repo and the exposure of support deciding for the restaurant (and with it the kill assumption ASM-03)",
+  "budget": {
+   "repos": 2,
+   "waves": 1
+  }
+ },
  "recommend": {
-  "action": "revise",
-  "n": 1,
+  "action": "draft-rival",
+  "n": 2,
   "reasons": [
    {
     "id": "1",
-    "text": "candidate 1 is handover no: R6 FAILs, CTR-01 and REQ-04 say the first answer stands but tiffin-orders allows cancel from accepted (Q7)",
+    "text": "candidate 1 is handover yes alone: R1-R18, V1-V6 and H1 all PASS, prd_lint clean (R6 now PASS after Q8)",
     "candidate": 1
    },
    {
     "id": "2",
-    "text": "Q8 is an answered root question (scope-change, A: one answer per order) not yet a decision in candidate 1 (REQ-04, CTR-01, PDC-13, Later list)",
-    "candidate": 1
+    "text": "candidate 1 is a large item (3 repos): a rival is required, within 2 repos and 1 wave, so the red-team skip is not offered (n=2)",
+    "candidate": 2
    }
   ]
  },
@@ -293,7 +310,85 @@ No red team this round (handover no; revise first). No decision packet yet: Q1, 
  "red_team_skip": null,
  "handoff": {
   "stage": "run-readiness",
-  "outcome": "findings"
- }
+  "outcome": "pass"
+ },
+ "folds": [
+  {
+   "q": "Q3",
+   "option": "B",
+   "change": "ASM-11 closes refuted: the orders service has no retention rule, so the PRD claims none and builds no delete (nfr Privacy)",
+   "targets": [
+    "ASM-11"
+   ],
+   "closes": [],
+   "new": []
+  },
+  {
+   "q": "Q5",
+   "option": "A",
+   "change": "ASM-03 closes accepted-risk, shown false if more than 10% of orders are unanswered after 15 minutes on 3 or more dinner services in the 4 weeks after release",
+   "targets": [
+    "ASM-03"
+   ],
+   "closes": [],
+   "new": []
+  },
+  {
+   "q": "Q6",
+   "option": "A",
+   "change": "ASM-02, ASM-04, ASM-05, ASM-07, ASM-08 and ASM-13 close accepted-risk at their defaults",
+   "targets": [
+    "ASM-02",
+    "ASM-04",
+    "ASM-05",
+    "ASM-07",
+    "ASM-08",
+    "ASM-13"
+   ],
+   "closes": [],
+   "new": []
+  },
+  {
+   "q": "Q7",
+   "option": "A",
+   "change": "ASM-14 closes confirmed: the tablet gets a generic 500 with no reason (REQ-04, actors)",
+   "targets": [
+    "ASM-14",
+    "REQ-04"
+   ],
+   "closes": [],
+   "new": []
+  },
+  {
+   "q": "Q9",
+   "option": "A",
+   "change": "ASM-09 closes accepted-risk at the PRD's figures; the PM may re-set them once after 2 weeks of data",
+   "targets": [
+    "ASM-09"
+   ],
+   "closes": [],
+   "new": []
+  },
+  {
+   "q": "Q10",
+   "option": "A",
+   "change": "ASM-06 closes accepted-risk, shown false if many orders are answered after 15 minutes and customers still phone support in the first 4 weeks",
+   "targets": [
+    "ASM-06"
+   ],
+   "closes": [],
+   "new": []
+  },
+  {
+   "q": "Q11",
+   "option": "A",
+   "change": "ASM-01 closes accepted-risk; the first 2 weeks of recorded answer times confirm it or show it false",
+   "targets": [
+    "ASM-01"
+   ],
+   "closes": [],
+   "new": []
+  }
+ ]
 }
 ```
