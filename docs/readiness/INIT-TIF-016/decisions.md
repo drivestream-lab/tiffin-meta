@@ -16,8 +16,8 @@ on-behalf-of: 0xbeefdead
 # Decisions — INIT-TIF-016
 
 - status: resolved
-- cycle: 1
-- checked-at: 2026-12-19T09:58:13Z
+- cycle: 2
+- checked-at: 2026-12-19T10:26:38Z
 
 ## Q1 — Telling restaurants before the rule changes · round 1, 1 of 12
 
@@ -350,3 +350,50 @@ on-behalf-of: 0xbeefdead
 - provisional: A — reshape before switch-on if contacts about unanswered orders are under 1 in 5 (20%) of all support contacts in the two pre-release tally weeks; 1 in 5 is a proposal (ASM-09). The owner may lower the line at the decision packet.
 - actor: claude-code
 - actor-type: agent
+
+## Q13 — Staff may cook a declined order until they tap accept · round 2, 1 of 2
+
+- question: Do we accept, as a cost of the promoted shape, that restaurant staff may cook an order the customer was told is declined until they tap accept?
+- scenario: Candidate 2 (promoted, product decision PDC-17) leaves a declined order on the restaurant's tablet; staff learn of the decline only when they tap accept and read "This order was declined and cannot be made." (message MSG-07). A restaurant that is slow to tap may start the food first. Nothing is charged either way and the customer's answer never changes, but the restaurant loses the food. The PRD carries this as assumption ASM-18 (accepted risk, shown false if staff still make food for declined orders after switch-on). The review asks you to confirm that this cost is yours to accept, and what happens if it shows up.
+- example: "The owner accepts that restaurant staff may cook a declined order until they tap accept (ASM-18, accepted risk). Taking the declined order off the tablet is Later; bring it in first if staff still make food for declined orders after switch-on."
+- recommendation: A — The cost falls on the restaurant, not the customer or the charge, and it is told about the rule before switch-on; bringing it in breaks the one-wave appetite you set. The signal that would bring it in is already written.
+- rests-on: candidate 2 is about 5.5 to 6 M and candidate 1 about 6 to 6.5 M [observed: Tech Lead, MAN-2817]; nothing is charged before the restaurant accepts [observed: brief]; staff do not make food for declined orders once refused at tap time [assumed]
+- options:
+
+| option | text | pros | cons | edit |
+|---|---|---|---|---|
+| **A** | Accept the cost; ASM-18 stays an accepted risk; taking the order off the tablet stays Later | Fits one wave (about 5.5 to 6 M against 6 M); no tablet feed. | A restaurant may waste food on a declined order until the notice before switch-on (product decision PDC-09) sinks in. | none; the PRD already says this (ASM-18, PDC-12, the Later list). The review records you as the owner of the con. |
+| **B** | Bring in taking the declined order off the tablet now (candidate 1's shape) | Staff see the decline at once. | A tablet feed; about 6 to 6.5 M against 6 M, so the wave is exceeded. | back into the cycle (a root: PDC-17, PDC-12) |
+
+- raiser: resolve-decisions
+- blocks: true
+- kind: scope-change
+- answer: A — Accept the cost; ASM-18 stays an accepted risk; taking the order off the tablet stays Later
+- answered-by: owner
+- round: 2
+- applies-to: 2
+- from: review unowned-con Q8-B
+
+## Q14 — Does the guardrail catch the harm this shape can cause · round 2, 2 of 2
+
+- question: Is "delivered orders per 100 placed fall by no more than 3 points" the right guardrail for the harm of an automatic decline, or do we add a second measure?
+- scenario: The shape can harm in two ways. (1) A restaurant that would have accepted at minute 11 loses the order, so fewer orders are delivered: the guardrail catches that. (2) Staff cook an order already declined, which wastes food and tells us the tablet change is not enough (assumption ASM-18): the guardrail does not catch it, because the customer's order was declined either way. The only signal for (2) today is staff still making food for declined orders, which nobody counts. The late accepts refused after the decline (message MSG-07) are the nearest countable proxy, but nothing says the data can give it (assumption ASM-13 is already carried, not yet checked).
+- example: "Guardrail: delivered orders per 100 placed fall by no more than 3 points over the same 4 weeks. Also reported, no threshold: late accepts refused per 100 automatic declines."
+- recommendation: A — Loss of orders is the harm that would kill this item, and the guardrail already catches it. The wasted-food harm costs a restaurant food, not a customer an answer, has its own signal in ASM-18, and a second measure needs data nobody has checked.
+- rests-on: restaurants may lose orders they would have accepted at minute 11 [assumed]; orders data can give delivered per 100 placed [assumed]; a late-accept refusal count can be read [none]
+- options:
+
+| option | text | pros | cons | edit |
+|---|---|---|---|---|
+| **A** | Keep the guardrail as it is: delivered per 100 placed, 3 points, same 4 weeks; (2) stays covered by ASM-18's signal. | No new count; nothing new to build or tally. | Wasted food is seen only if staff or restaurants say so. | none |
+| **B** | Add a reported-only second measure: late accepts refused per 100 automatic declines, in the same 4 weeks. No threshold, no kill. | Gives a number for (2); read next to the first. | Needs the data to exist (ASM-13 and the refusal count, carried to grounding); no line for what is too high. | success.guardrail gets a second counted thing; ASM-18's "shown false by" cites it; ASM-13 widens to this count |
+| **C** | Replace the guardrail with the refused-accept count and a threshold. | Aims at the shape's own harm. | Needs a threshold nobody has; drops the check on lost orders. | success.guardrail changed; threshold the owner names |
+
+- raiser: resolve-decisions
+- blocks: true
+- kind: success
+- answer: A — Keep the guardrail as it is: delivered per 100 placed, 3 points, same 4 weeks; (2) stays covered by ASM-18's signal.
+- answered-by: owner
+- round: 2
+- applies-to: 2
+- from: review guardrail-fit success

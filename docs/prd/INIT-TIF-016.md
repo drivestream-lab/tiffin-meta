@@ -1346,6 +1346,29 @@ Lifecycle of the order: create **in** (placed orders start waiting, REQ-01); cha
       "why": "the stored reason is seen by the customer only: staff see only the refusal words and support sees nothing"
     }
   ],
+  "review": {
+    "cycle": 2,
+    "status": "resolved",
+    "entries": [
+      {
+        "q": "Q13",
+        "from": "review unowned-con Q8-B",
+        "answer": "A: accept the cost; ASM-18 stays an accepted risk; taking the declined order off the tablet stays Later",
+        "declared_by": "owner"
+      },
+      {
+        "q": "Q14",
+        "from": "review guardrail-fit success",
+        "answer": "A: keep the guardrail as it is; wasted food stays covered by ASM-18's signal",
+        "declared_by": "owner"
+      }
+    ],
+    "comments": [
+      "Sweep notes: ASM-02, ASM-13, ASM-14 and ASM-16 are carried to grounding (Tech Lead; Release & Ops confirms the instance count before sign-off).",
+      "Neither answer changed the PRD text.",
+      "PDC-12 to PDC-15 were answered for the owner by the Product Lead and are confirmed with the PRD at the gate; they were not asked again here."
+    ]
+  },
   "open_questions": []
 }
 ```
