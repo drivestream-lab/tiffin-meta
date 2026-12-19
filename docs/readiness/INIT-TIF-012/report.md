@@ -11,49 +11,48 @@ actor: claude-code
 actor-type: agent
 model: claude-sonnet-5-5
 on-behalf-of: 0xbeefdead
+contributors: [mandate-test-2[bot]]
 ---
 
 # Readiness report — INIT-TIF-012
 
 ## impact
 
-Candidate 1 changes order status handling in tiffin-orders, the shared reason vocabulary in tiffin-common, the order list in tiffin-restaurants and the order view in tiffin-customer-app. The catalogue also lists tiffin-console, where support accepts and cancels orders; the candidate's behaviour for support and the pause control land there or nowhere. No live PRD is adjacent. Catalogue seams only; as-built mapping is grounding's.
+Candidate 1 changes order status handling in tiffin-orders, the shared reason vocabulary in tiffin-common, the order list in tiffin-restaurants and the order view in tiffin-customer-app. The catalogue also lists tiffin-console, where support accepts and cancels orders, and the pause control has no home yet (ASM-13, carried to the Tech Lead). The Security Engineer found tiffin-orders has no caller identity today, which the customer-only read (REQ-12) and the Operations-only pause (REQ-17) need (ASM-15, new). No live PRD is adjacent. Catalogue seams only; as-built mapping is grounding's.
 
 ## grounding
 
-Catalogue: tiffin-orders (limit, auto-decline, audit, times), tiffin-restaurants (staff view, refused accept), tiffin-common (fixed reasons), tiffin-customer-app (waiting, result, charge status), tiffin-console (support view and accept; not in the budget). Store, broker and timestamp are carried to the Tech Lead at grounding (ASM-04, ASM-06, ASM-11). Whether the console and the pause view need change is an assumption the revise adds and carries to the Tech Lead.
+Catalogue: tiffin-orders (limit, auto-decline, audit, times, caller identity), tiffin-restaurants (staff view, refused accept), tiffin-common (fixed reasons), tiffin-customer-app (waiting, result, charge status), tiffin-console (support view and accept; not in the budget). Carried to the Tech Lead at grounding: store, broker and timestamp (ASM-04, ASM-06, ASM-11), whether the console and pause control need change (ASM-13, Q7) and whether a trusted caller identity fits the 4 repos and 1 wave (ASM-15, Q9). ASM-13 and ASM-15 overlap and are checked in one reading of the code.
 
 ## questions
 
-None asked in round 2. Round 1's six questions (Q1 to Q6) are answered by the Product Lead on the owner's behalf (`acting`), folded into candidate 1 as PDC-12 to PDC-17 and left for the owner in the decision packet. Every round 2 finding is fixable in the revise without a new product decision.
+Round 3 asked three (cap 15): Q7 (ASM-13, carried to grounding), Q8 (ASM-14, confirmed by the Security Engineer with four conditions) and Q9 (caller identity: carry as ASM-15). All answered by the Product Lead on the owner's behalf (`acting`); Q9 is a scope-change root and is left for the owner in the decision packet. Q1 to Q6 stay answered.
 
 ## eval
 
 ### Candidate 1
 
-Material FAILs: R7, R8, R12, R16 (R13 non-material). Critical: V4, H1. Should-fix: V3. Handover: no. Lint: prd_lint PASS.
+Material FAILs: R7, R12. Critical: none. Should-fix: V5. Handover: no. Lint: prd_lint PASS.
 
-Round 1 re-check: R15 now PASS (the success number counts support contacts, a customer's behaviour; 95% is a working check). V4's old contradiction is gone (captured orders excluded and counted, REQ-15). R16's paused-state and charge-unknown gaps are fixed (MSG-10, MSG-11, MSG-01 to MSG-04, MSG-06). R8's ASM-01 signal now points the right way. H1's counted_by now agrees.
+Round 2 re-check: R8, R13, R16, V3, V4, H1 now PASS (MSG-01 for nothing-captured orders only, REQ-16 and MSG-12 for captured or unknown, MSG-11 names resume, kills_shape true on ASM-04, 06, 11, 13, ASM-09 and ASM-10 aligned, check interval and thresholds defined, support-contact count in Observability).
 
-New findings:
-- V4/R16: REQ-07 shows MSG-01 with "the time they will know by (placed time plus 8 minutes)" to every placed order. For an order with money captured or capture unknown, REQ-02 keeps it placed past that time, so the customer is promised an answer the PRD says will not come (JRN-03 step 1 to 3). MSG-11 tells Operations the state but no next action (resume).
-- R12/R13: REQ-05 and REQ-11 have support accepting and viewing; the catalogue puts that in tiffin-console, outside the four repos and the budget (PDC-02); REQ-13, REQ-14 and MSG-11 need an operations surface no seam owns. The surface is neither covered, out nor discovered. It can be carried to the Tech Lead as an assumption (if false: console is a fifth repo and the budget decision is reopened).
-- R7: who may pause and resume is not stated ("controlled as today" has no referent; no pause exists today). Security's answer on access is owed.
-- R8/H1: ASM-09's prose words differ from the outline's; ASM-04, ASM-06 and ASM-11 say reshape or budget reopened when false while kills_shape is false; ASM-10's dependent REQ differs between table and manifest.
-- V3 (should-fix): "next check" in REQ-04 has no interval; "unrepresentative" baseline and "about a fifth" have no test.
+Findings:
+- R12: REQ-12 and REQ-17 need a caller identity that does not exist in tiffin-orders (MAN-2696); the PRD has no assumption, requirement or Later line for it.
+- R7: conditions 2 to 4 of the Security Engineer's answer (Q8) are not yet in REQ-13, REQ-17 or nfr.
+- V5 (should-fix): the CAP-03 row omits JRN-05.
 
 Recommendation (revise candidate 1):
-1. Candidate 1 is handover no: R7, R8, R12, R16 FAIL (material) and V4, H1 critical.
-2. V4/R16: REQ-07 and MSG-01 promise a time they will know by to captured or unknown orders that REQ-02 keeps waiting; MSG-11 names no next action.
-3. R12/R13/R7: the support console and the pause control have no seam, no budget assumption and no access rule (REQ-05, REQ-11, REQ-13, MSG-11).
-4. H1/R8: ASM-04, ASM-06, ASM-11 reshape when false but kills_shape is false; ASM-09 prose differs from the outline's words.
+1. Candidate 1 is handover no: R7 and R12 FAIL (material), V5 should-fix.
+2. R12: add ASM-15 (Q9) carried to the Tech Lead, kills_shape true, overlapping ASM-13; identity must exist before release.
+3. R7: write the Security Engineer's conditions 2 to 4 into REQ-13, REQ-17 and nfr; close ASM-14 as confirmed (Q8).
+4. Write Q7's answer into ASM-13 (likely reason it holds, the pause control's home found first, a false answer is a reshape the owner decides) and add JRN-05 to CAP-03.
 
 ## manifest
 
 ```json
 {
   "id": "INIT-TIF-012",
-  "round": 2,
+  "round": 3,
   "history": [
     {
       "round": 1,
@@ -62,6 +61,20 @@ Recommendation (revise candidate 1):
         "R8",
         "R15",
         "R16",
+        "V4",
+        "H1"
+      ]
+    },
+    {
+      "round": 2,
+      "action": "revise",
+      "failed": [
+        "R7",
+        "R8",
+        "R12",
+        "R13",
+        "R16",
+        "V3",
         "V4",
         "H1"
       ]
@@ -105,8 +118,8 @@ Recommendation (revise candidate 1):
         },
         "R7": {
           "verdict": "FAIL",
-          "material": true,
-          "quote": "nfr Security: \"only the customer who placed an order can read its answer ... the automatic decline is moved by system only\" says nothing on who may pause or resume (REQ-13); negative_paths CAP-05 unauthorized: \"operations access is controlled as today\" while no pause exists today"
+          "quote": "nfr Security: \"Only Operations may pause and resume the automatic decline ... carried as ASM-14\" and REQ-17 state who, but the Security Engineer's answer (MAN-2696, Q8) adds a named Operations role, an audit record of every pause and resume and an alert after 30 minutes paused, none of which is in REQ-13, REQ-17 or nfr Observability; nfr Security says \"only the customer who placed an order can read its answer (REQ-12)\" with no statement of how the service knows the caller",
+          "material": true
         },
         "R7a": {
           "verdict": "PASS",
@@ -117,9 +130,8 @@ Recommendation (revise candidate 1):
           "quote": "DF-1, DF-2, DF-3 declare data, from, to, who can see, retention and basis; REQ-15 counts are aggregates of DF-1"
         },
         "R8": {
-          "verdict": "FAIL",
-          "material": true,
-          "quote": "ASM-09 table: \"8 min, 10 min, 95%, half, 3%, 20%, 10% and 5 points suit dinner-time behaviour\" vs the outline's \"10 min, 95%, 20%, 10% and 5 points suit dinner-time behaviour\" (manifest from_outline keeps the outline words, the prose changed them, rule 8); ASM-10 table dependent REQ \"success measure\" vs manifest REQ-07"
+          "verdict": "PASS",
+          "quote": "ASM-09 prose \"10 min, 95%, 20%, 10% and 5 points suit dinner-time behaviour\" matches the outline's; ASM-10 dependent REQ-07 in table and manifest; kills_shape true on ASM-04, 06, 11, 13 with default_if_false reshape or budget reopened; ASM-13 asked as Q7 and carried; ASM-14 asked as Q8"
         },
         "R9": {
           "verdict": "PASS",
@@ -135,13 +147,12 @@ Recommendation (revise candidate 1):
         },
         "R12": {
           "verdict": "FAIL",
-          "material": true,
-          "quote": "REQ-05 \"Restaurant staff or support try to accept\" and REQ-11 \"Staff or support view an order auto-declined\" put refusal and mover display in the support console, and REQ-13/REQ-14 put the pause and MSG-11 in an operations view; seams: tiffin-orders, tiffin-restaurants, tiffin-common, tiffin-customer-app, with no console or operations surface and no assumption that the four repos carry them"
+          "quote": "REQ-12 \"Nothing about the order is shown\" to anyone but the customer and REQ-17 \"Anyone other than Operations tries to pause\" need the service to know the caller; the Security Engineer (MAN-2696) says tiffin-orders has no caller identity or role check today, and the PRD has no REQ, assumption, Won't or Later for it (discovered surface, decided in Q9)",
+          "material": true
         },
         "R13": {
-          "verdict": "FAIL",
-          "material": false,
-          "quote": "CAP-02 (support accepts and views in tiffin-console per the catalogue) and CAP-05 (pause, MSG-11) map to no service in seams"
+          "verdict": "PASS",
+          "quote": "seams: Support tiffin-console \"assumed to need no change beyond the 4 repos (ASM-13)\"; Operations \"its home is not yet known\" (ASM-13)"
         },
         "R14": {
           "verdict": "PASS",
@@ -152,9 +163,8 @@ Recommendation (revise candidate 1):
           "quote": "success-measure: \"support contacts about an unanswered order, per 100 orders ... at most half ... first 4 weeks\"; guardrail \"does not fall more than 5 points\"; kill \"more than 20% of orders are auto-declined in any 2 weeks\"; PDC-16"
         },
         "R16": {
-          "verdict": "FAIL",
-          "material": true,
-          "quote": "REQ-07 \"MSG-01: waiting, the time they will know by (placed time plus 8 minutes)\" is shown to every placed order, including captured or unknown ones that REQ-02 keeps waiting past that time (JRN-03 step 1 to 3); MSG-11 \"says the automatic decline is paused, since when, and how many orders are now past the limit\" names no next action for Operations"
+          "verdict": "PASS",
+          "quote": "REQ-07/MSG-01 shown only \"nothing is captured\"; REQ-16/MSG-12 \"gives no time\" for captured or unknown orders; MSG-11 \"they can resume it\"; MSG-13 \"only Operations can pause or resume ... nothing was changed\""
         },
         "R17": {
           "verdict": "PASS",
@@ -175,19 +185,19 @@ Recommendation (revise candidate 1):
           "quote": "adjacent: none; no live PRD in docs/prd"
         },
         "V3": {
-          "verdict": "FAIL",
-          "severity": "should-fix",
-          "quote": "REQ-04 \"auto-declined at the next check\" (no interval; NFR Performance bounds only 1 minute after the limit); success-measure \"unrepresentative\" baseline week and \"about a fifth\" have no test; \"operations access is controlled as today\" has no referent"
+          "verdict": "PASS",
+          "quote": "REQ-04 \"the next check, which runs at least once a minute (a guess, ASM-09)\"; success-measure \"unrepresentative when fewer than 200 orders ... or an outage of more than 1 hour\"; \"20 in 100 orders placed in a week (a fifth, a guess)\"; \"if needed\" appears only inside MSG wording rules, not in an observable-result bound",
+          "severity": "none"
         },
         "V4": {
-          "verdict": "FAIL",
-          "severity": "critical",
-          "quote": "REQ-07/MSG-01 promises every placed order a time \"they will know by\" vs REQ-02/JRN-03 captured or unknown orders \"stay placed past the limit\"; nfr Observability lists no support-contact count though the success number is support contacts (ASM-10)"
+          "verdict": "PASS",
+          "quote": "REQ-07 shown to nothing-captured orders; REQ-02/REQ-16 captured or unknown orders get MSG-12 and no time; nfr Observability lists \"support contacts about an unanswered order (per 100 orders)\"",
+          "severity": "none"
         },
         "V5": {
-          "verdict": "PASS",
-          "severity": "none",
-          "quote": "every cited id exists; prd_lint PASS; no open OPQ cited"
+          "verdict": "FAIL",
+          "quote": "capabilities table CAP-03 lists \"JRN-01, JRN-02, JRN-03\" but JRN-05 cites CAP-03 and the manifest CAP-03 lists JRN-05; every cited id exists (prd_lint PASS)",
+          "severity": "should-fix"
         },
         "V6": {
           "verdict": "N/A",
@@ -195,9 +205,9 @@ Recommendation (revise candidate 1):
           "quote": "no red-team rival: red_team is null, the next step is revise"
         },
         "H1": {
-          "verdict": "FAIL",
-          "severity": "critical",
-          "quote": "assumptions ASM-06 and ASM-11 kills_shape false vs default_if_false \"reshape\" (ASM-06 \"a durable store is needed: reshape against the budget\", ASM-11 \"the success measure cannot be counted: reshape\"), ASM-04 \"the budget is reopened\"; exposures and data_flows hold (PDC-05, PDC-06)"
+          "verdict": "PASS",
+          "quote": "assumptions ASM-04, 06, 11, 13 kills_shape true agree with default_if_false \"reshape\" or \"budget is reopened\"; counted_by actor = support contacts about an unanswered order; exposures and data_flows hold (PDC-05, PDC-06)",
+          "severity": "none"
         }
       },
       "adjacent_checks": [],
@@ -269,22 +279,22 @@ Recommendation (revise candidate 1):
     "reasons": [
       {
         "id": "1",
-        "text": "candidate 1 is handover no: R7, R8, R12, R16 FAIL (material) and V4, H1 critical",
+        "text": "candidate 1 is handover no: R7 and R12 FAIL (material) and V5 should-fix; R8, R13, R16, V3, V4 and H1 pass after the round 2 revise",
         "candidate": 1
       },
       {
         "id": "2",
-        "text": "V4/R16: REQ-07 and MSG-01 promise a time they will know by to captured or unknown orders that REQ-02 keeps waiting; MSG-11 names no next action",
+        "text": "R12: REQ-12 and REQ-17 need a caller identity tiffin-orders does not have today (Security Engineer, MAN-2696); Q9 decides it as a kill assumption ASM-15 carried to grounding, which the revise writes with its decision",
         "candidate": 1
       },
       {
         "id": "3",
-        "text": "R12/R13/R7: the support console and the pause control have no seam, no budget assumption and no access rule (REQ-05, REQ-11, REQ-13, MSG-11)",
+        "text": "R7: the Security Engineer's conditions 2 to 4 (named Operations role, audit record of every pause and resume, alert after 30 minutes paused, no second approver) answered in Q8 are not yet in REQ-13, REQ-17 or nfr; ASM-14 closes as confirmed",
         "candidate": 1
       },
       {
         "id": "4",
-        "text": "H1/R8: ASM-04, ASM-06, ASM-11 reshape when false but kills_shape is false; ASM-09 prose differs from the outline's words",
+        "text": "ASM-13 answered in Q7 (carried to grounding, a false answer is a reshape the owner decides) is written into the PRD; V5: the CAP-03 row omits JRN-05",
         "candidate": 1
       }
     ]
@@ -300,7 +310,7 @@ Recommendation (revise candidate 1):
       "artifact": "prd-candidate",
       "repo": "drivestream-lab/tiffin-meta",
       "path": "docs/prd/INIT-TIF-012/1.md",
-      "commit": "c1a1980e86168cc6386e6f6ebaa4d8c962247965",
+      "commit": "828d547346ba0618c6edade8667c7a425c18d01d",
       "status": "unsigned"
     },
     {
@@ -314,13 +324,18 @@ Recommendation (revise candidate 1):
   "callouts": [
     {
       "source": "prd-candidate",
-      "what": "candidate 1 not signed; the revise fixes round 2 findings",
-      "effect": "messages, assumptions and seams change"
+      "what": "candidate 1 not signed; the revise folds Q7, Q8 and Q9",
+      "effect": "assumptions ASM-13 to ASM-15, REQ-13, REQ-17 and nfr change"
     },
     {
       "source": "release-ops",
       "what": "baseline, prepaid share and refund path still open (MAN-2682)",
       "effect": "success numbers stay guesses"
+    },
+    {
+      "source": "security",
+      "what": "Security Engineer answered ASM-14 with conditions (MAN-2696); no written security rules exist in tiffin-meta",
+      "effect": "identity is critical for release; REQ-12 and REQ-17 are untestable until built"
     },
     {
       "source": "outline",

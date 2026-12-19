@@ -156,3 +156,81 @@ on-behalf-of: 0xbeefdead
 - applies-to: 1
 - evidence: assumed
 - asm: ASM-02
+
+## Q7 — Does the console and the pause control need change beyond the 4 repos? · round 3, 1 of 3
+
+- question: How do we close assumption ASM-13: that support's refused accept and the mover display (requirement REQ-05, requirement REQ-11), and the pause control with its message to Operations (requirement REQ-13, requirement REQ-14, requirement REQ-17, message MSG-11), need no change beyond the four repos in the budget?
+- scenario: The catalogue puts support's accept and view of orders in tiffin-console, which is not one of the four repos (tiffin-orders, tiffin-restaurants, tiffin-common, tiffin-customer-app; budget product decision PDC-02, 1 wave). The PRD asks that support is refused a late accept and sees the mover as system, and that Operations can pause and resume the automatic decline and see MSG-11. If any of that needs a console change, tiffin-console is a fifth repo and the budget is reopened (it kills the shape as priced). Only the Tech Lead can read the code to say. assumption ASM-04, assumption ASM-06 and assumption ASM-11 were carried to grounding the same way (product decision PDC-17).
+- example: "ASM-13 is carried to grounding with the Tech Lead: support's refused accept, the mover display, the pause control and MSG-11 need no change beyond the four repos. If false, tiffin-console is a fifth repo and the budget (PDC-02) is reopened."
+- recommendation: A — It is a code fact only the Tech Lead can check, and PDC-17 already carries the other three shape-breaking facts the same way. B is better only if you want it settled before the gate; C and D are not recommended without evidence.
+- rests-on: the catalogue lists support accept and view in tiffin-console [observed: config/service-catalog-drivestream-lab.yaml]; the four repos are the budget [observed: PDC-02]; whether console or pause need change [assumed]
+- options:
+
+| option | text | pros | cons | closes |
+|---|---|---|---|---|
+| **A** | Carry to grounding: the Tech Lead checks it first at /ground-prd. If false: tiffin-console is a fifth repo and the budget (PDC-02) is reopened. | Same treatment as ASM-04, 06, 11; no new wait before the gate | A false answer costs a reshape after the PRD is signed | carried |
+| **B** | Ask the Tech Lead now, before the gate, and confirm it: no console change is needed | Settles the biggest budget risk early; confirmed is the first choice for a checkable fact | One more wait; the Tech Lead maps repos at grounding anyway | confirmed |
+| **C** | Ask the Tech Lead now and the answer is refuted: the console needs change, so tiffin-console is a fifth repo | A refutation reshapes now, before the gate | Reopens the budget (PDC-02) at once | refuted |
+| **D** | Bring the console in now: name tiffin-console as a fifth repo and reopen the budget | No hidden risk | Raises the appetite beyond small (PDC-02) with no evidence it is needed | overridden |
+
+- raiser: product-manager
+- blocks: false
+- kind: assumption
+- answer: A — carried to grounding with the Tech Lead, first check; if false tiffin-console is a fifth repo and the budget (PDC-02) is reopened. The PRD adds the likely reason it holds (the late-accept refusal and the mover label are enforced in tiffin-orders, which the console calls, so the console only shows the result), says the pause control's home is not yet known and the Tech Lead finds it first (a new console screen only makes ASM-13 false), and that a false ASM-13 is a reshape the owner decides (cut the pause control, make it config or API only, or raise the appetite), costing a reshape after signing (Product Lead on the owner's behalf, MAN-2698)
+- answered-by: acting
+- round: 3
+- applies-to: 1
+- evidence: none
+- asm: ASM-13
+- asked-to: tech-lead
+
+## Q8 — Who may pause and resume the automatic decline? · round 3, 2 of 3
+
+- question: How do we close assumption ASM-14 ("only Operations may pause and resume the automatic decline, and every other role is refused"; requirement REQ-13, requirement REQ-17, message MSG-13), now that the Security Engineer has answered?
+- scenario: The Security Engineer answered on MAN-2696 (declared on their behalf; they relied on the code and the PRD only, as no written security rules exist in tiffin-meta): they CONFIRM the rule that only Operations may pause and resume, with four conditions. (1) Caller identity: tiffin-orders has no caller identity or role check today (tiffin-orders/app/routes.py), so the pause endpoint must refuse by default when a role is missing or forged; this is Q9. (2) A named Operations role, not general console access, since support shares the console. (3) Audit of who, when and previous state for every pause and resume, and an alert if the decline stays paused too long (suggested 30 minutes, a guess). (4) No second approver; revisit if the pause becomes per-restaurant. MSG-13 wording is fine; the same refusal goes to every non-Operations caller.
+- example: "ASM-14 confirmed by the Security Engineer (MAN-2696, on their behalf; relied on tiffin-orders/app/routes.py and the PRD, no written security rules): only a named Operations role may pause and resume; every pause and resume records who, when and the previous state; an alert fires if the decline stays paused for 30 minutes (a guess); no second approver. Caller identity is Q9."
+- recommendation: A — A confirmed answer from the owner of access, with conditions, is a close; conditions 2 to 4 are small and fit REQ-13 and REQ-17. C leaves open what has been answered; B contradicts their advice.
+- rests-on: the Security Engineer's answer [observed: MAN-2696]; tiffin-orders has no caller identity [observed: MAN-2696, tiffin-orders/app/routes.py as read by the Security Engineer]; the 30-minute alert is a guess [assumed]
+- options:
+
+| option | text | pros | cons | closes |
+|---|---|---|---|---|
+| **A** | Confirmed, with conditions 2 to 4 written into the PRD (named Operations role, audit record of every pause and resume, alert after 30 minutes paused, no second approver); condition 1 goes to Q9 | Closes ASM-14 with the owner of access having checked it; audit and alert make a silent pause visible | Adds an audit record and an alert to the PRD (small); ASM-14 then rests on the identity answer in Q9 | confirmed |
+| **B** | Refuted: ask the Security Engineer for another rule (another role or a second approver) | Safer if a pause is judged too risky | They already said a second approver only slows an incident; adds a round | refuted |
+| **C** | Keep open to the gate | No change now | An open assumption cannot be at the gate; nothing is left to wait for | open |
+
+- raiser: product-manager
+- blocks: false
+- kind: assumption
+- answer: A — ASM-14 confirmed on the rule (only Operations may pause and resume) by the Security Engineer (MAN-2696), with conditions 2 to 4 written into the PRD: a named Operations role, not general console access; an audit record of who, when and the previous state for every pause and resume; an alert after 30 minutes paused (a guess, added to the PRD's guessed thresholds); no second approver, revisited if the pause becomes per-restaurant. Condition 1, caller identity, is not closed here and goes to Q9. The audit record and alert are small and fit the 1-wave appetite; the Tech Lead sizes them at grounding (Product Lead on the owner's behalf, MAN-2699)
+- answered-by: acting
+- round: 3
+- applies-to: 1
+- evidence: declared
+- declared_by: security-engineer
+- asm: ASM-14
+- asked-to: security-engineer
+- checked-by: Security Engineer, MAN-2696 (read tiffin-orders/app/routes.py and docs/prd/INIT-TIF-012/1.md at 828d547346ba; no written security rules exist)
+
+## Q9 — Caller identity is missing today: cut, later, bring in, or carry? · round 3, 3 of 3
+
+- question: requirement REQ-12 (a customer sees only their own order) and requirement REQ-17 (only Operations may pause and resume) both need the service to know who is calling. The Security Engineer (MAN-2696, declared on their behalf; they read tiffin-orders/app/routes.py and the PRD) says tiffin-orders has no caller identity or role check today: any caller can read any order, and tiffin-console calls the same open endpoints. Is that discovered surface cut, later, brought in, or carried?
+- scenario: A caller identity set by a trusted layer, with a refusal by default when the role is missing or forged, is not in the PRD or its budget (4 repos, 1 wave, product decision PDC-02). The Security Engineer rates it critical for release: until it exists REQ-12 and REQ-17 cannot be tested, and a wrongful pause stops every auto-decline for every restaurant. The new charge status makes an unprotected order read more sensitive than today. They say it may exceed the 4-repo budget (assumption ASM-13); the Tech Lead can say where identity lives from the code, and has not looked at this yet.
+- example: "ASM-15 (kill assumption, carried to grounding with the Tech Lead): a trusted caller identity and role (customer, restaurant staff, support, Operations), refused by default when missing or forged, can be added within the 4 repos and 1 wave, so REQ-12 and REQ-17 are testable. If false, the owner decides: cut the pause control from this wave, make it a config-only control outside the service, or raise the appetite. Source: Security Engineer, MAN-2696."
+- recommendation: A — The job depends on REQ-12 and REQ-17, which are already in the PRD, so this is a feasibility fact for the Tech Lead, not new scope; the Security Engineer says it may fit and only the code settles it. B drops the only rollback lever for a risk not yet sized; C raises the appetite without a number.
+- rests-on: tiffin-orders has no caller identity [observed: MAN-2696, tiffin-orders/app/routes.py as read by the Security Engineer]; whether identity fits the 4 repos and 1 wave [assumed]
+- options:
+
+| option | text | pros | cons |
+|---|---|---|---|
+| **A** | Carry to grounding as a new kill assumption (assumption ASM-15): a trusted caller identity and role can be added within the 4 repos and 1 wave. Tech Lead checks it first. If false the owner decides, with what each adds, costs and defers: cut the pause control from this wave, make it a config-only control outside the service, or raise the appetite | The PRD keeps REQ-12 and REQ-17 as written; same treatment as assumption ASM-04, 06, 11, 13; the facts come from the code | A false answer after signing is a reshape; the pause control and customer privacy ship late or not at all in that case |
+| **B** | Cut the pause control (capability CAP-05, requirement REQ-13, requirement REQ-14, REQ-17, message MSG-10, message MSG-11, message MSG-13) from this phase as Later; REQ-12 stays and identity is carried for it alone | Removes the pause-control risk from this release; smaller | Loses the rollback lever (REQ-13, Rollback): a bad limit cannot be paused; REQ-12 still needs identity |
+| **C** | Bring identity in now at its stated cost: more work in tiffin-orders and tiffin-console to pass the caller, the budget reopened to the owner before the gate | No hidden risk; REQ-12 and REQ-17 become testable | Appetite raised above small with no sizing yet; the owner set the budget once (PDC-02) |
+
+- raiser: product-manager
+- blocks: true
+- kind: scope-change
+- answer: A — carry caller identity to grounding as a new kill assumption ASM-15 with the Tech Lead: a trusted caller identity and role (customer, restaurant staff, support, Operations), refused by default when missing or forged, can be added within the 4 repos and 1 wave, so REQ-12 and REQ-17 are testable. If false the owner decides between cutting the pause control from this wave, making it a config-only control outside the service, or raising the appetite, with what each adds, costs and defers. Overlaps ASM-13 (tiffin-console must pass the caller), so the Tech Lead checks both in one reading of the code. Shown false when the Tech Lead finds no existing trusted layer that can set identity. Identity must exist before release. Provisional; the owner confirms in the decision packet (Product Lead on the owner's behalf, MAN-2700)
+- answered-by: acting
+- round: 3
+- applies-to: 1
