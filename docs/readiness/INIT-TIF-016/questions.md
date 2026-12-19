@@ -1,0 +1,118 @@
+---
+contract-version: "3"
+skill: run-readiness
+skill-version: 3.0.0-rc.9
+kind: initiative
+repo: drivestream-lab/tiffin-meta
+role: product-manager
+lane: pm
+act: judge
+actor: claude-code
+actor-type: agent
+model: claude-sonnet-5-5
+on-behalf-of: 0xbeefdead
+---
+
+# Questions — INIT-TIF-016
+
+## Q1 — The kill assumption: support contacts are driven by unanswered orders · round 1, 1 of 3
+
+- question: Do we go ahead on the bet that most of support's contacts are about orders nobody answered (assumption ASM-10), so that declining them automatically will halve the contacts?
+- scenario: PRD candidate 1 rests on assumption ASM-10 (requirement REQ-01), the kill assumption. Nobody has counted it; the frequency itself is assumed (assumption ASM-01). Only real use settles it: support's tally from two weeks before release and the 4 weeks after switch-on (kill threshold in product decision PDC-07).
+- example: "ASM-10 (kill assumption, evidence assumed): support contacts are driven by unanswered orders. Closed as accepted-risk; shown false by support's tally if contacts about unanswered orders per 100 orders fall by less than a quarter after 4 weeks of the automatic decline (PDC-07)."
+- recommendation: A — only real use settles it, the kill rule already stops us after 4 weeks, and no past count exists to check.
+- rests-on: no past count of unanswered orders exists [observed: brief, "How often it happens now: we don't know"]; the kill threshold is a quarter over 4 weeks [observed: PRD success-measure, PDC-07]; contacts about unanswered orders drive support's load [assumed]
+- options:
+
+| option | text | pros | cons | closes |
+|---|---|---|---|---|
+| **A** | Accepted risk: go on; settled at release by the tally; shown false if contacts about unanswered orders per 100 orders fall by less than a quarter after 4 weeks. | No delay; the kill rule and tally already measure it. | If false, a wave of about 5 to 5.5 M is spent on a shape that does not move the number. | accepted-risk |
+| **B** | Refuted: send it back to the outline for a smaller shape. | Avoids spending a wave on an unproven claim. | Delays the item; any other shape has no count either. | refuted |
+| **C** | Check first: ask support for a past count before signing. | Turns a bet into a fact. | The brief says no count exists; delays signing. | confirmed |
+
+- raiser: product-manager
+- blocks: false
+- kind: assumption
+- answer: A — accepted risk. Go on; the 4-week kill rule tests it. Added check: the two pre-release weeks of the tally give a free read; if contacts about unanswered orders are a small share of all contacts, reshape before switch-on. Owner to confirm support commits to keeping the tally.
+- answered-by: acting
+- round: 1
+- applies-to: 1
+- actor: claude-code
+- actor-type: agent
+- evidence: assumed
+- asm: ASM-10
+- shown_false_by: contacts about unanswered orders per 100 orders fall by less than a quarter after 4 weeks
+
+## Q2 — Telling restaurants before the rule changes · round 1, 2 of 3
+
+- question: Restaurants that could answer late will now have an unanswered order declined after 10 minutes. Do we tell them first, and is that part of this item?
+- scenario: Legal (the Legal Adviser's answer on MAN-2795) asked us to confirm that the partner agreement allows an automatic decline and that restaurants are told. PRD candidate 1 covers restaurant staff only when they tap a late accept (message MSG-07) and says nothing about a notice before launch. This is discovered surface, decided here as cut, later or bring-in. A notice is not build work in the three repos (tiffin-orders, tiffin-restaurants, tiffin-customer-app).
+- example: "Before switch-on, restaurants are told that an order nobody answers within 10 minutes is declined, and the Legal Adviser confirms the partner agreement allows it (release condition, no build cost)."
+- recommendation: A — it costs no build, answers Legal's request, and a surprise decline of a restaurant's order is the likeliest complaint at launch.
+- rests-on: Legal asked for it [declared: Legal Adviser, MAN-2795]; the partner agreement allows an automatic decline [none]; a notice needs no work in the three repos [assumed]
+- options:
+
+| option | text | pros | cons |
+|---|---|---|---|
+| **A** | Bring in, outside the build: a release condition: restaurants are told, and the Legal Adviser confirms the partner agreement allows it, before switch-on. | Restaurants are not surprised; answers Legal; keeps the budget of 3 repos and 1 wave. | Release waits for the notice and the agreement check; someone must send it. |
+| **B** | Later: ship without a notice. | Nothing waits. | Restaurants learn of the rule from a refused late accept; possible agreement breach. |
+| **C** | Cut: not this item. | Smallest paper. | Same risk as B with no record that it is wanted. |
+
+- raiser: product-manager
+- blocks: false
+- kind: scope-change
+- answer: A — bring in outside the build, as a release condition: restaurants are told before switch-on and the Legal Adviser confirms the partner agreement allows it; if it does not, the automatic decline waits (a hold, not a rescope). Default sender: the Release & Ops Lead. No tablet banner or in-app notice (that would be build).
+- answered-by: acting
+- round: 1
+- applies-to: 1
+
+## Q3 — The low-stakes release bets, together · round 1, 3 of 3
+
+- question: Eight assumptions in PRD candidate 1 can only be settled by real use or by data that exists after release. Do we accept them together, each with its default if false?
+- scenario: All eight carry over from the outline (assumption ASM-01, assumption ASM-02, assumption ASM-03, assumption ASM-06, assumption ASM-09, assumption ASM-11, assumption ASM-12, assumption ASM-13). None changes what we build; each has a written default if false and is cheap to reverse. ASM-02 (orders data could give a past count) and ASM-13 (orders data can give delivered per 100 placed) are facts the orders data may answer today.
+- example: "ASM-01, ASM-03, ASM-06, ASM-09, ASM-11, ASM-12 (evidence assumed): accepted-risk, settled at release by support's tally, the wave outcome and order-page visits; ASM-02 and ASM-13 carried to grounding (Tech Lead); each default if false as written."
+- recommendation: B — six are bets only use settles, but ASM-02 and ASM-13 are facts the orders data can answer now.
+- rests-on: none of the eight changes what we build [observed: PRD assumptions table, defaults column]; the tally runs two weeks before release [assumed]; orders data can give a past count and delivered per 100 placed [none]
+- options:
+
+| option | text | pros | cons | closes |
+|---|---|---|---|---|
+| **A** | Accept all eight as accepted-risk at release, each shown false by its own measure. | No delay; every default is already written. | Two checkable facts stay guesses; if several fail together there is no baseline or guardrail. | accepted-risk |
+| **B** | Accept six (ASM-01, ASM-03, ASM-06, ASM-09, ASM-11, ASM-12) as accepted-risk; carry ASM-02 and ASM-13 to the Tech Lead's grounding. | Turns two guesses into facts; signing does not wait. | Costs a check by the Tech Lead. | accepted-risk |
+| **C** | Go through them one by one. | Full control. | Eight more questions for no change in what we build. | confirmed |
+
+- raiser: product-manager
+- blocks: false
+- kind: assumption
+- answer: B — accepted-risk for ASM-01, ASM-03, ASM-06, ASM-09, ASM-11, ASM-12 (each shown false by its own measure; if the tally does not run two weeks before release, there is no baseline and the kill rule applies). ASM-02 and ASM-13 are not bets: carried to the Tech Lead's grounding (can the orders data give a past count of unanswered orders, and delivered per 100 placed); signing does not wait; written defaults apply if the data cannot.
+- answered-by: acting
+- round: 1
+- applies-to: 1
+- evidence: assumed
+
+## Q4 — The four checkable facts · round 1, 4 of 4
+
+- question: Four assumptions in PRD candidate 1 are facts a teammate can check, not bets. How do we close them?
+- scenario: Two have answers already: assumption ASM-04 (Legal confirms the decline wording) was answered by the Legal Adviser, yes with two conditions (MAN-2795); assumption ASM-07 (an environment-setting switch takes effect within 5 minutes) by the Release & Ops Lead, yes with conditions (MAN-2796). Assumption ASM-05 (tablet client size, and what the console shows on a refused change) and assumption ASM-08 (decline recorded within 1 minute of the 10th minute) wait on the Tech Lead (MAN-2797); only the code settles them, and grounding reads the code. This question was added when the round was checked, so the round has 4 questions.
+- example: "ASM-04 confirmed with conditions (Legal Adviser, MAN-2795): message MSG-03 only for reason no-answer-in-time, else message MSG-06; no authorisation hold. ASM-07 confirmed with conditions (Release & Ops Lead, MAN-2796): setting change only, at least 2 instances, timers survive a restart, the decline checks the switch when it fires, rehearsal over 4 minutes makes it a runtime setting. ASM-05 and ASM-08 carried to grounding (Tech Lead): if false, cut customer-app wording first, or widen the 1-minute bound."
+- recommendation: A — the owners of both answered facts settled them and the conditions go into the paper now; the two code facts are checked from the code at grounding, and the defaults already say what to cut.
+- rests-on: Legal and Release & Ops answered yes with conditions [declared: MAN-2795, MAN-2796]; the tablet size and the 1-minute bound are checkable from the code [none]; the wave fits at about 5 to 5.5 M [assumed]
+- options:
+
+| option | text | pros | cons | closes |
+|---|---|---|---|---|
+| **A** | Confirm ASM-04 and ASM-07 with their conditions, written into the PRD at revise; carry ASM-05 and ASM-08 to the Tech Lead at grounding. | Closes what is answered; conditions get written down; no wait. | The Tech Lead's answer may break the thin budget (about 5 to 5.5 M against 6 M, a guess) after signing. | confirmed |
+| **B** | As A, but wait for MAN-2797 and close ASM-05 and ASM-08 now. | Budget risk known before the gate. | Holds the round. | confirmed |
+| **C** | Refuted: send the PRD back for a different switch or wording. | Avoids both conditions. | Neither teammate said no; costs a round for no gain. | refuted |
+
+- raiser: product-manager
+- blocks: false
+- kind: assumption
+- answer: A — ASM-04 and ASM-07 confirmed with their conditions (written into REQ-08, REQ-09, REQ-11 and the operations line at revise); ASM-05 and ASM-08 carried to the Tech Lead at grounding (if ASM-05 is false cut extra customer-app wording first; if ASM-08 is false widen the 1-minute bound and soften the 10-minute wording).
+- answered-by: acting
+- round: 1
+- applies-to: 1
+- evidence: none
+- asked-to: legal-adviser, release-ops-lead, tech-lead
+- checked-by: Legal Adviser (MAN-2795), Release & Ops Lead (MAN-2796)
+- declared_by: legal-adviser, release-ops-lead
