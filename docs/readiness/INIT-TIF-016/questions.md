@@ -116,3 +116,49 @@ on-behalf-of: 0xbeefdead
 - asked-to: legal-adviser, release-ops-lead, tech-lead
 - checked-by: Legal Adviser (MAN-2795), Release & Ops Lead (MAN-2796)
 - declared_by: legal-adviser, release-ops-lead
+
+## Q5 — The console shows nothing when support tries to change an already-declined order · round 2, 1 of 2
+
+- question: Do we change the console so support is told when an order is already declined, or leave it as it is today?
+- scenario: PRD candidate 1 says support is told "already declined" (message MSG-08, requirement REQ-05) and also says the console is not changed (constraints, decision PDC-02). Assumption ASM-15 said the console already shows a refusal. The Tech Lead read the code (MAN-2797) and found it does not: tiffin-console throws on a failed answer, the buttons do not catch it, so support sees no message and the row stays until reload. The order itself cannot change, so the customer's answer is safe. ASM-15 is refuted, so the PRD contradicts itself. The surface is beyond the outline's scope: cut, later or bring-in. The console fix is S, one file, in a fourth repo (tiffin-console); the wave is about 6 to 6.5 M against a stated guess of 6 M.
+- example: "The console is not changed (PDC-02). When support taps accept or cancel on an order that is already declined, the order does not change and the console shows no message, as today (ASM-15 refuted, MAN-2797). A console message for this is Later."
+- recommendation: A — The order cannot change either way, the console behaves after this change as it does today, and the wave has almost no room, so a fourth repo is the wrong place to spend it. The Later entry keeps it wanted.
+- rests-on: the console shows nothing on a refused change today [observed: Tech Lead, MAN-2797]; the console fix is S, one file [observed: Tech Lead, MAN-2797]; the wave is about 6 to 6.5 M against a guess of 6 M [assumed]
+- options:
+
+| option | text | pros | cons |
+|---|---|---|---|
+| **A** | Later: the console is not changed. Support gets no message on a refused change (as today); requirement REQ-05, requirement REQ-14, journey JRN-04 and MSG-08 drop the promise to tell support, and the console fix goes in the Later list. | Keeps 3 repos and 1 wave; nothing new for support to learn; the answer still never changes. | Support sees no explanation on a declined order; they may repeat the tap or phone. |
+| **B** | Bring in: a small console change shows MSG-08. The budget is raised to 4 repos, 1 wave, knowingly. | Support is told, as the PRD already promises. | A fourth repo in a wave with almost no room; second thing cut if the wave runs over. |
+| **C** | Cut: not this item, with no Later entry. | Smallest paper. | Same effect as A, and nothing records that it is wanted. |
+
+- raiser: product-manager
+- blocks: false
+- kind: scope-change
+- answer: A — Later. The console is not changed; support gets no message on a refused change, as today. Remove the promise to tell support from REQ-05, REQ-14, JRN-04 step 3 and the CAP-05 error row; drop MSG-08; mark ASM-15 refuted; add the console message to Later. New bet: support may repeat taps or phone about declined orders; shown false by support's tally of those after switch-on; if a visible share of contacts, bring the console fix in first.
+- answered-by: acting
+- round: 2
+- applies-to: 1
+
+## Q6 — What counts as a "small share" in the early read? · round 2, 2 of 2
+
+- question: When the two pre-release tally weeks show contacts about unanswered orders are a small share of all support contacts, we reshape before switch-on. How small is small?
+- scenario: PRD candidate 1 writes this rule in the success measure and in assumptions ASM-01 and ASM-10 (the kill assumption) with no number, so the spec and the support lead would each guess where it trips. Support's tally starts two weeks before release (assumption ASM-12), so the number is read before any build is wasted. Success is halving contacts about unanswered orders per 100 orders (decision PDC-07); if these contacts are a small part of the load, halving them cannot move support's load much. No past count exists, so any threshold is a proposal (like assumption ASM-09).
+- example: "Early read (ASM-10): if, in the two pre-release tally weeks, contacts about unanswered orders are under 1 in 5 of all support contacts, we reshape before switch-on. The 1 in 5 is a proposal (ASM-09)."
+- recommendation: A — It is the only option that can stop a wave before it is spent, and at 1 in 5 the halving still means at least a tenth of support's load. The number is a proposal the tally can correct.
+- rests-on: no past count exists [observed: brief, "How often it happens now: we don't know"]; the tally runs two weeks before release [assumed]; 1 in 5 is a fair line for "small" [assumed]
+- options:
+
+| option | text | pros | cons |
+|---|---|---|---|
+| **A** | Reshape if contacts about unanswered orders are under 1 in 5 (20%) of all support contacts in the two pre-release weeks. | Halving them moves at least 10% of support's load; simple to read from the tally. | A guess; a share just above 20% still ships a modest win. |
+| **B** | Reshape if under 1 in 10 (10%). | Rarely stops the item; keeps the brief's intent. | Allows an item that halves only 5% of the load. |
+| **C** | No early-read rule: only the 4-week kill rule applies. | Simplest; no guess. | We learn the problem was small only after a wave is spent. |
+
+- raiser: product-manager
+- blocks: false
+- kind: success
+- answer: A — reshape before switch-on if contacts about unanswered orders are under 1 in 5 (20%) of all support contacts in the two pre-release tally weeks; 1 in 5 is a proposal (ASM-09). The owner may lower the line at the decision packet.
+- answered-by: acting
+- round: 2
+- applies-to: 1
