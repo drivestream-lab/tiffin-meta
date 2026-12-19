@@ -12,74 +12,43 @@ actor-type: agent
 model: claude-sonnet-5-5
 on-behalf-of: 0xbeefdead
 contributors: [mandate-test-2[bot]]
+contributors: [mandate-test-2[bot]]
 ---
 
 # Readiness — INIT-TIF-016
 
 ## impact
-tiffin-orders (the 10-minute decline, the one-answer rule, the stored reason, the switch), tiffin-restaurants (late-accept refusal on the tablet), tiffin-customer-app (waiting and result wording). The console (tiffin-console) is not changed; Q5 left it unchanged and put its refusal message in Later.
+tiffin-orders (the 10-minute decline, the one-answer rule, the stored reason, the switch), tiffin-restaurants (late-accept refusal on the tablet), tiffin-customer-app (waiting and result wording). The console (tiffin-console) is not changed (PDC-10).
 
 ## grounding
-Not done from meta. Catalogue seams only: operations, restaurant staff, support and customers meet tiffin-orders. Carried to the Tech Lead's grounding: ASM-02, ASM-05, ASM-13, ASM-14, and a new fact (one instance with an in-memory store, tablet feed wired in production, replica count), which Release & Ops could not verify (MAN-2804). The Tech Lead's code reading (MAN-2797) is folded into the findings: the tablet change is S to M, the console shows nothing on a refused change, the 1-minute bound is feasible with a 30-second sweep, and the wave is about 6 to 6.5 M.
+Not done from meta. Catalogue seams only: operations, restaurant staff, support and customers meet tiffin-orders. Carried to the Tech Lead's grounding: ASM-02, ASM-05, ASM-13, ASM-14, ASM-16.
 
 ## questions
-Round 2 asked 2 (see questions.md): Q5 console refusal, scope-change, answered Later (acting, for the decision packet); Q6 threshold of the early read, answered 1 in 5 (acting, for the decision packet). Facts brought to teammates: Tech Lead (MAN-2797, answered), Release & Ops (MAN-2804, could not verify; commits to one instance, the tablet feed not assumed wired). OPQ-01 is non-blocking and is asked at promote.
+Round 3 asks none. Every failing row is a correction to the paper or a proposal under ASM-09 that the owner may change at the decision packet. OPQ-01 is non-blocking and is asked at promote.
 
 ## eval
-### Candidate 1 - pass 1 (R1-R18)
-| ID | Verdict | Quote |
-|---|---|---|
-| R1 | PASS | job: "knows within 11 minutes whether the food is coming"; budget 3 repos, 1 wave (PDC-02); constraints "Sized at about 5 to 5.5 M" (stale, see V4) |
-| R2 | PASS | CAP-01..CAP-05 each list REQs; REQ-01 cites CAP-01 ... REQ-16 cites CAP-01 |
-| R3 | PASS | REQ-01: "declined with the reason \"no answer in time\", no later than 1 minute after the 10th minute" |
-| R4 | FAIL | REQ-05: "the person is told it is already answered (MSG-07 on the tablet, MSG-08 for support)" vs the console shows nothing on a refused change today (Tech Lead, MAN-2797); CAP-05 error cites REQ-05 |
-| R5 | PASS | actors: Customer, Restaurant staff, Support, Operations, Courier (not affected) |
-| R6 | PASS | CTR-01 tiffin-orders -> tiffin-customer-app; CTR-02 tiffin-orders -> tiffin-restaurants |
-| R7 | PASS | nfr: Security, Reliability, Performance, Observability, Privacy, Migration/compatibility, Rollback, Operations all specified |
-| R7a | PASS | nfr Security: "The decline reason comes from a fixed list; no free text is rendered or stored"; untrusted_input [] |
-| R7b | PASS | data_flows: "decline reason stored with the order" to server-store, seen by customer, restaurant staff, support, basis contract (PDC-05) |
-| R8 | FAIL | ASM-15 "the console already shows a refusal" is refuted by the Tech Lead (MAN-2797) but still status carried; ASM-08 shown feasible (30-second sweep) but still carried; ASM-07 condition "at least 2 instances" contradicted by Release & Ops (MAN-2804: one instance) |
-| R9 | PASS | OPQ-01 owner PM, blocking no, required-by spec, default "Declined within 1 minute of recovery (REQ-15)" |
-| R10 | PASS | non-goals: Won't and Later lists; "Adjacent lines: none; no live PRD exists." |
-| R11 | PASS | REQ-01..REQ-16 name conditions and observable results with no control, store or route |
-| R12 | FAIL | actors: "Support: steps in through the console's existing accept and cancel actions" meets a refusal with no message; Q5 decided Later and scope.discovered holds only the restaurant notice (PDC-09) |
-| R13 | PASS | seams: tiffin-orders, tiffin-restaurants, tiffin-customer-app, tiffin-console (unchanged) - the services the catalogue names for the three CAP surfaces |
-| R14 | PASS | JRN-01..JRN-05 each numbered steps from the actor's trigger to what they see, e.g. JRN-03 "A staff member taps accept late and sees ... (MSG-07)" |
-| R15 | PASS | success-measure: counted "contacts from customers to support about unanswered orders, per 100 orders placed"; kill and guardrail carried from PDC-07 |
-| R16 | FAIL | JRN-04 step 3: "told it is already declined (MSG-08)"; MSG-08 "Support, accept or cancel on a declined order" cannot be shown, the console is unchanged (constraints "No console change") |
-| R17 | PASS | STA-01 waiting, STA-02 accepted, STA-03 declined carried from PDC-06; lifecycle create/change in, retire n/a, dependency lost in (REQ-15) |
-| R18 | PASS | SCP-01..SCP-05 each served by CAP-01..CAP-05; scope.discovered PDC-09 bring-in at 0 repos, 0 waves; 3 repos within budget |
+Candidate 1, round 3: the round-2 findings are folded (console promise removed, early read numbered, REQ-04 bounded, ASM-07/08/15/16 updated, bare Q citations gone). Scored blind again, four things remain.
 
-### Candidate 1 - pass 2 (V1-V6) and H1
-| ID | Verdict | Quote |
-|---|---|---|
-| V1 | PASS | REQ-01..REQ-17 name conditions and results; constraints "No new order status that every repo must take" states a budget limit, not a REQ design |
-| V2 | PASS | adjacent: [] - no live PRD in docs/prd/ |
-| V3 | FAIL (should-fix) | success-measure "a small share of all contacts" (ASM-01, ASM-10) has no number; REQ-04 "within the same minute, around the 10th minute" |
-| V4 | FAIL (critical) | REQ-05, REQ-14, JRN-04 promise support a message while constraints say "No console change" and ASM-15 is refuted; constraints "about 5 to 5.5 M" vs Tech Lead 6 to 6.5 M; nfr operations "at least 2 instances" vs one instance (MAN-2804) |
-| V5 | FAIL (should-fix) | summary "Release conditions outside the build (Q2)"; assumptions "Closed at readiness round 1: Q1 (ASM-10), Q3, Q4"; PDC-09 source "Readiness Q2": bare Q{n} of a paper dropped at the gate |
-| V6 | N/A | no rival yet: red_team null |
-| H1 | FAIL (critical) | PDC-05 exposures "auto-decline reason on the order" who support and data_flows who_can_see "customer, restaurant staff, support" vs non-goals "A console change (showing the reason, a queue)": no prose shows support the reason (nfr Privacy "Seen by ... support") |
+- R8 FAIL: ASM-17 and the Later entry say "a visible share of contacts" with no number. Fix: a proposed line (for example 1 in 10, 10%, of all support contacts in the 4 weeks after switch-on), a proposal under ASM-09; drop "may" in the status note.
+- V4 critical and H1 critical: ASM-01 (assumptions table, manifest callout, manifest shown_false_by) says "shown false if ... 1 in 5 (20%) or more"; the success-measure and ASM-10 say reshape if under 1 in 5. Make ASM-01 agree: under 1 in 5.
+- V4: nfr Privacy "no message (push, SMS, email) is sent" contradicts REQ-17's written notice to operations; say no message goes to customers and the operations notice (MSG-11) carries no personal data. Summary "thin room" vs constraints "no room": use one wording, "no room".
+- V3 should-fix: "late accept is refused" (summary, CAP-02) while REQ-04 lets an accept up to 1 minute after the 10th minute win; say "an accept after the decline is recorded is refused".
+- Lint: prd_lint passes with one WARN (unknown-role release-ops-lead, not a finding on the paper).
 
-Material FAILs: 4 (R4, R8, R12, R16). Critical: 2 (V4, H1). Lint: prd_lint PASS. Handover: no.
-
-### Comparison
-One candidate scored; no comparison.
+Material FAILs: 1 (R8). Critical: 2 (V4, H1). Handover: no.
 
 ### Recommendation
 revise candidate 1 (`/write-prd` revise):
-1. candidate 1 is handover no: R4, R8, R12 and R16 FAIL, V4 and H1 are critical.
-2. Q5 (scope-change, answered Later) reshapes candidate 1: REQ-05, REQ-14, JRN-04, MSG-08, ASM-15 and non-goals.
-3. Q6 and the Tech Lead and Release & Ops answers fold in at revise: ASM-01, ASM-10, ASM-08, ASM-07, constraints budget.
-
-To fix at revise: remove the promise to tell support from REQ-05, REQ-14, JRN-04 step 3 and the CAP-05 error row, drop MSG-08, mark ASM-15 refuted, add the console message to Later, add the bet that support repeats taps or phones (shown false by support's tally; if a visible share of contacts, bring the console fix in first) (Q5); say plainly what support sees of the reason, or drop support from the exposure and data flow (H1); the early read becomes "under 1 in 5 of all support contacts in the two pre-release weeks", a proposal under ASM-09, in the success measure, ASM-01 and ASM-10 (Q6); REQ-04 gets a bound instead of "around the 10th minute" (V3); ASM-08 confirmed from the Tech Lead's reading (sweep every 30 seconds, worst case about 10:30) with the 1-minute bound kept; ASM-07 drops "at least 2 instances" (Release & Ops commits to one instance while the store is in memory) and a new assumption, evidence none, carried to the Tech Lead's grounding: one instance, tablet feed wired, replica count; constraints and ASM-03 updated to about 6 to 6.5 M against a guess of 6 M, with the Tech Lead's cut order (extra customer-app wording, then the repeat no-op on the tablet; keep the late-accept refusal and the off switch); no bare Q{n} or "readiness" citations in the PRD (V5).
+1. candidate 1 is handover no: R8 FAIL, V4 and H1 critical.
+2. ASM-01 early-read line is inverted against the success-measure and ASM-10.
+3. REQ-17 and nfr Privacy contradict on messages sent.
 
 ## manifest
 
 ```json
 {
   "id": "INIT-TIF-016",
-  "round": 2,
+  "round": 3,
   "history": [
     {
       "round": 1,
@@ -90,6 +59,20 @@ To fix at revise: remove the promise to tell support from REQ-05, REQ-14, JRN-04
         "R12",
         "R16",
         "V4",
+        "H1"
+      ]
+    },
+    {
+      "round": 2,
+      "action": "revise",
+      "failed": [
+        "R4",
+        "R8",
+        "R12",
+        "R16",
+        "V3",
+        "V4",
+        "V5",
         "H1"
       ]
     }
@@ -105,7 +88,7 @@ To fix at revise: remove the promise to tell support from REQ-05, REQ-14, JRN-04
       "artifact": "prd-candidate",
       "repo": "drivestream-lab/tiffin-meta",
       "path": "docs/prd/INIT-TIF-016/1.md",
-      "commit": "ba13cfbd70a8",
+      "commit": "6b031a969462",
       "status": "unsigned"
     }
   ],
@@ -123,19 +106,19 @@ To fix at revise: remove the promise to tell support from REQ-05, REQ-14, JRN-04
       "rows": {
         "R1": {
           "verdict": "PASS",
-          "quote": "job: \"knows within 11 minutes whether the food is coming\"; budget 3 repos, 1 wave (PDC-02); constraints \"Sized at about 5 to 5.5 M\" (stale, see V4)"
+          "quote": "job: \"knows within 11 minutes whether the food is coming\"; budget 3 repos, 1 wave (PDC-02); constraints \"about 6 to 6.5 M against a stated guess of 6 M\" with the Tech Lead cut order (ASM-03)"
         },
         "R2": {
           "verdict": "PASS",
-          "quote": "CAP-01..CAP-05 each list REQs; REQ-01 cites CAP-01 ... REQ-16 cites CAP-01"
+          "quote": "CAP-01..CAP-05 each list REQs; REQ-17 cites CAP-04"
         },
         "R3": {
           "verdict": "PASS",
-          "quote": "REQ-01: \"declined with the reason \\\"no answer in time\\\", no later than 1 minute after the 10th minute\""
+          "quote": "REQ-04: \"Exactly one takes effect: whichever is recorded first\" with the window \"at most 1 minute after the 10th minute\""
         },
         "R4": {
-          "verdict": "FAIL",
-          "quote": "REQ-05: \"the person is told it is already answered (MSG-07 on the tablet, MSG-08 for support)\" vs the console shows nothing on a refused change today (Tech Lead, MAN-2797); CAP-05 error cites REQ-05"
+          "verdict": "PASS",
+          "quote": "CAP-05 error: \"Support on a declined order is refused and the order does not change; the console shows no message, as today (PDC-10)\"; waiting bound \"10 minutes plus 1\""
         },
         "R5": {
           "verdict": "PASS",
@@ -155,11 +138,11 @@ To fix at revise: remove the promise to tell support from REQ-05, REQ-14, JRN-04
         },
         "R7b": {
           "verdict": "PASS",
-          "quote": "data_flows: \"decline reason stored with the order\" to server-store, seen by customer, restaurant staff, support, basis contract (PDC-05)"
+          "quote": "data_flows: \"decline reason stored with the order\" who_can_see \"customer, restaurant staff\"; nfr Privacy \"Seen by the customer and restaurant staff only; support sees no reason\""
         },
         "R8": {
           "verdict": "FAIL",
-          "quote": "ASM-15 \"the console already shows a refusal\" is refuted by the Tech Lead (MAN-2797) but still status carried; ASM-08 shown feasible (30-second sweep) but still carried; ASM-07 condition \"at least 2 instances\" contradicted by Release & Ops (MAN-2804: one instance)"
+          "quote": "ASM-17 default \"If a visible share of contacts, bring the console message ... in first\" and shown_false_by \"in a visible share of contacts\": no threshold, so the accepted-risk bet cannot be shown false (checkable-accepted)"
         },
         "R9": {
           "verdict": "PASS",
@@ -171,11 +154,11 @@ To fix at revise: remove the promise to tell support from REQ-05, REQ-14, JRN-04
         },
         "R11": {
           "verdict": "PASS",
-          "quote": "REQ-01..REQ-16 name conditions and observable results with no control, store or route"
+          "quote": "REQ-01..REQ-17 name conditions and observable results with no control, store or route"
         },
         "R12": {
-          "verdict": "FAIL",
-          "quote": "actors: \"Support: steps in through the console's existing accept and cancel actions\" meets a refusal with no message; Q5 decided Later and scope.discovered holds only the restaurant notice (PDC-09)"
+          "verdict": "PASS",
+          "quote": "actors: \"Support: ... The console is not changed: a refused change shows support nothing\"; Later: \"a console message when a change is refused\" (PDC-10, ASM-17)"
         },
         "R13": {
           "verdict": "PASS",
@@ -190,20 +173,20 @@ To fix at revise: remove the promise to tell support from REQ-05, REQ-14, JRN-04
           "quote": "success-measure: counted \"contacts from customers to support about unanswered orders, per 100 orders placed\"; kill and guardrail carried from PDC-07"
         },
         "R16": {
-          "verdict": "FAIL",
-          "quote": "JRN-04 step 3: \"told it is already declined (MSG-08)\"; MSG-08 \"Support, accept or cancel on a declined order\" cannot be shown, the console is unchanged (constraints \"No console change\")"
+          "verdict": "PASS",
+          "quote": "MSG-01..MSG-07, MSG-09..MSG-11 cover customer, staff and operations; support: \"the console shows nothing, as today (PDC-10)\" is a decided, recorded gap"
         },
         "R17": {
           "verdict": "PASS",
-          "quote": "STA-01 waiting, STA-02 accepted, STA-03 declined carried from PDC-06; lifecycle create/change in, retire n/a, dependency lost in (REQ-15)"
+          "quote": "STA-01 waiting, STA-02 accepted, STA-03 declined; lifecycle dependency lost in (REQ-15)"
         },
         "R18": {
           "verdict": "PASS",
-          "quote": "SCP-01..SCP-05 each served by CAP-01..CAP-05; scope.discovered PDC-09 bring-in at 0 repos, 0 waves; 3 repos within budget"
+          "quote": "SCP-01..SCP-05 each served by CAP-01..CAP-05; discovered PDC-09 bring-in 0 repos, PDC-10 later; 3 repos within budget"
         },
         "V1": {
           "verdict": "PASS",
-          "quote": "REQ-01..REQ-17 name conditions and results; constraints \"No new order status that every repo must take\" states a budget limit, not a REQ design",
+          "quote": "REQ-01..REQ-17 state conditions and results, not designs",
           "severity": "none"
         },
         "V2": {
@@ -213,18 +196,18 @@ To fix at revise: remove the promise to tell support from REQ-05, REQ-14, JRN-04
         },
         "V3": {
           "verdict": "FAIL",
-          "quote": "success-measure \"a small share of all contacts\" (ASM-01, ASM-10) has no number; REQ-04 \"within the same minute, around the 10th minute\"",
+          "quote": "ASM-17 and Later \"a visible share of contacts\" has no number; ASM-17 status_note \"support may repeat taps\" (weak modal); \"late accept is refused\" (summary, CAP-02) vs REQ-04 where an accept up to 1 minute after the 10th minute can win",
           "severity": "should-fix"
         },
         "V4": {
           "verdict": "FAIL",
-          "quote": "REQ-05, REQ-14, JRN-04 promise support a message while constraints say \"No console change\" and ASM-15 is refuted; constraints \"about 5 to 5.5 M\" vs Tech Lead 6 to 6.5 M; nfr operations \"at least 2 instances\" vs one instance (MAN-2804)",
+          "quote": "ASM-01 \"shown false if contacts ... are 1 in 5 (20%) or more\" vs success-measure Early read and ASM-10 \"under 1 in 5 (20%)\": the line is inverted; nfr Privacy \"no message (push, SMS, email) is sent\" vs REQ-17 \"written notice\" to the operations contact; summary \"thin room\" vs constraints \"no room\" for 6 to 6.5 M against 6 M",
           "severity": "critical"
         },
         "V5": {
-          "verdict": "FAIL",
-          "quote": "summary \"Release conditions outside the build (Q2)\"; assumptions \"Closed at readiness round 1: Q1 (ASM-10), Q3, Q4\"; PDC-09 source \"Readiness Q2\": bare Q{n} of a paper dropped at the gate",
-          "severity": "should-fix"
+          "verdict": "PASS",
+          "quote": "no bare Q{n} or \"readiness\" in PRD prose; PDC sources cite \"Outline Q1\".. as decisions; cited ids MSG-08 and ASM-15 appear only as dropped/refuted",
+          "severity": "none"
         },
         "V6": {
           "verdict": "N/A",
@@ -233,7 +216,7 @@ To fix at revise: remove the promise to tell support from REQ-05, REQ-14, JRN-04
         },
         "H1": {
           "verdict": "FAIL",
-          "quote": "PDC-05 exposures \"auto-decline reason on the order\" who support and data_flows who_can_see \"customer, restaurant staff, support\" vs non-goals \"A console change (showing the reason, a queue)\": no prose shows support the reason (nfr Privacy \"Seen by ... support\")",
+          "quote": "manifest assumptions ASM-01 shown_false_by \"or are 1 in 5 (20%) or more of all support contacts\" contradicts success-measure \"Early read: ... under 1 in 5 (20%) ... reshape\" and ASM-10 status_note",
           "severity": "critical"
         }
       },
@@ -250,21 +233,15 @@ To fix at revise: remove the promise to tell support from REQ-05, REQ-14, JRN-04
           "holds": true,
           "prose_id": "MSG-07",
           "quote": "Wording rule: says the order was declined and why"
-        },
-        {
-          "what": "auto-decline reason on the order",
-          "holds": false,
-          "prose_id": "PDC-05",
-          "quote": "Seen by the customer, restaurant staff and support, but non-goals: \"A console change (showing the reason, a queue): outside the budget\""
         }
       ],
       "data_checks": [
         {
           "data": "decline reason stored with the order",
           "to": "server-store",
-          "holds": false,
+          "holds": true,
           "prose_id": "PDC-05",
-          "quote": "nfr Privacy \"Seen by the customer, restaurant staff and support\" vs non-goals \"A console change (showing the reason ...)\""
+          "quote": "Seen by the customer and restaurant staff only; support sees no reason because the console is not changed (PDC-10)"
         }
       ],
       "input_checks": [],
@@ -298,17 +275,17 @@ To fix at revise: remove the promise to tell support from REQ-05, REQ-14, JRN-04
     "reasons": [
       {
         "id": "1",
-        "text": "candidate 1 is handover no: R4, R8, R12 and R16 FAIL, V4 and H1 are critical",
+        "text": "candidate 1 is handover no: R8 FAIL (ASM-17 has no threshold), V4 and H1 critical (ASM-01 early-read line inverted)",
         "candidate": 1
       },
       {
         "id": "2",
-        "text": "Q5 (scope-change, answered Later) reshapes candidate 1: REQ-05, REQ-14, JRN-04, MSG-08, ASM-15 and non-goals",
+        "text": "ASM-01 and its manifest entry must say under 1 in 5 (20%), as the success-measure and ASM-10 do",
         "candidate": 1
       },
       {
         "id": "3",
-        "text": "Q6 and the Tech Lead and Release & Ops answers fold in at revise: ASM-01, ASM-10, ASM-08, ASM-07, constraints budget",
+        "text": "REQ-17 and nfr Privacy must agree: no message to customers, a written notice to the operations contact (MSG-11)",
         "candidate": 1
       }
     ]
