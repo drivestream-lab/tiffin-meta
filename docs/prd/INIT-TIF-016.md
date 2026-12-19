@@ -12,11 +12,10 @@ actor-type: agent
 on-behalf-of: 0xbeefdead
 contributors: [mandate-test-2[bot]]
 model: claude-sonnet-5-5
-candidate: 2
 supersedes: null
 ---
 
-# INIT-TIF-016 — Every order gets a clear yes or no quickly (PRD candidate 2)
+# INIT-TIF-016 — Every order gets a clear yes or no quickly (PRD)
 
 ## summary
 - Job: a customer who has placed an order knows within 11 minutes whether the food is coming, at dinner time too, without calling support.
@@ -28,7 +27,7 @@ supersedes: null
 - Adjacent changes: none; no live PRD exists. Supersedes: none.
 - Release conditions outside the build (PDC-09): restaurants are told before switch-on, and the Legal Adviser confirms the partner agreement allows an automatic decline; the switch is rehearsed before launch. The notice is the only way staff learn of the rule before a tap. Also before switch-on: the retention period of the order record is named (owner: the Chief of Staff; not known today), and support has the script "the restaurant did not answer in time" (PDC-13).
 - Size: about 5.5 to 6 M against a stated guess of 6 M per wave, so no slack; sized by the Tech Lead from the code (ASM-03, MAN-2817).
-- Open: the problem's frequency is assumed (ASM-01; early read ASM-10); no authorisation hold (ASM-14); one production instance, which Release & Ops cannot confirm yet and commits to set before switch-on (ASM-16); the retention period of the order record (a release condition, Chief of Staff); OPQ-01 (after an outage) waits for the PM.
+- Open: the problem's frequency is assumed (ASM-01; early read ASM-10); no authorisation hold (ASM-14); one production instance, which Release & Ops cannot confirm yet and commits to set before switch-on (ASM-16); the retention period of the order record (a release condition, Chief of Staff). After an outage, orders past their 10th minute are declined within 1 minute of recovery (REQ-15, PDC-16).
 
 ## intent
 Today a new order shows on the restaurant's tablet and someone there accepts or rejects it. When nobody does, the customer waits without knowing, and finds out only by calling support; support spots such orders in the console and phones the restaurant, and at dinner time cannot keep up. After this PRD, every new order ends in a clear yes or no without a person phoning anyone: the customer sees waiting, then the result with its reason. Support stops phoning restaurants for unanswered orders and keeps the console's existing accept and cancel actions. Restaurant staff are not told by the tablet that an order was declined; they find out when they tap accept and read that the order was declined and cannot be made.
@@ -84,7 +83,7 @@ No dated trigger (PDC-01). The reason is the standing dinner-time overload. If n
 | REQ-12 | CAP-04 | Anyone other than operations tries to change the switch | The setting does not change; only operations can change it | inspection |
 | REQ-13 | CAP-05 | The automatic decline is switched on, or on again after being off, by the same change operations use to switch it off | It takes effect within the same 5 minutes. Orders already waiting, and orders placed while it was off, are never declined automatically; only orders placed after switch-on are | live |
 | REQ-14 | CAP-05 | Support opens a waiting order in the console | Support can accept or cancel it with the same actions the console offered before this change; nothing new to learn. When a change is refused because the order is already declined, the console shows nothing new, as today (PDC-10) | inspection |
-| REQ-15 | CAP-01 | The service that declines orders has been unavailable and comes back with orders past their 10th minute still waiting | Those orders, if the switch is on and nobody answered, are declined within 1 minute of recovery (default of OPQ-01) | live |
+| REQ-15 | CAP-01 | The service that declines orders has been unavailable and comes back with orders past their 10th minute still waiting | Those orders, if the switch is on and nobody answered, are declined within 1 minute of recovery (PDC-16) | live |
 | REQ-17 | CAP-04 | Operations changed the switch (off or on) and 5 minutes later automatic declines still behave as before the change | The operations contact on duty is told by a written notice, sent to the contact they already use to reach the operations team, that the change has not taken effect, which change it was and since when (MSG-11); no new tool is needed | live |
 
 ## journeys
@@ -223,6 +222,8 @@ Outline assumptions carried word for word (`from_outline` in the manifest): ASM-
 | PDC-13 | The stored decline reason is seen by the customer only; support sees nothing and has the script "the restaurant did not answer in time". Legal's conditions (MAN-2819): erased or exported with the order; refusal words say only that the order was declined and cannot be made; the retention period of the order record is named before switch-on (not known; a release condition owned by the Chief of Staff, no number invented). The reason visible to support in the console is later | A accept; B show support the reason in the console (a fourth repo) | A | Fewer people see personal data; replaces PDC-05 | The decision on who sees the stored reason, asked of the Product Lead (answered for the owner; the owner confirms) |
 | PDC-15 | The stored reason visible to support in the console is later, with the signal "calls where support could not explain a decline" | A later; B bring in (a fourth repo); C cut | A | Support has the script instead; keeps 3 repos and 1 wave | The decision on who sees the stored reason, asked of the Product Lead (answered for the owner; the owner confirms) |
 | PDC-14 | Budget 3 repos (tiffin-orders, tiffin-restaurants, tiffin-customer-app), 1 wave, about 5.5 to 6 M, no slack; the console is not changed. Replaces PDC-11 | A 3 repos; B 2 repos (staff never read the refusal); C 4 repos | A | Smallest budget in which staff read why an accept is refused; sized by the Tech Lead (MAN-2817) | The decision on the budget and what staff are told of a decline, asked of the Product Lead (answered for the owner; the owner confirms) |
+| PDC-16 | After an outage, orders past their 10th minute are declined within 1 minute of recovery | A declined within 1 minute of recovery; B left for support | A | Every order gets an answer even after an outage; support cannot keep up at dinner time | Readiness Q9 (the owner's answer, on a card) |
+| PDC-17 | Promote candidate 2: the declined order stays on the tablet and staff are told when they tap accept (MSG-07). Candidate 2 fits one wave (about 5.5 to 6 M against 6 M); candidate 1 does not (about 6 to 6.5 M) | A candidate 2; B candidate 1 | A | Fits the appetite; readiness recommended candidate 2 | Promote Q8 (the owner's answer, on a card) |
 | PDC-07 | Success halving over 4 weeks; kill under a quarter or no tally; guardrail 3 points | A; B owner's numbers; C success only | A | The brief's number plus the required kill and guardrail | Outline Q6 "What number says it worked, what says it failed, and what must not get worse?" |
 | PDC-10 | The console is not changed: support gets no message on a refused change, as today; the message is later | A later; B bring the console message in (4 repos); C cut the promise only | A | Keeps 3 repos and 1 wave; the Tech Lead found the console shows nothing today (ASM-15 refuted) | The decision on the console's refusal message, asked of the Product Lead |
 
@@ -253,9 +254,7 @@ Product Lead constraints carried (no race at minute 10, an off switch taking eff
 - Support → tiffin-console (unchanged) → calls tiffin-orders to accept or cancel while waiting; a refused change shows nothing.
 
 ## open-questions
-| OPQ | Question | Owner | Blocking | Required by | Default |
-|---|---|---|---|---|---|
-| OPQ-01 | After an outage, are orders past their 10th minute declined at once (default) or left for support? | PM | no | spec | Declined within 1 minute of recovery (REQ-15) |
+None. After an outage, orders past their 10th minute are declined within 1 minute of recovery (REQ-15, PDC-16).
 
 ## states
 | STA | State | Meaning | Who moves it | Settled by |
@@ -284,16 +283,15 @@ Lifecycle of the order: create **in** (placed orders start waiting, REQ-01); cha
 ```json
 {
   "id": "INIT-TIF-016",
-  "candidate": 2,
   "supersedes": null,
   "read": [
     "docs/outline/INIT-TIF-016.md",
     "config/service-catalog-drivestream-lab.yaml",
     "prayog-skills/skills/write-prd/SKILL.md",
     "prayog-skills/skills/write-prd/references/prd-schema.md",
-    "docs/prd/INIT-TIF-016/1.md",
     "docs/readiness/INIT-TIF-016/report.md",
-    "docs/readiness/INIT-TIF-016/questions.md"
+    "docs/readiness/INIT-TIF-016/questions.md",
+    "docs/prd/INIT-TIF-016/2.md"
   ],
   "sources": [
     {
@@ -606,15 +604,7 @@ Lifecycle of the order: create **in** (placed orders start waiting, REQ-01); cha
         "consumer": "tiffin-restaurants"
       }
     ],
-    "open_questions": [
-      {
-        "id": "OPQ-01",
-        "owner": "PM",
-        "blocking": false,
-        "required_by": "spec",
-        "default": "Declined within 1 minute of recovery (REQ-15)"
-      }
-    ],
+    "open_questions": [],
     "states": [
       {
         "id": "STA-01",
@@ -1302,6 +1292,18 @@ Lifecycle of the order: create **in** (placed orders start waiting, REQ-01); cha
       "kind": "scope-change",
       "source_stage": "readiness",
       "q": "Q9"
+    },
+    {
+      "id": "PDC-16",
+      "kind": "data-flow",
+      "source_stage": "readiness",
+      "q": "Q9"
+    },
+    {
+      "id": "PDC-17",
+      "kind": "promote",
+      "source_stage": "promote",
+      "q": "Q8"
     }
   ],
   "challenge": {
@@ -1318,16 +1320,32 @@ Lifecycle of the order: create **in** (placed orders start waiting, REQ-01); cha
     "C11": "asked",
     "C12": "asked"
   },
-  "promote": null,
+  "promote": {
+    "q": "Q8",
+    "chosen_n": 2,
+    "readiness_recommended": 2,
+    "why": "Promote candidate 2: the declined order stays on the tablet and staff are told when they tap accept (message MSG-07).",
+    "answers": []
+  },
   "handoff": {
     "stage": "write-prd",
-    "outcome": "pass"
+    "outcome": "promoted",
+    "forge": {
+      "title": "prd: INIT-TIF-016",
+      "body-from": "docs/prd/INIT-TIF-016.md",
+      "includable": [
+        "docs/prd/INIT-TIF-016.md",
+        "docs/readiness/INIT-TIF-016/report.md",
+        "docs/readiness/INIT-TIF-016/questions.md"
+      ]
+    }
   },
   "reopens": [
     {
       "ref": "PDC-05",
       "why": "the stored reason is seen by the customer only: staff see only the refusal words and support sees nothing"
     }
-  ]
+  ],
+  "open_questions": []
 }
 ```
