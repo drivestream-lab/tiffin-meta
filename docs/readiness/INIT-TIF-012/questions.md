@@ -259,3 +259,27 @@ contributors: [mandate-test-2[bot]]
 - answered-by: owner
 - round: 5
 - applies-to: 1
+
+## Q11 — Readiness reached its extended cap: how does it go on? · round 6, 1 of 1
+
+- question: How does INIT-TIF-012 go on from the cap?
+- scenario: round 6 is the extension the owner granted at Q10 (no second one). Candidate 1 fails no row. Candidate 2 (the rival: config-only switch outside the service, 3 repos, 1 wave) fails row R6 (no contract for the service reading the switch), row R16 (no message to Operations), row V5 (cites candidate 1) and row H1 (assumption ASM-14 should kill the shape), and its decisions PDC-21 to PDC-25 are not yet made by the owner. The Security Engineer (MAN-2709) says the switch needs an alert outside the service after 30 minutes off, a restricted access group, a change record the changer cannot edit and a named owner. The Product Lead (MAN-2708) carries assumption ASM-13, assumption ASM-15 and assumption ASM-16 to grounding.
+- example: "The owner promotes candidate 2; its failing rows R6, R16, V5 and H1 are accepted risks and the Security Engineer's conditions are carried into the PRD."
+- recommendation: A — Candidate 1 passes every row and the rival's open items would need another round that has no extension left.
+- rests-on: candidate 1 passes all rows [observed: docs/prd/INIT-TIF-012/1.md, prd_lint PASS]; the rival fails R6, R16, V5, H1 [observed: docs/prd/INIT-TIF-012/2.md]; Security conditions [declared: MAN-2709]
+- options:
+
+| option | text | pros | cons |
+|---|---|---|---|
+| **A** | Accept: promote candidate 1, refuse the rival | No row fails, no risk accepted | The 3-repo shape is not built |
+| **B** | Accept: promote candidate 2 with its failing rows as accepted risks | 3 repos, no new caller identity | R6, R16, V5, H1 become accepted risks; Security conditions to be folded at promote |
+| **C** | Upstream: reshape the outline | Fits if the budget or scope is wrong | Throws away six rounds; no finding points at the outline |
+| **D** | Stop | Ends the item | Nothing justifies it |
+
+- raiser: product-manager
+- blocks: true
+- kind: prd-escalation
+- answer: B
+- answered-by: owner
+- round: 6
+- applies-to: 1, 2
