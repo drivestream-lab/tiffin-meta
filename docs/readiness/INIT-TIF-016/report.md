@@ -16,14 +16,24 @@ on-behalf-of: 0xbeefdead
 
 # Readiness — INIT-TIF-016
 
+Round 6 (the extra round the owner granted on Q7). Candidate 2 is not re-scored: the answers below reshape it, so it is revised first.
+
 ## impact
 Candidate 2: tiffin-orders (the 10-minute decline, the one-answer rule, the stored reason, the switch, the words of the late-accept refusal) and tiffin-customer-app (waiting and result wording). The tablet (tiffin-restaurants) and the console (tiffin-console) are not changed (PDC-11, PDC-10).
 
 ## grounding
-Not done from meta. Catalogue seams only. Carried to grounding: ASM-02, ASM-13, ASM-14; to settle at revise: ASM-03 (size, Tech Lead), ASM-05 (what the refusal says, Tech Lead), ASM-16 (one instance, Release & Ops).
+Not done from meta. Facts checked this round by their owners (checked on their behalf, not re-asked):
+- ASM-03 (size): confirmed by the Tech Lead (MAN-2817): about 5 to 5.5 M for the 2-repo shape; with the tablet route change about 5.5 to 6 M. Tasks: automatic decline L (no timer today), one-answer rule S, stored reason S, switch S, refusal words S, customer-app wording S to M. The wave guess of 6 M is still unproven. Risks to write down: the sweeper works from placed_at and goes through the locked move path; "declined" is a reason field, not a new status.
+- ASM-05 (refusal words): REFUTED by the Tech Lead (MAN-2817): tiffin-orders returns HTTP 409 `order_is_cancelled` (tiffin-orders/app/routes.py:13-21); the tablet accept route (tiffin-restaurants app/routes.py:23-25) calls raise_for_status(), so staff see a generic error and never read the text.
+- ASM-16 (one instance): the Release & Ops Lead cannot confirm it (MAN-2818); commits to set exactly 1 instance, record the real count before switch-on, and not go live otherwise. Stays carried to grounding (Tech Lead), Release & Ops confirms before they sign; if false, owner decision before signing.
+- PDC-13 data: Legal Adviser (MAN-2819) yes with conditions: retention period of the order record named in the PRD (not known; release condition for the Chief of Staff, no invented number); reason erased or exported with the order; refusal words say only the order was declined and cannot be made, no customer, no reason, no blame; support script "the restaurant did not answer in time". The partner-agreement check and the restaurant notice (PDC-09) stay open.
 
 ## questions
-Round 5 is the loop's last round (max-rounds 5), so its question is the escalation. Q7: extend once (owner, B). The promote question (Q8 on MAN-2815, answered B for the owner by the Product Lead: revise the rival; candidate 1 stays the fallback) could not be written to the log: ask.py refuses any question but an escalation on a capped loop, so the owner confirms it with the next round's questions. The owner decisions of candidate 2 (PDC-11 budget, answered A for the owner on MAN-2813; PDC-12 staff cost; PDC-13 stored reason viewers) and the late-accept wording are asked in the extra round. OPQ-01 (after an outage) is put to the PM at promote.
+Round 6 is the extra round after the cap, and ask.py refuses any question but an escalation on a capped loop (bad-escalation-kind), so these answers could not be logged in questions.md. They are recorded here with who answered and are carried to the revise as inputs. The owner confirms them at the decision packet.
+- Q8 (MAN-2820, answered A for the owner by the Product Lead): budget 3 repos (tiffin-orders, tiffin-restaurants, tiffin-customer-app), 1 wave, about 5.5 to 6 M, no slack. Replaces PDC-11. PDC-12: staff learn of a decline only when they tap accept and then read "this order was declined and cannot be made". Later: taking the declined order off the tablet, telling staff before they tap. Bet: a refusal at tap time is enough; shown false if staff still make food for declined orders after switch-on.
+- Q9 (MAN-2821, answered A for the owner by the Product Lead): PDC-13 the stored decline reason is seen by the customer only; support sees nothing and gets the script; Legal's three conditions go into the PRD; retention period unknown, a release condition owned by the Chief of Staff; "reason visible to support in the console" goes to Later with the signal "calls where support could not explain a decline".
+- Promote (MAN-2815, answered B for the owner by the Product Lead): revise the rival; candidate 1 stays the fallback. The owner confirms it. With Q8 candidate 2 has the same three repos as candidate 1 and differs only in not taking the declined order off the tablet.
+- OPQ-01 (after an outage) is put to the PM at promote.
 
 ## eval
 Candidate 1 (bd9c5af2e323, unchanged since round 4): material FAILs 0, Critical 0, handover yes; V6 now PASS because the rival ran.
@@ -507,7 +517,7 @@ Run in round 4; kept. The rival is candidate 2: 2 repos (tiffin-orders, tiffin-c
       },
       {
         "id": "2",
-        "text": "PDC-11 (budget, answered A for the owner on MAN-2813), PDC-12 and PDC-13 are owner decisions of candidate 2 not yet folded",
+        "text": "Q8 (budget 3 repos, staff read the refusal, replacing PDC-11 and setting PDC-12) and Q9 (PDC-13) were answered this round for the owner and are not folded; ASM-05 is refuted, ASM-03 confirmed, ASM-16 carried",
         "candidate": 2
       },
       {
