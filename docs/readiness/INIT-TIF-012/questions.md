@@ -11,6 +11,7 @@ actor: claude-code
 actor-type: agent
 model: claude-sonnet-5-5
 on-behalf-of: 0xbeefdead
+contributors: [mandate-test-2[bot]]
 ---
 
 # Questions — INIT-TIF-012
@@ -233,4 +234,28 @@ on-behalf-of: 0xbeefdead
 - answer: A — carry caller identity to grounding as a new kill assumption ASM-15 with the Tech Lead: a trusted caller identity and role (customer, restaurant staff, support, Operations), refused by default when missing or forged, can be added within the 4 repos and 1 wave, so REQ-12 and REQ-17 are testable. If false the owner decides between cutting the pause control from this wave, making it a config-only control outside the service, or raising the appetite, with what each adds, costs and defers. Overlaps ASM-13 (tiffin-console must pass the caller), so the Tech Lead checks both in one reading of the code. Shown false when the Tech Lead finds no existing trusted layer that can set identity. Identity must exist before release. Provisional; the owner confirms in the decision packet (Product Lead on the owner's behalf, MAN-2700)
 - answered-by: acting
 - round: 3
+- applies-to: 1
+
+## Q10 — Readiness reached its round cap: how does candidate 1 go on? · round 5, 1 of 1
+
+- question: How does candidate 1 go on?
+- scenario: Candidate 1 (INIT-TIF-012) passes every row (R1 to R18, V1 to V6, H1) and prd_lint is clean, so the next step would be to draft a rival, but round 5 is the cap (max-rounds 5). The red team ran and named a rival that drops the Operations pause control (capability CAP-05, requirement REQ-13, requirement REQ-14, requirement REQ-17, assumption ASM-13, assumption ASM-15) and the fourth repo tiffin-restaurants (3 repos, 1 wave).
+- example: Readiness is accepted at round 5 with candidate 1 handover yes and no failing rows; the red team's rival was considered and not drafted.
+- recommendation: A — Nothing fails, and the open items (store, identity, console, baseline) are facts for grounding and Release & Ops, not for another candidate.
+- rests-on: all rows PASS on docs/prd/INIT-TIF-012/1.md at commit 65ea2e1 [observed: docs/prd/INIT-TIF-012/1.md, prd_lint PASS]; the rival does the same job more cheaply [assumed]
+- options:
+
+| option | text | pros | cons |
+|---|---|---|---|
+| **A** | Accept: promote candidate 1 | No row fails, so no risk is recorded; the rival is named, not drafted. Pro: ends the loop. | The cheaper 3-repo shape is never compared in a draft. |
+| **B** | Extend once: draft the rival as candidate 2 | One more round within 3 repos and 1 wave. Pro: compares a shape without the pause control and the new trusted-identity need. | Another full loop for a candidate that already passes; the pause control is the only rollback lever. |
+| **C** | Upstream: reshape the outline | Pro: fits if the budget or scope is wrong. | Throws away four rounds; no finding points at the outline. |
+| **D** | Stop | Pro: ends the item. | Nothing is wrong enough to justify it. |
+
+- raiser: product-manager
+- blocks: true
+- kind: prd-escalation
+- answer: B
+- answered-by: owner
+- round: 5
 - applies-to: 1

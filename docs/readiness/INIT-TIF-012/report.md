@@ -12,6 +12,7 @@ actor-type: agent
 model: claude-sonnet-5-5
 on-behalf-of: 0xbeefdead
 contributors: [mandate-test-2[bot]]
+contributors: [mandate-test-2[bot]]
 ---
 
 # Readiness report — INIT-TIF-012
@@ -22,35 +23,40 @@ Candidate 1 changes order status handling in tiffin-orders, the shared reason vo
 
 ## grounding
 
-Catalogue: tiffin-orders (limit, auto-decline, audit, times, caller identity), tiffin-restaurants (staff view, refused accept), tiffin-common (fixed reasons), tiffin-customer-app (waiting, result, charge status), tiffin-console (support view and accept; not in the budget). Carried to the Tech Lead at grounding: store, broker and timestamp (ASM-04, ASM-06, ASM-11) and, in one reading, the console and pause control (ASM-13) and caller identity (ASM-15).
+Catalogue: tiffin-orders (limit, auto-decline, audit, times, caller identity), tiffin-restaurants (staff view, refused accept), tiffin-common (fixed reasons), tiffin-customer-app (waiting, result, charge status), tiffin-console (support view and accept; not in the budget). Carried to the Tech Lead at grounding: store, broker and timestamp (ASM-04, ASM-06, ASM-11), the console and pause control (ASM-13) and caller identity (ASM-15).
 
 ## questions
 
-Round 4 asked none (cap 15). Both findings are author fixes that need no PM decision. Q1 to Q9 stay answered; Q1 to Q9 were answered for the owner (`acting`) and the owner confirms them in the decision packet. Q9 is a scope-change root, already folded as PDC-20.
+Round 5 asked only the escalation question, Q10 (round cap reached). The Product Lead recommended accept and chose it for the owner on MAN-2705, but an escalation is answered by the owner in person, so it was asked again on the task card: the owner chose B, extend once. Q1 to Q9 stay answered.
 
 ## eval
 
 ### Candidate 1
 
-Material FAILs: R16. Critical: none. Should-fix: V4. Handover: no. Lint: prd_lint PASS.
+Material FAILs: none. Critical: none. Should-fix: none. Handover: yes. Lint: prd_lint PASS.
 
-Round 3 re-check: R7, R12 and V5 now PASS (ASM-15 with PDC-20; REQ-13, REQ-17 and nfr carry the Security Engineer's conditions; JRN-05 in the CAP-03 row). R8, R13, V3, H1 still hold.
+Round 4 re-check: R16 now PASS (MSG-14 tells Operations what happened, how many orders are past the limit and that they can resume it); V4 now PASS (the promised time is "by about" placed time plus 9 minutes, matching REQ-04 and nfr Performance). R7, R8, R12, R13, V3, V5, H1 hold. The 1-minute check interval is still a guess (ASM-09).
 
-Findings:
-- R16: the 30-minute paused alert (REQ-13, nfr Observability and Operations) has no message or wording rule telling Operations what happened and what to do.
-- V4 (should-fix): REQ-07 shows "placed time plus 8 minutes" as the time they will know by, while the decline may run up to 1 minute later (REQ-04, nfr Performance), so a customer can see a passed time.
+## red-team
 
-Recommendation (revise candidate 1):
-1. Candidate 1 is handover no: R16 FAIL (material), V4 should-fix; the round 3 findings are closed.
-2. R16: give the alert a message (or say it carries MSG-11's words) naming who gets it, that the decline has been paused 30 minutes, how many orders are past the limit, and how to resume.
-3. V4: make the promised time and the check interval agree (promise the limit plus the check interval, or MSG-01 says "about"), so no passed time is shown.
+1. Why: without this job customers keep phoning support and support falls behind at dinner time; evidence assumed (ASM-01, ASM-02), no production numbers.
+2. Simplicity: no-build, a better support rota (shape D); insufficient because support already cannot keep up at dinner time.
+3. Tradeoff: a slow restaurant loses the order; captured orders keep waiting; needs a trusted caller identity that does not exist today; four repos and a durable timer store.
+4. Assumption: restaurants' silence is common enough that automatic decline beats nudging. Evidence: Anecdotal.
+5. Failure: Easy to un-build (the pause lever, REQ-13); each auto-declined order stays cancelled (irreversible per order).
+6. Alternative path (candidate 2): same job, auto-decline after the limit, with a config-only on/off switch outside the service instead of an Operations pause control, and no change to the restaurant tablet (the service refuses a late accept in its own answer). Removes the trusted caller identity and pause control (CAP-05, ASM-13, ASM-15) and the fourth repo tiffin-restaurants. Budget: 3 repos, 1 wave.
+
+## Recommendation
+
+1. Candidate 1 is handover yes alone: R1 to R18, V1 to V6 and H1 all PASS, prd_lint clean.
+2. The item is large, so the rival (candidate 2) is drafted within 3 repos and 1 wave; the owner extended once at the cap (Q10).
 
 ## manifest
 
 ```json
 {
   "id": "INIT-TIF-012",
-  "round": 4,
+  "round": 5,
   "history": [
     {
       "round": 1,
@@ -85,9 +91,22 @@ Recommendation (revise candidate 1):
         "R12",
         "V5"
       ]
+    },
+    {
+      "round": 4,
+      "action": "revise",
+      "failed": [
+        "R16",
+        "V4"
+      ]
     }
   ],
-  "escalation": null,
+  "escalation": {
+    "q": "Q10",
+    "choice": "extend",
+    "why": "owner chose B: one more round to draft the rival as candidate 2 within 3 repos and 1 wave",
+    "extra_rounds": 1
+  },
   "read": [
     "docs/prd/INIT-TIF-012/1.md",
     "docs/outline/INIT-TIF-012.md",
@@ -97,7 +116,7 @@ Recommendation (revise candidate 1):
   "candidates": [
     {
       "n": 1,
-      "handover": "no",
+      "handover": "yes",
       "rows": {
         "R1": {
           "verdict": "PASS",
@@ -170,8 +189,8 @@ Recommendation (revise candidate 1):
           "quote": "success-measure: \"support contacts about an unanswered order, per 100 orders ... at most half ... first 4 weeks\"; guardrail \"does not fall more than 5 points\"; kill \"more than 20% of orders are auto-declined in any 2 weeks\"; PDC-16"
         },
         "R16": {
-          "verdict": "FAIL",
-          "quote": "REQ-13 \"an alert is raised when the decline has stayed paused for 30 minutes\" and nfr Operations \"an alert tells them\": the alert is something Operations meet, but no MSG-* or wording rule says what it tells them or what to do next (MSG-11 is the paused view, not the alert)"
+          "verdict": "PASS",
+          "quote": "MSG-14 \"The decline has stayed paused for 30 minutes | Alert to Operations: says the automatic decline has been paused for 30 minutes, how many orders are now past the limit unanswered, and that they can resume it\"; REQ-13 \"worded as MSG-14\""
         },
         "R17": {
           "verdict": "PASS",
@@ -197,9 +216,9 @@ Recommendation (revise candidate 1):
           "severity": "none"
         },
         "V4": {
-          "verdict": "FAIL",
-          "severity": "should-fix",
-          "quote": "REQ-07 shows \"the time they will know by (placed time plus 8 minutes)\" while nfr Performance applies the decline \"within 1 minute of the limit passing\" and REQ-04 checks \"at least once a minute\": for up to a minute the customer sees a promised time that has passed, the case REQ-14 forbids when paused"
+          "verdict": "PASS",
+          "severity": "none",
+          "quote": "REQ-07 \"by about\" the placed time plus 9 minutes: the 8-minute limit plus the 1-minute check interval of REQ-04 and nfr Performance; MSG-01 and JRN-01 say the same"
         },
         "V5": {
           "verdict": "PASS",
@@ -207,9 +226,9 @@ Recommendation (revise candidate 1):
           "quote": "capabilities CAP-03 row lists \"JRN-01, JRN-02, JRN-03, JRN-05\", matching JRN-05 and the manifest; every cited id exists (prd_lint PASS)"
         },
         "V6": {
-          "verdict": "N/A",
+          "verdict": "PASS",
           "severity": "none",
-          "quote": "no red-team rival: red_team is null, the next step is revise"
+          "quote": "rival: auto-decline after the limit with a config-only switch outside the service, no tiffin-restaurants change; same job; removes_cost the pause control and trusted identity (CAP-05, ASM-13, ASM-15) and the fourth repo; budget 3 repos, 1 wave"
         },
         "H1": {
           "verdict": "PASS",
@@ -279,25 +298,30 @@ Recommendation (revise candidate 1):
       "pending_decisions": []
     }
   ],
-  "red_team": null,
+  "red_team": {
+    "verdict": "RIVAL",
+    "rival_shape": "auto-decline after the limit as in candidate 1, but with a config-only on/off switch outside the service instead of an Operations pause control, and no change to the restaurant tablet (the service refuses a late accept in its own answer)",
+    "same_job": true,
+    "assumption": "restaurants' silence is common enough that automatic decline beats nudging; evidence anecdotal",
+    "removes_cost": "the trusted caller identity and pause control (CAP-05, REQ-13, REQ-14, REQ-17, ASM-13, ASM-15) and the fourth repo tiffin-restaurants",
+    "budget": {
+      "repos": 3,
+      "waves": 1
+    }
+  },
   "recommend": {
-    "action": "revise",
-    "n": 1,
+    "action": "draft-rival",
+    "n": 2,
     "reasons": [
       {
         "id": "1",
-        "text": "candidate 1 is handover no: R16 FAILs (material); V4 should-fix; R7, R12, V5 now pass and R8, R13, V3, H1 hold",
+        "text": "candidate 1 is handover yes alone: R1 to R18, V1 to V6 and H1 all PASS, prd_lint clean; R16 and V4 from round 4 are closed",
         "candidate": 1
       },
       {
         "id": "2",
-        "text": "R16: the 30-minute paused alert (REQ-13, nfr Operations) has no message or wording rule; add an MSG for Operations that says the decline has been paused 30 minutes, how many orders are past the limit, and that they can resume it",
-        "candidate": 1
-      },
-      {
-        "id": "3",
-        "text": "V4: REQ-07 promises placed time plus 8 minutes but REQ-04 and nfr Performance allow the decline up to 1 minute later; word the promised time or MSG-01 so the customer is not shown a passed time (as REQ-14 already forbids when paused)",
-        "candidate": 1
+        "text": "the item is large (4 repos), so the red team's rival is required (candidate 2) within 3 repos and 1 wave; the owner extended once at the cap (Q10)",
+        "candidate": 2
       }
     ]
   },
@@ -305,14 +329,14 @@ Recommendation (revise candidate 1):
   "red_team_skip": null,
   "handoff": {
     "stage": "run-readiness",
-    "outcome": "findings"
+    "outcome": "pass"
   },
   "sources": [
     {
       "artifact": "prd-candidate",
       "repo": "drivestream-lab/tiffin-meta",
       "path": "docs/prd/INIT-TIF-012/1.md",
-      "commit": "14816c4d33eee818442348965ddc07e8e8d24ece",
+      "commit": "65ea2e16739afc5d5ba9d9bf4d97c53f87a6f2f5",
       "status": "unsigned"
     },
     {
@@ -324,11 +348,6 @@ Recommendation (revise candidate 1):
     }
   ],
   "callouts": [
-    {
-      "source": "prd-candidate",
-      "what": "candidate 1 not signed; round 5 is the last before the cap",
-      "effect": "if R16 or V4 remain, the escalation question is asked"
-    },
     {
       "source": "release-ops",
       "what": "baseline, prepaid share and refund path still open (MAN-2682)",
@@ -343,6 +362,11 @@ Recommendation (revise candidate 1):
       "source": "outline",
       "what": "the outline is not signed yet",
       "effect": "the report may change if the outline does"
+    },
+    {
+      "source": "prd-candidate",
+      "what": "candidate 1 not signed; extended once at the cap (Q10)",
+      "effect": "the next round drafts the rival; no further extension"
     }
   ]
 }
