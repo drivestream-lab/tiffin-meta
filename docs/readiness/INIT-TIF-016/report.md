@@ -16,7 +16,7 @@ on-behalf-of: 0xbeefdead
 
 # Readiness — INIT-TIF-016
 
-Round 7. Candidate 2 (d92b2490cc36) is judged after the revise that folded Q8 (PDC-14, PDC-12), Q9 (PDC-13, PDC-15), the Tech Lead's checks (ASM-03 confirmed, ASM-05 refuted) and Release & Ops' answer on ASM-16.
+Round 8 (round 7 text kept below, updated). Candidate 2 (d92b2490cc36) is judged after the revise that folded Q8 (PDC-14, PDC-12), Q9 (PDC-13, PDC-15), the Tech Lead's checks (ASM-03 confirmed, ASM-05 refuted) and Release & Ops' answer on ASM-16.
 
 ## impact
 Candidate 2: tiffin-orders (the 10-minute decline, the one-answer rule, the stored reason, the switch, the words of the late-accept refusal), tiffin-restaurants (the tablet's accept route shows staff the refusal) and tiffin-customer-app (waiting and result wording). The console (tiffin-console) is not changed (PDC-10).
@@ -25,7 +25,7 @@ Candidate 2: tiffin-orders (the 10-minute decline, the one-answer rule, the stor
 Not done from meta. Facts checked by their owners and recorded in the candidate: ASM-03 confirmed and ASM-05 refuted (Tech Lead, MAN-2817), ASM-04 (Legal Adviser, MAN-2795, MAN-2819), ASM-07 (Release & Ops, MAN-2796, MAN-2804), ASM-08 (Tech Lead, MAN-2797). Carried to the Tech Lead at grounding: ASM-02, ASM-13, ASM-14, ASM-16 (Release & Ops confirms the instance count before they sign; no go-live otherwise).
 
 ## questions
-No question was asked this round: every finding of round 6 is folded and nothing blocking is open. Q8 and Q9 were answered for the owner by the Product Lead outside the capped log (ask.py refuses non-escalation questions on a capped loop); they reach the owner as decision-packet entries. OPQ-01 (after an outage, non-blocking, default "declined within 1 minute of recovery") and the promote question are put to the PM after the owner has resolved the packet.
+Q8 (promote: candidate 2) and Q9 (OPQ-01: A, declined within 1 minute of recovery) were answered by the owner on cards; Q9 folds into REQ-15 at promote. Earlier text: every finding of round 6 is folded and nothing blocking is open. Q8 and Q9 were answered for the owner by the Product Lead outside the capped log (ask.py refuses non-escalation questions on a capped loop); they reach the owner as decision-packet entries. OPQ-01 (after an outage, non-blocking, default "declined within 1 minute of recovery") and the promote question are put to the PM after the owner has resolved the packet.
 
 ## eval
 Candidate 1 (bd9c5af2e323, unchanged since round 4): material FAILs 0, Critical 0, handover yes.
@@ -42,9 +42,11 @@ Candidate 2 (d92b2490cc36), prd_lint PASS (two unknown-role warnings): material 
 The two shapes now differ in one thing: candidate 1 takes a declined order off the tablet (a tablet feed, ASM-16 dependency, about 0.5 to 1 M more), candidate 2 does not and carries the bet that a refusal at tap time is enough (ASM-18).
 
 ### Recommendation
-owner-decides:
-1. both candidates are handover yes, so promote is the next decision.
-2. decisions answered for the owner (PDC-12 to PDC-15 and the choice to revise the rival) have no owner answer yet; they go in the decision packet, then the promote question and OPQ-01 are asked.
+promote:
+1. candidates 1 and 2 are both handover yes (candidate 2: prd_lint PASS, zero material FAILs, zero Critical).
+2. the owner answered all 12 packet entries and each equals its provisional answer (Q1 to Q12), so nothing folds and nothing reshapes; the packet is resolved at cycle 1.
+
+Next: OPQ-01 (after an outage; PM; non-blocking; default "declined within 1 minute of recovery") and the promote question (candidate 1 or 2) go to the PM. PDC-12 to PDC-15 and the choice to revise the rival were answered for the owner by the Product Lead and are not in the packet; the owner confirms them there.
 
 ## red-team
 Run in round 4; kept. The rival is candidate 2. Drafted at 2 repos; PDC-14 raised it to 3 (the tablet's accept route shows the refusal). It removes the tablet feed and the order leaving the tablet; it costs staff learning of a decline only when they tap.
@@ -54,7 +56,7 @@ Run in round 4; kept. The rival is candidate 2. Drafted at 2 repos; PDC-14 raise
 ```json
 {
   "id": "INIT-TIF-016",
-  "round": 7,
+  "round": 8,
   "history": [
     {
       "round": 1,
@@ -110,6 +112,10 @@ Run in round 4; kept. The rival is candidate 2. Drafted at 2 repos; PDC-14 raise
     {
       "round": 6,
       "action": "revise"
+    },
+    {
+      "round": 7,
+      "action": "owner-decides"
     }
   ],
   "escalation": {
@@ -156,6 +162,21 @@ Run in round 4; kept. The rival is candidate 2. Drafted at 2 repos; PDC-14 raise
       "source": "prd-candidate",
       "what": "the red team's rival was drafted at 2 repos (round 4); the owner's budget answer PDC-14 raised it to 3 repos (the tablet's accept route shows staff the refusal), so it now has candidate 1's budget and differs in not taking the declined order off the tablet",
       "effect": "red_team.budget records the rival as red-teamed; the rival-over-budget rule no longer describes the revised candidate"
+    },
+    {
+      "source": "decision-packet",
+      "what": "the owner's answers in decisions.md were recorded without option letters; they were prefixed with the matching letter (A, Q10 B) with the words unchanged, by decision of the Product Lead (MAN-2826)",
+      "effect": "each answer equals its provisional answer, so nothing folds"
+    },
+    {
+      "source": "prd-candidate",
+      "what": "PDC-12, PDC-13, PDC-14, PDC-15 and the choice to revise the rival were answered for the owner outside the capped log and are not in the packet",
+      "effect": "the owner still confirms them with the promote question"
+    },
+    {
+      "source": "question-log",
+      "what": "Q8 (promote) and Q9 (OPQ-01) are recorded with kind prd-escalation because the capped loop treats every new question as an escalation; the owner answered both on cards (answered-by: owner)",
+      "effect": "Q8 is the promote decision (promote_decision.q)"
     }
   ],
   "candidates": [
@@ -508,27 +529,44 @@ Run in round 4; kept. The rival is candidate 2. Drafted at 2 repos; PDC-14 raise
     }
   },
   "recommend": {
-    "action": "owner-decides",
-    "n": null,
+    "action": "promote",
+    "n": 2,
     "reasons": [
       {
         "id": "1",
-        "text": "both candidates are handover yes: candidate 2 clears R8, R16, V3, V4 and V5 after the folds of Q8 and Q9",
+        "text": "candidates 1 and 2 are both handover yes; candidate 2 fits one wave (about 5.5 to 6 M against 6 M) and candidate 1 does not (about 6 to 6.5 M)",
         "candidate": 2
       },
       {
         "id": "2",
-        "text": "decisions PDC-11 to PDC-15 and the choice to revise the rival were answered for the owner and have no owner answer yet",
+        "text": "the owner answered all 12 packet entries and each equals its provisional answer (Q1 to Q12), so nothing folds and nothing reshapes; the packet is resolved at cycle 1",
         "candidate": 2
       }
     ]
   },
-  "promote_decision": null,
+  "promote_decision": {
+    "q": "Q8",
+    "chosen_n": 2,
+    "why": "Promote candidate 2: the declined order stays on the tablet and staff are told when they tap accept (message MSG-07).",
+    "answers": []
+  },
   "red_team_skip": null,
   "handoff": {
     "stage": "run-readiness",
-    "outcome": "needs-input"
+    "outcome": "pass"
   },
-  "folds": []
+  "folds": [
+    {
+      "q": "Q9",
+      "option": "A",
+      "change": "OPQ-01 closes: after an outage, orders past their 10th minute are declined within 1 minute of recovery (REQ-15)",
+      "targets": [
+        "REQ-15"
+      ],
+      "closes": [
+        "OPQ-01"
+      ]
+    }
+  ]
 }
 ```

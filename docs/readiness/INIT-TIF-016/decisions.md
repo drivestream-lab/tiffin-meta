@@ -37,7 +37,7 @@ on-behalf-of: 0xbeefdead
 - raiser: product-manager
 - blocks: true
 - kind: scope-change
-- answer: Bring in, outside the build: a release condition: restaurants are told, and the Legal Adviser confirms the partner agreement allows it, before switch-on.
+- answer: A — Bring in, outside the build: a release condition: restaurants are told, and the Legal Adviser confirms the partner agreement allows it, before switch-on.
 - answered-by: owner
 - round: 1
 - applies-to: 2
@@ -64,7 +64,7 @@ on-behalf-of: 0xbeefdead
 - raiser: product-manager
 - blocks: true
 - kind: scope-change
-- answer: Later: the console is not changed. Support gets no message on a refused change (as today); requirement REQ-05, requirement REQ-14, journey JRN-04 and MSG-08 drop the promise to tell support, and the console fix goes in the Later list.
+- answer: A — Later: the console is not changed. Support gets no message on a refused change (as today); requirement REQ-05, requirement REQ-14, journey JRN-04 and MSG-08 drop the promise to tell support, and the console fix goes in the Later list.
 - answered-by: owner
 - round: 1
 - applies-to: 2
@@ -91,7 +91,7 @@ on-behalf-of: 0xbeefdead
 - raiser: product-manager
 - blocks: true
 - kind: budget
-- answer: 3 repos, 1 wave, console untouched
+- answer: A — 3 repos, 1 wave, console untouched
 - answered-by: owner
 - round: 1
 - applies-to: 2
@@ -119,7 +119,7 @@ on-behalf-of: 0xbeefdead
 - raiser: product-manager
 - blocks: true
 - kind: shape
-- answer: Auto-decline after 10 minutes
+- answer: A — Auto-decline after 10 minutes
 - answered-by: owner
 - round: 1
 - applies-to: 2
@@ -146,7 +146,7 @@ on-behalf-of: 0xbeefdead
 - raiser: product-manager
 - blocks: true
 - kind: problem-evidence
-- answer: Record as assumed; tally is the baseline; no dated trigger
+- answer: A — Record as assumed; tally is the baseline; no dated trigger
 - answered-by: owner
 - round: 1
 - applies-to: 2
@@ -173,7 +173,7 @@ on-behalf-of: 0xbeefdead
 - raiser: product-manager
 - blocks: true
 - kind: exposure
-- answer: Accept all; order page counts as told; push/SMS/email later
+- answer: A — Accept all; order page counts as told; push/SMS/email later
 - answered-by: owner
 - round: 1
 - applies-to: 2
@@ -200,7 +200,7 @@ on-behalf-of: 0xbeefdead
 - raiser: product-manager
 - blocks: true
 - kind: domain-state
-- answer: Support acts while waiting; declined is final
+- answer: A — Support acts while waiting; declined is final
 - answered-by: owner
 - round: 1
 - applies-to: 2
@@ -227,7 +227,7 @@ on-behalf-of: 0xbeefdead
 - raiser: product-manager
 - blocks: true
 - kind: success
-- answer: Halving over 4 weeks; kill under a quarter; guardrail 3 points
+- answer: A — Halving over 4 weeks; kill under a quarter; guardrail 3 points
 - answered-by: owner
 - round: 1
 - applies-to: 2
@@ -247,14 +247,14 @@ on-behalf-of: 0xbeefdead
 
 | option | text | pros | cons | closes |
 |---|---|---|---|---|
-| **A** | Accepted risk: go on; settled at release by the tally; shown false if contacts about unanswered orders per 100 orders fall by less than a quarter after 4 weeks. | No delay; the kill rule and tally already measure it. | If false, a wave of about 5 to 5.5 M is spent on a shape that does not move the number. | confirmed |
+| **A** | Accepted risk: go on; settled at release by the tally; shown false if contacts about unanswered orders per 100 orders fall by less than a quarter after 4 weeks. | No delay; the kill rule and tally already measure it. | If false, a wave of about 5 to 5.5 M is spent on a shape that does not move the number. | accepted-risk |
 | **B** | Refuted: send it back to the outline for a smaller shape. | Avoids spending a wave on an unproven claim. | Delays the item; any other shape has no count either. | refuted |
-| **C** | Check first: ask support for a past count before signing. | Turns a bet into a fact. | The brief says no count exists; delays signing. | accepted-risk |
+| **C** | Check first: ask support for a past count before signing. | Turns a bet into a fact. | The brief says no count exists; delays signing. | confirmed |
 
 - raiser: product-manager
 - blocks: true
 - kind: assumption
-- answer: Accepted risk: go on; settled at release by the tally; shown false if contacts about unanswered orders per 100 orders fall by less than a quarter after 4 weeks.
+- answer: A — Accepted risk: go on; settled at release by the tally; shown false if contacts about unanswered orders per 100 orders fall by less than a quarter after 4 weeks.
 - answered-by: owner
 - round: 1
 - applies-to: 2
@@ -284,7 +284,7 @@ on-behalf-of: 0xbeefdead
 - raiser: product-manager
 - blocks: true
 - kind: assumption
-- answer: Accept six (ASM-01, ASM-03, ASM-06, ASM-09, ASM-11, ASM-12) as accepted-risk; carry ASM-02 and ASM-13 to the Tech Lead's grounding.
+- answer: B — Accept six (ASM-01, ASM-03, ASM-06, ASM-09, ASM-11, ASM-12) as accepted-risk; carry ASM-02 and ASM-13 to the Tech Lead's grounding.
 - answered-by: owner
 - round: 1
 - applies-to: 2
@@ -312,12 +312,13 @@ on-behalf-of: 0xbeefdead
 - raiser: product-manager
 - blocks: true
 - kind: assumption
-- answer: Confirm ASM-04 and ASM-07 with their conditions, written into the PRD at revise; carry ASM-05 and ASM-08 to the Tech Lead at grounding.
+- answer: A — Confirm ASM-04 and ASM-07 with their conditions, written into the PRD at revise; carry ASM-05 and ASM-08 to the Tech Lead at grounding.
 - answered-by: owner
 - round: 1
 - applies-to: 2
 - evidence: none
 - asked-to: tech-lead
+- checked-by: Legal Adviser (MAN-2795), Release & Ops Lead (MAN-2796)
 - from: question-log Q4
 - provisional: A — ASM-04 and ASM-07 confirmed with their conditions (written into REQ-08, REQ-09, REQ-11 and the operations line at revise); ASM-05 and ASM-08 carried to the Tech Lead at grounding (if ASM-05 is false cut extra customer-app wording first; if ASM-08 is false widen the 1-minute bound and soften the 10-minute wording).
 - actor: claude-code
@@ -341,7 +342,7 @@ on-behalf-of: 0xbeefdead
 - raiser: product-manager
 - blocks: true
 - kind: success
-- answer: Reshape if contacts about unanswered orders are under 1 in 5 (20%) of all support contacts in the two pre-release weeks.
+- answer: A — Reshape if contacts about unanswered orders are under 1 in 5 (20%) of all support contacts in the two pre-release weeks.
 - answered-by: owner
 - round: 1
 - applies-to: 2

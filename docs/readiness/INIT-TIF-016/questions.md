@@ -188,3 +188,49 @@ on-behalf-of: 0xbeefdead
 - applies-to: 2
 - actor: claude-code
 - actor-type: agent
+
+## Q8 — Which candidate do you promote? · round 8, 1 of 1
+
+- question: Which candidate do you promote?
+- scenario: Candidate 2 tells staff of a decline with message MSG-07 when they tap accept. Both candidates are handover yes after round 8 and the owner's packet answers hold for both; the choice between them is the product manager's decision.
+- example: "Candidate 2 is promoted: 3 repos, 1 wave; staff learn of a decline when they tap accept (message MSG-07); assumption ASM-18 is accepted as a risk."
+- recommendation: B — Candidate 2 fits the one-wave appetite and removes the tablet feed; its one cost is a bet with a measure that would show it false.
+- rests-on: sizes from the Tech Lead's code reading [observed: MAN-2817]; staff behaviour at tap time [assumed]
+- options:
+
+| option | text | pros | cons |
+|---|---|---|---|
+| **A** | Promote candidate 1: a declined order leaves the restaurant's tablet | Staff see the decline at once | A tablet feed, about 6 to 6.5 M against a 6 M guess |
+| **B** | Promote candidate 2: the declined order stays on the tablet; staff are told when they tap accept (MSG-07) | Fits one wave at about 5.5 to 6 M; no tablet feed | Staff may cook a declined order until they tap (assumption ASM-18, accepted risk) |
+| **C** | Neither: revise | Fixes a missed gap | Another round with nothing pointing to it |
+
+- raiser: product-manager
+- blocks: true
+- kind: prd-escalation
+- answer: B — Promote candidate 2: the declined order stays on the tablet; staff are told when they tap accept (MSG-07)
+- answered-by: owner
+- round: 8
+- applies-to: 1, 2
+
+## Q9 — After an outage, are overdue orders declined at once? · round 8, 2 of 2
+
+- question: After an outage, are orders past their 10th minute declined at once, or left for support?
+- scenario: For open question OPQ-01, candidate 2's requirement REQ-15 covers the service that declines orders coming back from an outage with orders past their 10th minute still waiting. A product owner must say whether those orders are declined at once or left for support.
+- example: "OPQ-01: after an outage, orders past their 10th minute are declined within 1 minute of recovery (REQ-15), and the customer is told with message MSG-03."
+- recommendation: A — It is the default already in REQ-15, keeps the single 10-minute rule and needs no console queue; it is a two-way door.
+- rests-on: the console has no overdue queue [observed: brief, Later list]; declining at recovery is a setting-level change to reverse [assumed]
+- options:
+
+| option | text | pros | cons |
+|---|---|---|---|
+| **A** | Declined within 1 minute of recovery (REQ-15) | One rule for everyone; no overdue pile for support | A restaurant about to answer during the outage loses the order |
+| **B** | Left waiting for support to act | Support can phone a restaurant first | Brings back the manual dinner-time chase; needs the console queue that is Later |
+| **C** | Declined only if over 20 minutes old; the rest get a fresh 10 minutes | Fair window for restaurants after an outage | A second rule and a new timer; the customer waits longer |
+
+- raiser: product-manager
+- blocks: false
+- kind: prd-escalation
+- answer: A — Declined within 1 minute of recovery (REQ-15)
+- answered-by: owner
+- round: 8
+- applies-to: 2
