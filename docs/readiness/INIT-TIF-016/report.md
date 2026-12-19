@@ -16,52 +16,45 @@ on-behalf-of: 0xbeefdead
 
 # Readiness — INIT-TIF-016
 
-Round 6 (the extra round the owner granted on Q7). Candidate 2 is not re-scored: the answers below reshape it, so it is revised first.
+Round 7. Candidate 2 (d92b2490cc36) is judged after the revise that folded Q8 (PDC-14, PDC-12), Q9 (PDC-13, PDC-15), the Tech Lead's checks (ASM-03 confirmed, ASM-05 refuted) and Release & Ops' answer on ASM-16.
 
 ## impact
-Candidate 2: tiffin-orders (the 10-minute decline, the one-answer rule, the stored reason, the switch, the words of the late-accept refusal) and tiffin-customer-app (waiting and result wording). The tablet (tiffin-restaurants) and the console (tiffin-console) are not changed (PDC-11, PDC-10).
+Candidate 2: tiffin-orders (the 10-minute decline, the one-answer rule, the stored reason, the switch, the words of the late-accept refusal), tiffin-restaurants (the tablet's accept route shows staff the refusal) and tiffin-customer-app (waiting and result wording). The console (tiffin-console) is not changed (PDC-10).
 
 ## grounding
-Not done from meta. Facts checked this round by their owners (checked on their behalf, not re-asked):
-- ASM-03 (size): confirmed by the Tech Lead (MAN-2817): about 5 to 5.5 M for the 2-repo shape; with the tablet route change about 5.5 to 6 M. Tasks: automatic decline L (no timer today), one-answer rule S, stored reason S, switch S, refusal words S, customer-app wording S to M. The wave guess of 6 M is still unproven. Risks to write down: the sweeper works from placed_at and goes through the locked move path; "declined" is a reason field, not a new status.
-- ASM-05 (refusal words): REFUTED by the Tech Lead (MAN-2817): tiffin-orders returns HTTP 409 `order_is_cancelled` (tiffin-orders/app/routes.py:13-21); the tablet accept route (tiffin-restaurants app/routes.py:23-25) calls raise_for_status(), so staff see a generic error and never read the text.
-- ASM-16 (one instance): the Release & Ops Lead cannot confirm it (MAN-2818); commits to set exactly 1 instance, record the real count before switch-on, and not go live otherwise. Stays carried to grounding (Tech Lead), Release & Ops confirms before they sign; if false, owner decision before signing.
-- PDC-13 data: Legal Adviser (MAN-2819) yes with conditions: retention period of the order record named in the PRD (not known; release condition for the Chief of Staff, no invented number); reason erased or exported with the order; refusal words say only the order was declined and cannot be made, no customer, no reason, no blame; support script "the restaurant did not answer in time". The partner-agreement check and the restaurant notice (PDC-09) stay open.
+Not done from meta. Facts checked by their owners and recorded in the candidate: ASM-03 confirmed and ASM-05 refuted (Tech Lead, MAN-2817), ASM-04 (Legal Adviser, MAN-2795, MAN-2819), ASM-07 (Release & Ops, MAN-2796, MAN-2804), ASM-08 (Tech Lead, MAN-2797). Carried to the Tech Lead at grounding: ASM-02, ASM-13, ASM-14, ASM-16 (Release & Ops confirms the instance count before they sign; no go-live otherwise).
 
 ## questions
-Round 6 is the extra round after the cap, and ask.py refuses any question but an escalation on a capped loop (bad-escalation-kind), so these answers could not be logged in questions.md. They are recorded here with who answered and are carried to the revise as inputs. The owner confirms them at the decision packet.
-- Q8 (MAN-2820, answered A for the owner by the Product Lead): budget 3 repos (tiffin-orders, tiffin-restaurants, tiffin-customer-app), 1 wave, about 5.5 to 6 M, no slack. Replaces PDC-11. PDC-12: staff learn of a decline only when they tap accept and then read "this order was declined and cannot be made". Later: taking the declined order off the tablet, telling staff before they tap. Bet: a refusal at tap time is enough; shown false if staff still make food for declined orders after switch-on.
-- Q9 (MAN-2821, answered A for the owner by the Product Lead): PDC-13 the stored decline reason is seen by the customer only; support sees nothing and gets the script; Legal's three conditions go into the PRD; retention period unknown, a release condition owned by the Chief of Staff; "reason visible to support in the console" goes to Later with the signal "calls where support could not explain a decline".
-- Promote (MAN-2815, answered B for the owner by the Product Lead): revise the rival; candidate 1 stays the fallback. The owner confirms it. With Q8 candidate 2 has the same three repos as candidate 1 and differs only in not taking the declined order off the tablet.
-- OPQ-01 (after an outage) is put to the PM at promote.
+No question was asked this round: every finding of round 6 is folded and nothing blocking is open. Q8 and Q9 were answered for the owner by the Product Lead outside the capped log (ask.py refuses non-escalation questions on a capped loop); they reach the owner as decision-packet entries. OPQ-01 (after an outage, non-blocking, default "declined within 1 minute of recovery") and the promote question are put to the PM after the owner has resolved the packet.
 
 ## eval
-Candidate 1 (bd9c5af2e323, unchanged since round 4): material FAILs 0, Critical 0, handover yes; V6 now PASS because the rival ran.
+Candidate 1 (bd9c5af2e323, unchanged since round 4): material FAILs 0, Critical 0, handover yes.
 
-Candidate 2 (5a148dd57518), prd_lint PASS: material FAILs 2 (R8, R16), Critical 1 (V3), should-fix 2 (V4, V5), handover no. Three owner decisions pending (PDC-11, PDC-12, PDC-13).
+Candidate 2 (d92b2490cc36), prd_lint PASS (two unknown-role warnings): material FAILs 0, Critical 0, should-fix 0, handover yes. Round 6's R8, R16, V3, V4 and V5 are cleared: ASM-05 is refuted with its consequence in budget (PDC-14), MSG-07 has words and Legal's rule, REQ-03 no longer points at undefined words, the privacy sentence and the candidate wording are fixed.
 
 | | Candidate 1 | Candidate 2 |
 |---|---|---|
-| Repos / waves | 3 / 1 (about 6 to 6.5 M against 6 M) | 2 / 1 (about 5 to 5.5 M, estimate) |
-| Staff told of a decline | yes, order leaves the tablet | only when they tap |
+| Repos / waves | 3 / 1 (about 6 to 6.5 M against 6 M) | 3 / 1 (about 5.5 to 6 M against 6 M, no slack) |
+| Staff told of a decline | the order leaves the tablet | only when they tap accept and read MSG-07 |
 | Stored reason seen by | customer and staff | customer only |
-| Handover | yes | no |
+| Handover | yes | yes |
+
+The two shapes now differ in one thing: candidate 1 takes a declined order off the tablet (a tablet feed, ASM-16 dependency, about 0.5 to 1 M more), candidate 2 does not and carries the bet that a refusal at tap time is enough (ASM-18).
 
 ### Recommendation
-revise (candidate 2), one extra round:
-1. candidate 2 is handover no: R8 and R16 FAIL, V3 critical (MSG-07, REQ-03).
-2. PDC-11, PDC-12 and PDC-13 are owner decisions not yet folded.
-3. the owner extended the loop once (Q7); candidate 1 stays handover yes as the fallback.
+owner-decides:
+1. both candidates are handover yes, so promote is the next decision.
+2. decisions answered for the owner (PDC-12 to PDC-15 and the choice to revise the rival) have no owner answer yet; they go in the decision packet, then the promote question and OPQ-01 are asked.
 
 ## red-team
-Run in round 4; kept. The rival is candidate 2: 2 repos (tiffin-orders, tiffin-customer-app), same job, removes the tiffin-restaurants repo, the tablet M and the tablet-feed dependency; costs staff learning of a decline only when they tap.
+Run in round 4; kept. The rival is candidate 2. Drafted at 2 repos; PDC-14 raised it to 3 (the tablet's accept route shows the refusal). It removes the tablet feed and the order leaving the tablet; it costs staff learning of a decline only when they tap.
 
 ## manifest
 
 ```json
 {
   "id": "INIT-TIF-016",
-  "round": 5,
+  "round": 7,
   "history": [
     {
       "round": 1,
@@ -102,6 +95,21 @@ Run in round 4; kept. The rival is candidate 2: 2 repos (tiffin-orders, tiffin-c
     {
       "round": 4,
       "action": "draft-rival"
+    },
+    {
+      "round": 5,
+      "action": "revise",
+      "failed": [
+        "R8",
+        "R16",
+        "V3",
+        "V4",
+        "V5"
+      ]
+    },
+    {
+      "round": 6,
+      "action": "revise"
     }
   ],
   "escalation": {
@@ -129,7 +137,7 @@ Run in round 4; kept. The rival is candidate 2: 2 repos (tiffin-orders, tiffin-c
       "artifact": "prd-candidate",
       "repo": "drivestream-lab/tiffin-meta",
       "path": "docs/prd/INIT-TIF-016/2.md",
-      "commit": "5a148dd57518",
+      "commit": "d92b2490cc36",
       "status": "unsigned"
     }
   ],
@@ -138,6 +146,16 @@ Run in round 4; kept. The rival is candidate 2: 2 repos (tiffin-orders, tiffin-c
       "source": "prd-candidate",
       "what": "both candidates are on the initiative branch, not on the integration branch",
       "effect": "the report may change if either does"
+    },
+    {
+      "source": "prd-candidate",
+      "what": "the owner has not yet confirmed the answers given for them (PDC-12, PDC-13, PDC-14, PDC-15 and the promote answer to revise the rival)",
+      "effect": "they go to the owner in the decision packet"
+    },
+    {
+      "source": "prd-candidate",
+      "what": "the red team's rival was drafted at 2 repos (round 4); the owner's budget answer PDC-14 raised it to 3 repos (the tablet's accept route shows staff the refusal), so it now has candidate 1's budget and differs in not taking the declined order off the tablet",
+      "effect": "red_team.budget records the rival as red-teamed; the rival-over-budget rule no longer describes the revised candidate"
     }
   ],
   "candidates": [
@@ -311,11 +329,11 @@ Run in round 4; kept. The rival is candidate 2: 2 repos (tiffin-orders, tiffin-c
     },
     {
       "n": 2,
-      "handover": "no",
+      "handover": "yes",
       "rows": {
         "R1": {
           "verdict": "PASS",
-          "quote": "job: \"knows within 11 minutes whether the food is coming\"; constraints \"Budget: 2 repos (tiffin-orders, tiffin-customer-app), 1 wave (PDC-11)\""
+          "quote": "job: \"knows within 11 minutes whether the food is coming\"; constraints \"Budget: 3 repos (tiffin-orders, tiffin-restaurants, tiffin-customer-app), 1 wave (PDC-14), about 5.5 to 6 M against a stated guess of 6 M per wave\""
         },
         "R2": {
           "verdict": "PASS",
@@ -323,11 +341,11 @@ Run in round 4; kept. The rival is candidate 2: 2 repos (tiffin-orders, tiffin-c
         },
         "R3": {
           "verdict": "PASS",
-          "quote": "REQ-04: \"Exactly one takes effect: whichever is recorded first; the other is refused\""
+          "quote": "REQ-03: \"the staff member reads on the tablet 'This order was declined and cannot be made.' (MSG-07)\"; REQ-04 \"Exactly one takes effect: whichever is recorded first\""
         },
         "R4": {
           "verdict": "PASS",
-          "quote": "CAP-05 error: \"Support on a declined order is refused and the order does not change; the console shows no message, as today (PDC-10)\"; waiting bound \"10 minutes plus 1\""
+          "quote": "CAP-01 partial \"The tablet may still show a declined order as new until staff tap, and then they read MSG-07; accepted cost (PDC-12)\"; waiting bound \"10 minutes (+1)\""
         },
         "R5": {
           "verdict": "PASS",
@@ -335,7 +353,7 @@ Run in round 4; kept. The rival is candidate 2: 2 repos (tiffin-orders, tiffin-c
         },
         "R6": {
           "verdict": "PASS",
-          "quote": "CTR-01 tiffin-orders -> tiffin-customer-app; \"The tablet ... is not changed (PDC-11): no new boundary there\""
+          "quote": "CTR-01 tiffin-orders -> tiffin-customer-app; CTR-02 tiffin-orders -> tiffin-restaurants \"refused with the words of MSG-07\""
         },
         "R7": {
           "verdict": "PASS",
@@ -347,12 +365,12 @@ Run in round 4; kept. The rival is candidate 2: 2 repos (tiffin-orders, tiffin-c
         },
         "R7b": {
           "verdict": "PASS",
-          "quote": "data_flows: \"decline reason stored with the order\" who_can_see \"customer\"; nfr Privacy \"Seen by the customer only (PDC-13)\""
+          "quote": "data_flows decline reason who_can_see \"customer\"; nfr Privacy \"Seen by the customer only (PDC-13) ... erased or exported together with the order; the retention period ... named before switch-on\""
         },
         "R8": {
-          "verdict": "FAIL",
-          "material": true,
-          "quote": "ASM-05 \"evidence: none ... status: open\" and ASM-16 \"evidence: none ... open\": checkable facts nobody has put to the Tech Lead with confirmed and refuted as options; ASM-03 \"open\" (an estimate)"
+          "verdict": "PASS",
+          "quote": "ASM-05 refuted by the Tech Lead (MAN-2817), ASM-03 confirmed, ASM-15 refuted; ASM-16 \"evidence: none\" carried to grounding with who, stage and if_false, Release & Ops (MAN-2818) cannot confirm and commits to 1 instance; ASM-18 and ASM-19 accepted-risk with shown_false_by",
+          "material": true
         },
         "R9": {
           "verdict": "PASS",
@@ -368,37 +386,36 @@ Run in round 4; kept. The rival is candidate 2: 2 repos (tiffin-orders, tiffin-c
         },
         "R12": {
           "verdict": "PASS",
-          "quote": "actors: \"Staff ... a declined order is not taken off it and staff are not told of the decline until they tap (PDC-12)\"; Later: taking a declined order off the tablet"
+          "quote": "actors: \"a declined order is not taken off the tablet and staff are not told of the decline until they tap (PDC-12)\"; Later: \"taking a declined order off the tablet, and telling staff before they tap\"; support: \"does not see the stored decline reason (PDC-13)\", Later PDC-15"
         },
         "R13": {
           "verdict": "PASS",
-          "quote": "seams: tiffin-orders, tiffin-customer-app, tiffin-restaurants (unchanged), tiffin-console (unchanged)"
+          "quote": "seams: tiffin-orders, tiffin-restaurants (accept route), tiffin-customer-app, tiffin-console (unchanged)"
         },
         "R14": {
           "verdict": "PASS",
-          "quote": "JRN-01..JRN-05 each numbered steps from the actor's trigger to what they see, e.g. JRN-03 \"A staff member taps accept late and sees the existing refusal\""
+          "quote": "JRN-03 \"3. A staff member taps accept late and reads 'This order was declined and cannot be made.' (MSG-07). The order stays declined.\""
         },
         "R15": {
           "verdict": "PASS",
           "quote": "success-measure: counted \"contacts from customers to support about unanswered orders, per 100 orders placed\"; kill and guardrail carried from PDC-07"
         },
         "R16": {
-          "verdict": "FAIL",
-          "material": true,
-          "quote": "MSG-07: \"The refusal tiffin-orders already returns ... unchanged; it says the order cannot be accepted. Whether it also says the order was declined and not to make it is unchecked (ASM-05)\" - staff are not told what happened or what to do next"
+          "verdict": "PASS",
+          "quote": "MSG-07 \"This order was declined and cannot be made.\" tells staff what happened and not to make it; MSG-01..MSG-06, MSG-09, MSG-11; support: \"the console shows nothing, as today (PDC-10)\" is a decided, recorded gap with the script of PDC-13"
         },
         "R17": {
           "verdict": "PASS",
-          "quote": "STA-01 waiting, STA-02 accepted, STA-03 declined; lifecycle dependency lost in (REQ-15)"
+          "quote": "STA-01 waiting, STA-02 accepted, STA-03 declined; lifecycle \"dependency lost in (service down, REQ-15)\""
         },
         "R18": {
           "verdict": "PASS",
-          "quote": "SCP-01..SCP-05 served by CAP-01..CAP-05; discovered PDC-09 bring-in, PDC-10 and PDC-12 later; 2 repos within the budget of PDC-11"
+          "quote": "SCP-01..SCP-05 each served by CAP-01..CAP-05; PDC-12, PDC-15, PDC-10 later; PDC-09 outside the build; 3 repos within the budget of PDC-14"
         },
         "V1": {
           "verdict": "PASS",
           "severity": "none",
-          "quote": "REQ-01..REQ-17 state conditions and results, not designs"
+          "quote": "REQ-01..REQ-17 state conditions and results, not designs; MSG-07 states words and a wording rule, no component"
         },
         "V2": {
           "verdict": "PASS",
@@ -406,29 +423,29 @@ Run in round 4; kept. The rival is candidate 2: 2 repos (tiffin-orders, tiffin-c
           "quote": "adjacent: [] - no live PRD in docs/prd/"
         },
         "V3": {
-          "verdict": "FAIL",
-          "severity": "critical",
-          "quote": "REQ-03 \"the refusal tiffin-orders already returns for an order that can no longer be accepted (MSG-07, unchanged wording)\": a dangling reference whose words are undefined, and spec would guess what staff see"
+          "verdict": "PASS",
+          "severity": "none",
+          "quote": "REQ-03 now carries the words (MSG-07); no dangling referent; \"may\" appears only in the stated cost of the shape (summary, CAP-01 partial) and in a reason cell (\"Operations may repeat under stress\"), not in an observable-result cell; 1 minute, 5 minutes, 4 minutes and 11 minutes bound every wait"
         },
         "V4": {
-          "verdict": "FAIL",
-          "severity": "should-fix",
-          "quote": "nfr Privacy: \"The reason shown to the customer and existing refusal carries no reason from this change.\" is garbled and repeats the sentence before it"
+          "verdict": "PASS",
+          "severity": "none",
+          "quote": "nfr Privacy \"Seen by the customer only (PDC-13). Restaurant staff see only MSG-07 ... support sees no reason\" = actors and PDC-13; 3 repos in summary, constraints, PDC-14 and manifest budget; ASM-03 \"5.5 to 6 M\" = constraints = summary; 1 in 10 in ASM-09, ASM-17 and Later agree"
         },
         "V5": {
-          "verdict": "FAIL",
-          "severity": "should-fix",
-          "quote": "summary \"Rival to the three-repo shape\"; constraints \"candidate 1's sizing minus the tablet M\"; PDC-12 Source \"Red team (readiness round 4)\": cites another candidate and a walk-time paper"
+          "verdict": "PASS",
+          "severity": "none",
+          "quote": "no bare Q{n} or \"readiness\" in PRD prose; PDC sources cite \"Outline Q1\"..; no other candidate cited; cited ids all defined (MSG-08, MSG-10, REQ-16 absent and not cited)"
         },
         "V6": {
           "verdict": "PASS",
           "severity": "none",
-          "quote": "summary \"budget 2 repos ... 1 wave (PDC-11)\" does the same job as candidate 1 and drops the tiffin-restaurants repo"
+          "quote": "red team ran: rival does the same job in 2 repos; as revised (PDC-14) it keeps the budget of candidate 1 and differs only in not taking the declined order off the tablet, so it removes the tablet feed cost (the order leaving the tablet) and its dependency"
         },
         "H1": {
           "verdict": "PASS",
           "severity": "none",
-          "quote": "manifest budget repos 2 = constraints \"Budget: 2 repos\"; data_flows who_can_see \"customer\" = nfr Privacy \"Seen by the customer only (PDC-13)\"; counted_by actor = success-measure \"contacts from customers to support\""
+          "quote": "manifest budget repos 3 = constraints \"Budget: 3 repos\"; data_flows who_can_see \"customer\" = nfr Privacy \"Seen by the customer only (PDC-13)\"; ASM-17 shown_false_by 1 in 10 = Later entry; counted_by actor = success-measure \"contacts from customers to support\""
         }
       },
       "adjacent_checks": [],
@@ -443,7 +460,7 @@ Run in round 4; kept. The rival is candidate 2: 2 repos (tiffin-orders, tiffin-c
           "what": "refused late accept on the tablet",
           "holds": true,
           "prose_id": "MSG-07",
-          "quote": "The refusal tiffin-orders already returns for an order that can no longer be accepted, unchanged"
+          "quote": "\"This order was declined and cannot be made.\" Says only that; names no customer, no reason and no blame"
         }
       ],
       "data_checks": [
@@ -452,7 +469,7 @@ Run in round 4; kept. The rival is candidate 2: 2 repos (tiffin-orders, tiffin-c
           "to": "server-store",
           "holds": true,
           "prose_id": "PDC-13",
-          "quote": "The stored decline reason is seen by the customer only (staff see the existing refusal, support sees nothing)"
+          "quote": "The stored decline reason is seen by the customer only; support sees nothing and has the script"
         }
       ],
       "input_checks": [],
@@ -476,23 +493,7 @@ Run in round 4; kept. The rival is candidate 2: 2 repos (tiffin-orders, tiffin-c
           "quote": "JRN-02 step 3 the order becomes declined (STA-03)"
         }
       ],
-      "pending_decisions": [
-        {
-          "n": 2,
-          "decision": "PDC-11",
-          "q": "Q7"
-        },
-        {
-          "n": 2,
-          "decision": "PDC-12",
-          "q": "Q7"
-        },
-        {
-          "n": 2,
-          "decision": "PDC-13",
-          "q": "Q7"
-        }
-      ]
+      "pending_decisions": []
     }
   ],
   "red_team": {
@@ -507,23 +508,18 @@ Run in round 4; kept. The rival is candidate 2: 2 repos (tiffin-orders, tiffin-c
     }
   },
   "recommend": {
-    "action": "revise",
-    "n": 2,
+    "action": "owner-decides",
+    "n": null,
     "reasons": [
       {
         "id": "1",
-        "text": "candidate 2 is handover no: R8 and R16 FAIL, V3 critical (MSG-07 and REQ-03 point at refusal words nobody has checked)",
+        "text": "both candidates are handover yes: candidate 2 clears R8, R16, V3, V4 and V5 after the folds of Q8 and Q9",
         "candidate": 2
       },
       {
         "id": "2",
-        "text": "Q8 (budget 3 repos, staff read the refusal, replacing PDC-11 and setting PDC-12) and Q9 (PDC-13) were answered this round for the owner and are not folded; ASM-05 is refuted, ASM-03 confirmed, ASM-16 carried",
+        "text": "decisions PDC-11 to PDC-15 and the choice to revise the rival were answered for the owner and have no owner answer yet",
         "candidate": 2
-      },
-      {
-        "id": "3",
-        "text": "the owner extended the loop once (Q7) and the Product Lead chose to revise the rival (Q8, acting); candidate 1 stays handover yes as the fallback",
-        "candidate": 1
       }
     ]
   },
@@ -531,7 +527,7 @@ Run in round 4; kept. The rival is candidate 2: 2 repos (tiffin-orders, tiffin-c
   "red_team_skip": null,
   "handoff": {
     "stage": "run-readiness",
-    "outcome": "findings"
+    "outcome": "needs-input"
   },
   "folds": []
 }
