@@ -13,7 +13,7 @@ model: claude-sonnet-5-5
 on-behalf-of: 0xbeefdead
 ---
 
-# INIT-TIF-014 - Readiness report, round 1
+# INIT-TIF-014 - Readiness report, round 2
 
 ## impact
 
@@ -25,31 +25,40 @@ Catalogue seams only (config/service-catalog-drivestream-lab.yaml): tiffin-order
 
 ## questions
 
-Round 1 asked five questions of the Product Lead, acting for the owner (docs/readiness/INIT-TIF-014/questions.md):
-- Q1 fallback for a downed sweeper or orders service (PDC-11): A, fresh 10 minutes on recovery. Plain answer.
-- Q2 kill assumption ASM-02: accepted-risk, read from the pre-release tally at the release gate (fewer than 2 contacts per 100 orders).
-- Q3 how late a decline may land: between 10 and 11 minutes. Plain answer.
-- Q4 written notice to restaurants before switch-on (the Legal Adviser's condition, MAN-2756): brought in as a release condition, no build. A scope-change, so a root answer.
-- Q5 ten release-time assumptions: accepted at their defaults, ASM-09 merged into ASM-03.
-The Legal Adviser answered yes with conditions (MAN-2756): "nothing charged" confirmed with payments, MSG-05 reworded to "will be told", a fixed-code reason, no fee or penalty, and written notice to restaurants. The Release & Ops Lead said "not checked" on ASM-14 and ASM-15 (MAN-2748); both stay parked for the PRD gate, asked of the Release & Ops Lead. Support should start the manual tally now.
+Round 2 asked one question, Q6: is nothing charged before the restaurant accepts (ASM-18)? The Release & Ops Lead (MAN-2765) could not confirm or refute it and will have payments check the provider's records before signing, so it is recorded as open and waits for the PRD gate. The lint finding is not a product question: the Product Lead (MAN-2764) answered A, a lint limitation, set aside. Round 1's five answers (Q1 to Q5 in docs/readiness/INIT-TIF-014/questions.md) are all folded into candidate 1 at 622a0391758d: Q1 as PDC-11 and REQ-06, Q2 as ASM-02 accepted-risk, Q3 as 10 to 11 minutes in REQ-01, REQ-17 and nfr Performance, Q4 as PDC-12, Q5 as ASM-01, 03, 04, 05, 07, 08, 10, 11, 12, 13 accepted-risk with ASM-09 merged into ASM-03. The Release & Ops Lead said "not checked" on ASM-14 and ASM-15 (MAN-2748); both and ASM-16 and ASM-18 stay open for the PRD gate, each with its owner. Do not sign the PRD while the wording is in review.
 
 ## eval
 
 ### Candidate 1
 
-Handover **no**: material FAILs R3, R8, R12, R16, R18; Critical V3, V4. prd_lint is clean. Each FAIL is evidence-quoted in the manifest. All five FAILs resolve by folding the answered questions, so the next step is revise, not a rival.
+Handover **no**: one material FAIL, R8, and no Critical. The only evidence is prd_lint's `outline-assumption-lost`; all other rows pass, and R3, R12, R16, R18, V3 and V4 now pass with the round 1 answers folded. R8's prose is sound (ASM-03 carries both outline wordings and the Q5 merge is written in its status note), but the lint reads only `from_outline` and a lint finding fails its row (checks rule 9). The Product Lead judged the finding a lint limitation (MAN-2764, answered A) and it is recorded as a callout; the paper was not bent to pass it. Revise cannot clear it without splitting one fact across two ids; the pin owner needs a field for a merged outline assumption.
 
 ## manifest
 
 ```json
 {
   "id": "INIT-TIF-014",
-  "round": 1,
-  "history": [],
+  "round": 2,
+  "history": [
+    {
+      "round": 1,
+      "action": "revise",
+      "failed": [
+        "R3",
+        "R8",
+        "R12",
+        "R16",
+        "R18",
+        "V3",
+        "V4"
+      ]
+    }
+  ],
   "escalation": null,
   "read": [
     "docs/prd/INIT-TIF-014/1.md",
     "docs/outline/INIT-TIF-014.md",
+    "docs/readiness/INIT-TIF-014/questions.md",
     "config/service-catalog-drivestream-lab.yaml"
   ],
   "candidates": [
@@ -59,23 +68,23 @@ Handover **no**: material FAILs R3, R8, R12, R16, R18; Critical V3, V4. prd_lint
       "rows": {
         "R1": {
           "verdict": "PASS",
-          "quote": "job: \"A customer who has placed an order learns, soon after, whether the restaurant will make it, even when the restaurant does not answer\" (job); \"Budget: 3 repos ... 1 wave (PDC-03, Q3)\" (constraints)"
+          "quote": "job: \"A customer who has placed an order learns, soon after, whether the restaurant will make it, even when the restaurant does not answer\"; \"Budget: 3 repos (tiffin-orders, tiffin-customer-app, tiffin-restaurants), 1 wave (PDC-03, Q3)\" (constraints)"
         },
         "R2": {
           "verdict": "PASS",
           "quote": "CAP-01 \u2192 REQ-01 to REQ-08; CAP-02 \u2192 REQ-09 to REQ-11; CAP-03 \u2192 REQ-12 to REQ-15; CAP-04 \u2192 REQ-16; CAP-05 \u2192 REQ-17 to REQ-20"
         },
         "R3": {
-          "verdict": "FAIL",
-          "quote": "REQ-01: \"The order becomes declined-automatically (STA-04)\" has no bound on how late after 10 minutes; REQ-17: \"At the next sweep no further automatic declines happen\" names no rhythm (answered by Q3, to fold)"
+          "verdict": "PASS",
+          "quote": "REQ-01: \"between 10 and 11 minutes after it was placed\"; REQ-17: \"At the next sweep (at most a minute later) no further automatic declines happen\""
         },
         "R4": {
           "verdict": "PASS",
-          "quote": "negative_paths CAP-01: \"waiting\": {\"req\": \"REQ-01\", \"bound\": \"10 minutes\"}; REQ-06 covers unavailable; REQ-05 error; REQ-07 repeat; REQ-08 partial"
+          "quote": "negative_paths CAP-01 waiting: {\"req\": \"REQ-01\", \"bound\": \"10 minutes\"}; REQ-05 error; REQ-06 unavailable; REQ-07 repeat; REQ-08 partial"
         },
         "R5": {
           "verdict": "PASS",
-          "quote": "actors: Customer, Restaurant staff (third party), Support agent, Operations staff; JRN-04 covers support, JRN-05 operations"
+          "quote": "actors: Customer, Restaurant staff (third party), Support agent, Operations staff; JRN-04 support, JRN-05 operations"
         },
         "R6": {
           "verdict": "PASS",
@@ -83,8 +92,8 @@ Handover **no**: material FAILs R3, R8, R12, R16, R18; Critical V3, V4. prd_lint
         },
         "R7": {
           "verdict": "PASS",
-          "material": true,
-          "quote": "nfr areas: security, reliability, performance, observability, privacy, migration, rollback, operations all \"specified\""
+          "quote": "nfr areas: security, reliability, performance, observability, privacy, migration, rollback, operations all \"specified\"",
+          "material": true
         },
         "R7a": {
           "verdict": "PASS",
@@ -92,27 +101,27 @@ Handover **no**: material FAILs R3, R8, R12, R16, R18; Critical V3, V4. prd_lint
         },
         "R7b": {
           "verdict": "PASS",
-          "quote": "data_flows: \"a decline stamp and a cancel reason on each order\" to server-store, who_can_see, retention, basis (PDC-07); nfr Privacy names the stamp and reason"
+          "quote": "data_flows: \"a decline stamp and a cancel reason (a fixed code, never free text) on each order\" to server-store with who_can_see, retention, basis (PDC-07); nfr Privacy names the stamp and reason"
         },
         "R8": {
           "verdict": "FAIL",
-          "quote": "ASM-09: \"a manual support tally exists from two weeks before release ... same as ASM-03 (one fact stated twice in the outline; they close together)\"; ASM-02 kill assumption and ASM-14 to ASM-17 await closes (Q2, Q5 answered, to fold)"
+          "quote": "prd_lint: \"outline-assumption-lost: the outline's assumption 'a manual support tally exists from two weeks before release' is not an ASM (from_outline)\"; ASM-03 carries both wordings (\"one fact, which the outline stated twice\") as from_outline + also_from_outline, which prd_lint does not read. Every other ASM has evidence, dependent REQs, default if false, confirm-by and status (ASM-02 accepted-risk with shown_false_by; ASM-14, ASM-15, ASM-16, ASM-18 open to prd-gate; ASM-06, ASM-17 open to grounding). Product Lead (MAN-2764): the finding is a lint limitation, set aside; readiness cannot pass a row the lint fails (rule 9)."
         },
         "R9": {
           "verdict": "PASS",
-          "quote": "open-questions: \"None. The fallback rule (PDC-11) is recorded as a decision for the owner to confirm in the decision packet\""
+          "quote": "open-questions: \"None. The fallback rule (PDC-11) is an owner-pending decision (readiness Q1, answered by the Product Lead acting)\"; ids.open_questions: []"
         },
         "R10": {
           "verdict": "PASS",
-          "quote": "non-goals: \"Adjacent live PRD lines: none; docs/prd/ holds no live PRD\"; Won't and Later each carry a why"
+          "quote": "non-goals: \"Adjacent live PRD lines: none; `docs/prd/` holds no live PRD\"; Won't and Later each carry a why"
         },
         "R11": {
           "verdict": "PASS",
           "quote": "REQ-01 to REQ-20 state conditions and observable results with no control, store or route named"
         },
         "R12": {
-          "verdict": "FAIL",
-          "quote": "actors: \"Restaurant staff (third party) ... they gain a new obligation to answer within 10 minutes\" (ASM-12) but nothing covers telling restaurants before switch-on; the Legal Adviser's condition is silent in the PRD (answered by Q4, to fold)"
+          "verdict": "PASS",
+          "quote": "constraints: \"Release condition (no build task, PDC-12): the automatic decline is not switched on until restaurants have had written notice that an order unanswered for 10 minutes is declined\"; REQ-06 outage; REQ-15 old records; REQ-18 orders in flight at switch-on"
         },
         "R13": {
           "verdict": "PASS",
@@ -124,19 +133,19 @@ Handover **no**: material FAILs R3, R8, R12, R16, R18; Critical V3, V4. prd_lint
         },
         "R15": {
           "verdict": "PASS",
-          "quote": "success_measure: \"Counted by the support agent, in support's manual tally: contacts about unanswered orders per 100 orders\"; Guardrail \"falls by no more than 5 percentage points\"; Kill \"fewer than 2 such contacts per 100 orders in the pre-release tally\""
+          "quote": "success_measure: \"Counted by the support agent, in support's manual tally: contacts about unanswered orders per 100 orders\"; Guardrail \"falls by no more than 5 percentage points\"; Kill \"fewer than 2 such contacts per 100 orders in the pre-release tally, read at the release gate\""
         },
         "R16": {
-          "verdict": "FAIL",
-          "quote": "MSG-05: \"and that the customer was told and can reorder\" and JRN-03 step 3 say the customer was told, but REQ-13: \"The next time the customer opens or refreshes the order they see the result\"; the Legal Adviser asked for \"will be told\" (MAN-2756)"
+          "verdict": "PASS",
+          "quote": "MSG-05: \"the customer will be told and can reorder\" agrees with REQ-13: \"The next time the customer opens or refreshes the order they see the result\"; JRN-03 step 3 \"the customer will be told\"; MSG-09 covers the outage wait"
         },
         "R17": {
           "verdict": "PASS",
-          "quote": "states: STA-01 waiting, STA-02 accepted, STA-03 declined-by-restaurant, STA-04 declined-automatically, STA-05 cancelled, each with meaning and mover; lifecycle \"create in; change in; retire n/a; dependency lost in\" (PDC-08, PDC-09)"
+          "quote": "STA-01 waiting, STA-02 accepted, STA-03 declined-by-restaurant, STA-04 declined-automatically, STA-05 cancelled, each with meaning and mover; lifecycle \"create in; change in; retire n/a; dependency lost in\" (PDC-08, PDC-09)"
         },
         "R18": {
-          "verdict": "FAIL",
-          "quote": "scope in SCP-01 to SCP-05 carried; the answered Q4 (written notice to restaurants before switch-on, brought in as a release condition with no build) is not in the PRD (\"Discovered: none\")"
+          "verdict": "PASS",
+          "quote": "scope.in SCP-01 to SCP-05 carried; discovered: \"written notice to restaurants before switch-on\" cost 0 repos 0 waves, choice bring-in, decision PDC-12 (readiness Q4)"
         },
         "V1": {
           "verdict": "PASS",
@@ -145,22 +154,22 @@ Handover **no**: material FAILs R3, R8, R12, R16, R18; Critical V3, V4. prd_lint
         },
         "V2": {
           "verdict": "PASS",
-          "quote": "\"Adjacent live PRD lines: none; docs/prd/ holds no live PRD\" (non-goals); adjacent: []",
+          "quote": "\"Adjacent live PRD lines: none; `docs/prd/` holds no live PRD\" (non-goals); adjacent: []",
           "severity": "none"
         },
         "V3": {
-          "verdict": "FAIL",
-          "quote": "REQ-17: \"At the next sweep no further automatic declines happen\" (no rhythm; Q3 answered to fold); REQ-13: \"The next time the customer opens or refreshes the order\"; capabilities CAP-05: \"stops the automatic decline quickly\" (\"quickly\" unbounded)",
-          "severity": "critical"
+          "verdict": "PASS",
+          "quote": "REQ-01 \"between 10 and 11 minutes\"; REQ-17 \"at most a minute later\"; CAP-05 \"stops the automatic decline at the next sweep\" (no \"quickly\" left in a REQ, CAP or nfr cell)",
+          "severity": "none"
         },
         "V4": {
-          "verdict": "FAIL",
-          "quote": "MSG-05 and JRN-03 step 3 (\"the customer was told\") disagree with REQ-13 (\"The next time the customer opens or refreshes the order they see the result\")",
-          "severity": "critical"
+          "verdict": "PASS",
+          "quote": "MSG-05 \"will be told\", JRN-03 step 3 \"will be told\" and REQ-13 \"next time the customer opens or refreshes the order\" agree; nfr Performance \"between 10 and 11 minutes\" agrees with REQ-01",
+          "severity": "none"
         },
         "V5": {
           "verdict": "PASS",
-          "quote": "every cited id exists in the candidate; \"outline Q1 to Q7\" sources are decisions' Source column, not requirement text",
+          "quote": "every cited id exists in the candidate (PDC-01 to PDC-12, ASM-01 to ASM-18, MSG-01 to MSG-10, REQ-01 to REQ-20)",
           "severity": "none"
         },
         "V6": {
@@ -170,7 +179,7 @@ Handover **no**: material FAILs R3, R8, R12, R16, R18; Critical V3, V4. prd_lint
         },
         "H1": {
           "verdict": "PASS",
-          "quote": "success.counted_by \"actor\" = success_measure \"Counted by the support agent\"; exposures E1 to E3 match MSG-04, MSG-05, MSG-10; STA-04 meaning agrees with REQ-01 and REQ-13",
+          "quote": "success.counted_by \"actor\" = success_measure \"Counted by the support agent\"; exposures E1 to E3 match MSG-04, MSG-05, MSG-10; data_flows D1 matches REQ-03; STA-04 meaning agrees with REQ-01 and REQ-13; ASM-02 kills_shape true matches the shape's kill rule",
           "severity": "none"
         }
       },
@@ -197,11 +206,11 @@ Handover **no**: material FAILs R3, R8, R12, R16, R18; Critical V3, V4. prd_lint
       ],
       "data_checks": [
         {
-          "data": "a decline stamp and a cancel reason on each order",
+          "data": "a decline stamp and a cancel reason (a fixed code, never free text) on each order",
           "to": "server-store",
           "holds": true,
           "prose_id": "REQ-03",
-          "quote": "REQ-03: The order carries a decline stamp and a cancel reason that tell an automatic decline apart from a rejection, a customer cancel and a support cancel"
+          "quote": "REQ-03: The order carries a decline stamp and a cancel reason that tell an automatic decline apart from a rejection, a customer cancel and a support cancel; nfr Privacy: \"The decline reason is a fixed code, never free text\""
         }
       ],
       "input_checks": [],
@@ -247,27 +256,7 @@ Handover **no**: material FAILs R3, R8, R12, R16, R18; Critical V3, V4. prd_lint
     "reasons": [
       {
         "id": "1",
-        "text": "candidate 1 fails R3 and V3: REQ-01 and REQ-17 name no bound on how late a decline lands; Q3 (between 10 and 11 minutes) settles it",
-        "candidate": 1
-      },
-      {
-        "id": "2",
-        "text": "candidate 1 fails R16 and V4: MSG-05 and JRN-03 say the customer was told while REQ-13 shows the result only on the next open or refresh",
-        "candidate": 1
-      },
-      {
-        "id": "3",
-        "text": "candidate 1 fails R8: ASM-09 repeats ASM-03 and must merge; ASM-02 and the other release-time assumptions take their closes from Q2 and Q5",
-        "candidate": 1
-      },
-      {
-        "id": "4",
-        "text": "candidate 1 fails R12 and R18: Q4 is an answered root (scope-change) that brings written notice to restaurants in as a release condition, not yet in the PRD",
-        "candidate": 1
-      },
-      {
-        "id": "5",
-        "text": "candidate 1 lacks the fallback decision PDC-11 as an owner-confirmed decision; Q1 answered A and revise records it as a decision (source_stage readiness, q Q1)",
+        "text": "candidate 1 fails R8 on one lint finding only: prd_lint reports outline-assumption-lost for 'a manual support tally exists from two weeks before release'; ASM-03 carries it as also_from_outline, which the lint does not read, and a lint finding fails its row whatever the prose says (checks rule 9). Every other row passes.",
         "candidate": 1
       }
     ]
@@ -283,7 +272,7 @@ Handover **no**: material FAILs R3, R8, R12, R16, R18; Critical V3, V4. prd_lint
       "artifact": "prd-candidate",
       "repo": "drivestream-lab/tiffin-meta",
       "path": "docs/prd/INIT-TIF-014/1.md",
-      "commit": "5ae38eb7b9d43adb16e2415c4bd551a93a61bf1b",
+      "commit": "622a0391758d643f14d9b65b8e1e3aab8885cfc7",
       "status": "unsigned"
     },
     {
@@ -295,6 +284,11 @@ Handover **no**: material FAILs R3, R8, R12, R16, R18; Critical V3, V4. prd_lint
     }
   ],
   "callouts": [
+    {
+      "source": "prd-candidate",
+      "what": "outline-assumption-lost (prd_lint) for 'a manual support tally exists from two weeks before release': one fact the outline stated twice, merged into ASM-03 as readiness Q5 decided; the lint reads only from_outline and the pin has no field for a merged outline assumption",
+      "effect": "the Product Lead (MAN-2764) judged it a lint limitation and set it aside; the paper is unchanged and R8 still FAILs because the lint fails it"
+    },
     {
       "source": "prd-candidate",
       "what": "the candidate is a working paper not yet on the integration branch",

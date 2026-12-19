@@ -132,3 +132,28 @@ on-behalf-of: 0xbeefdead
 - applies-to: 1
 - evidence: assumed
 - shown_false_by: the tally read at the release gate and four weeks after switch-on; for ASM-12 a fall of 5 points or more in the accept share, which triggers switch-off
+
+## Q6 — Is nothing charged to the customer before the restaurant accepts? · round 2, 1 of 1
+
+- question: Assumption ASM-18 says nothing is charged, held or authorised before the restaurant accepts. Is it true in production?
+- scenario: Message MSG-04 tells a customer whose order was declined automatically that nothing was charged, and the Legal Adviser's yes with conditions (MAN-2756) relies on it. The business brief states it, but nobody has checked it against production. requirement REQ-13 depends on it. If it is false, MSG-04 cannot say it, the wording is reworked, Legal is asked again, and payments may come into an item that today keeps them out of scope. The Release & Ops Lead is the person who can check it (or name who can); they searched tiffin-orders, tiffin-common and tiffin-customer-app and found no charge code, but cannot see production or a payment provider.
+- example: Nothing is charged before accept (ASM-18) is checked against the payment provider's records for a few real declined or unanswered orders by the Release & Ops Lead, via whoever runs payments, before the PRD is signed. Until then MSG-04's statement about money is unverified.
+- recommendation: C — The Release & Ops Lead says it is not confirmed and not refuted, and only the provider's records can settle it. Accepting it as a risk is not offered for a fact someone can check.
+- rests-on: nothing is charged before accept [none: the brief's claim, no production check]; no charge code in tiffin-orders, tiffin-common, tiffin-customer-app [observed: Release & Ops Lead's search, MAN-2765]; the Legal Adviser relies on it [observed: MAN-2756]
+- options:
+
+| option | text | pros | cons | closes |
+|---|---|---|---|---|
+| **A** | Confirmed: a check against the payment provider's records shows no charge, hold or authorisation for declined or unanswered orders | MSG-04 stays as written | Needs someone who can see the provider | confirmed |
+| **B** | Refuted: something is charged or held before accept | Finds the problem before release | MSG-04 and REQ-13 change; payments may come in; Legal is asked again | refuted |
+| **C** | Open: the Release & Ops Lead brings the answer at the PRD gate; until then MSG-04's money statement is treated as unverified | Nothing is guessed; the rest of the PRD goes on | The PRD cannot be signed until it is brought | open |
+
+- raiser: product-manager
+- blocks: false
+- kind: assumption
+- answer: C — Not confirmed, not refuted. The Release & Ops Lead (MAN-2765) searched tiffin-orders, tiffin-common and tiffin-customer-app and found no charge code, cannot see production, and will ask the Chief of Staff to get whoever runs the payment provider to confirm that declined or unanswered orders have no charge, hold, authorisation or later refund step, from the provider's records for a few real orders, before the PRD is signed. Until then MSG-04's money statement is unverified; the rest of the PRD can go on.
+- answered-by: acting
+- round: 2
+- applies-to: 1
+- evidence: none
+- asked-to: Release & Ops Lead
