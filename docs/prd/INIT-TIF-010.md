@@ -26,7 +26,7 @@ model: claude-sonnet-5-5
 - Success (PDC-09, PDC-13): wave 1 reports the baseline; wave 2 cuts the share of dinner-service orders the customer cancels within 10 minutes of placing them, while still waiting, by at least one third against the same share in the wave 1 baseline, over the first 2 weeks after wave 2 (PDC-22). This number measures only early cancels: a customer who would have cancelled later is not counted. The 11-minute promise (every order answered within 11 minutes of being placed while the service is up, outage time reported) is a guardrail, not the success number. Kill: wave 1 shows few unanswered orders, more than 15% `no_answer` (legacy backlog not counted), or an order waiting 15 minutes of service-up time.
 - Out of this phase: the support console (a fourth repo, later initiative, PDC-11); the customer message says nothing about money (PDC-12).
 - Adjacent PRDs: none. Supersedes: none.
-- Open: wave 1 must not start until the hosting owner of tiffin-orders confirms a persistent disk or database for orders (ASM-25, a kill assumption: none evidenced so far, PDC-18); N, the hosting owner's answer on ASM-25 (the Product Lead brings it before the gate), the restart and release facts (ASM-27, ASM-28), the wording and the paid-order case wait on Release & Ops and the Legal Adviser, brought at the decision packet (ASM-11, ASM-14, ASM-17, ASM-20, ASM-21, ASM-30, ASM-32, ASM-34, PDC-19). If the baseline comes in above 15%, wave 2 would trip its own kill line, so ASM-10 or N must be revisited before release.
+- Open: ASM-14 (N can be set with Release & Ops) and ASM-20 (the customer wording is acceptable) are still open: the owner left them open while confirming the same facts as ASM-17 and ASM-32, and must reconcile them; the prd gate waits. The owner declared the hosting answer for the store (ASM-25, the wave 1 kill assumption), the restart and release facts (ASM-27, ASM-28), the paid-order case (ASM-21, ASM-30), the wording (ASM-32), N (ASM-17) and the contract basis for stored orders (ASM-34) on behalf of those roles, with no document (PDC-19). If the baseline comes in above 15%, wave 2 would trip its own kill line, so ASM-10 or N must be revisited before release.
 
 ## intent
 
@@ -258,31 +258,32 @@ Events stay as they are: they do not carry the reason or times (PDC-07). The sup
 | ASM-08 | support's cancel records reason support | assumed | REQ-03, REQ-15 | Until the console initiative, a support cancel is recorded as unknown (REQ-03) | Tech Lead, grounding | carried |
 | ASM-09 | an accept at the moment the deadline fires gets one clear result | assumed | REQ-20 | The race needs a different rule | Tech Lead, grounding | carried |
 | ASM-10 | restaurants answer within 10 minutes often enough that a 15% kill line is a real test | assumed | REQ-25 | The kill line is too loose or too tight | Product Manager, release | accepted-risk |
-| ASM-11 | 10 minutes is acceptable to restaurants and customers | assumed | REQ-25, REQ-31 | N changes and the thresholds are restated | Release & Ops Lead, prd-gate | open |
-| ASM-12 | no counts or call logs exist today | none | REQ-09 | A baseline can be pulled from them | Product Manager, prd-gate | open |
+| ASM-11 | 10 minutes is acceptable to restaurants and customers | assumed | REQ-25, REQ-31 | N changes and the thresholds are restated | Release & Ops Lead, release | accepted-risk |
+| ASM-12 | no counts or call logs exist today | declared | REQ-09 | A baseline can be pulled from them | Product Manager, prd-gate | confirmed |
 | ASM-13 | the production store keeps timer state across restarts | observed | none | Closed: refuted by the Tech Lead from tiffin-orders/app/store.py (PDC-05); orders and their time live only in process memory, so wave 1 makes the store durable (PDC-05) | Tech Lead | refuted |
 | ASM-14 | N (about 10 minutes) can be set with the Release & Ops Lead | none | REQ-25, REQ-31 | The PM must set N without ops | Release & Ops Lead, prd-gate | open |
 | ASM-15 | a missed sweep is caught by the next sweep | none | REQ-26, REQ-28 | Orders can stay waiting; the kill line fires | Tech Lead, grounding | carried |
 | ASM-16 | no other event consumers exist | none | REQ-10 | Another consumer must be checked | Tech Lead, grounding | carried |
-| ASM-17 | N is not agreed with ops | none | REQ-25 | As ASM-14 | Release & Ops Lead, prd-gate | open |
+| ASM-17 | N is not agreed with ops | declared | REQ-25 | As ASM-14 | Release & Ops Lead, prd-gate | confirmed |
 | ASM-18 | timer state survives a restart | observed | none | Closed: refuted by the Tech Lead from tiffin-orders/app/store.py, as ASM-13 (PDC-05) | Tech Lead | refuted |
 | ASM-19 | a timer survives a restart so every order is answered | observed | none | Closed: refuted by the Tech Lead from tiffin-orders/app/store.py, as ASM-13 (PDC-05); this was the kill assumption of the earlier shape | Tech Lead | refuted |
 | ASM-20 | the customer-facing wording is acceptable | none | MSG-01 to MSG-04 | The PRD follows Legal's wording | Legal Adviser, prd-gate | open |
-| ASM-21 | the existing cancel path behaves the same for a paid order cancelled as no_answer | none | REQ-34 | Legal or the Tech Lead finds money is not handled; the PRD says what happens to it or the shape waits | Legal Adviser, prd-gate | open |
+| ASM-21 | the existing cancel path behaves the same for a paid order cancelled as no_answer | declared | REQ-34 | Legal or the Tech Lead finds money is not handled; the PRD says what happens to it or the shape waits | Legal Adviser, prd-gate | confirmed |
 | ASM-22 | a customer who has the app open sees a change within 30 seconds | assumed | REQ-13, REQ-14 | The number is changed | Tech Lead, grounding | carried |
 | ASM-23 | the console shows the orders API's refusal and the no_answer cancel as they are, with no console change | none | REQ-19 | The console initiative is pulled earlier | Tech Lead, grounding | carried |
 | ASM-24 | every consumer that reads only the status treats a no_answer cancel as an ordinary cancel | none | REQ-10 | Each such consumer is a task | Tech Lead, grounding | carried |
-| ASM-25 | a persistent disk or database exists for orders | none | REQ-01, REQ-02 | The store becomes a bigger task or a separate initiative this one waits for; the budget returns to the outline; wave 1 does not start | Release & Ops Lead, prd-gate | open |
+| ASM-25 | a persistent disk or database exists for orders | declared | REQ-01, REQ-02 | The store becomes a bigger task or a separate initiative this one waits for; the budget returns to the outline; wave 1 does not start | Release & Ops Lead, prd-gate | confirmed |
 | ASM-26 | one wave is about 6 M and the chosen shape is about 9.5 M over 2 waves | assumed | none | The budget fit changes | Tech Lead, grounding | carried |
-| ASM-27 | the orders service restarts rarely enough that a restart while orders wait is an outage, not the normal case | none | REQ-26 | Restarts at dinner time are routine and the 11-minute promise is often qualified by outage time | Release & Ops Lead, prd-gate | open |
-| ASM-28 | release outside dinner service is possible | assumed | REQ-35 | Orders are lost at the dinner peak; the release waits or the loss is told to customers | Release & Ops Lead, prd-gate | open |
+| ASM-27 | the orders service restarts rarely enough that a restart while orders wait is an outage, not the normal case | declared | REQ-26 | Restarts at dinner time are routine and the 11-minute promise is often qualified by outage time | Release & Ops Lead, prd-gate | confirmed |
+| ASM-28 | release outside dinner service is possible | declared | REQ-35 | Orders are lost at the dinner peak; the release waits or the loss is told to customers | Release & Ops Lead, prd-gate | confirmed |
 | ASM-29 | unanswered orders are frequent | assumed | REQ-23 | As ASM-01 | Product Manager, release | accepted-risk |
-| ASM-30 | what the existing cancel path does for a paid order | none | REQ-34 | As ASM-21 | Legal Adviser, prd-gate | open |
+| ASM-30 | what the existing cancel path does for a paid order | declared | REQ-34 | As ASM-21 | Legal Adviser, prd-gate | confirmed |
 | ASM-31 | support cannot phone every silent restaurant at dinner time | assumed | REQ-23 | Support relief is smaller than hoped | Product Manager, release | accepted-risk |
-| ASM-32 | the wording is not confirmed by Legal | none | MSG-01 to MSG-04, MSG-13 | The PRD follows Legal's wording | Legal Adviser, prd-gate | open |
+| ASM-32 | the wording is not confirmed by Legal | declared | MSG-01 to MSG-04, MSG-13 | The PRD follows Legal's wording | Legal Adviser, prd-gate | confirmed |
 | ASM-33 | the tablet's list can be rebuilt from the orders API after a restaurants service restart | none | REQ-11 | The tablet loses waiting orders on a restart; a task is added | Tech Lead, grounding | carried |
-| ASM-34 | keeping every customer's order durably (what they ordered and where) falls under the contract basis, and so does the tablet's copy of the last list of waiting orders (D3, PDC-23) | none | REQ-01 | Legal sets a retention rule or consent; the store is reworked | Legal Adviser, prd-gate | open |
+| ASM-34 | keeping every customer's order durably (what they ordered and where) falls under the contract basis, and so does the tablet's copy of the last list of waiting orders (D3, PDC-23) | declared | REQ-01 | Legal sets a retention rule or consent; the store is reworked | Legal Adviser, prd-gate | confirmed |
 | ASM-35 | the existing cancel path works on orders placed days or weeks earlier, so the one-off clearing at switch-on can cancel them; and the orders service can tell how long an order has waited at switch-on, so only orders that have waited N minutes or more are cleared, and the time left to show a waiting order (N minus the wait so far) can be read from placed_at | none | REQ-24, REQ-39 | The clearing needs its own cancel step, or old orders stay waiting and the kill line must exclude them; the budget may rise | Tech Lead, grounding | carried |
+| ASM-36 | customers who are offered to cancel and reorder after N minutes return to the app and act on it (the red team's rival bet; not relied on by this shape) | assumed | none | A cheaper 1-wave shape would have worked | Product Manager, release; shown false if wave 1 shows customers who wait past N minutes do not return | accepted-risk |
 
 Kill assumptions: ASM-01 (accepted as a risk, settled by the wave 1 baseline) and ASM-25 (wave 1 does not start without it). ASM-13, ASM-18 and ASM-19 were the kill assumptions of the earlier shape, a deadline on orders held in memory; they are refuted, and this shape is the answer to them. Assumptions that repeat one fact (ASM-01 and ASM-29, ASM-03 and ASM-31, ASM-14 and ASM-17, ASM-21 and ASM-30, ASM-20 and ASM-32) are carried separately because the outline carries them separately.
 
@@ -545,6 +546,41 @@ Lifecycle of the order (PDC-10): create is in (the order is kept durably from th
    "ref": "ASM-33",
    "what": "tablet list rebuilt from the orders API after a restaurants restart",
    "effect": "the tablet loses waiting orders when the restaurants service restarts; a task is added"
+  },
+  {
+   "source": "promote",
+   "ref": "Q18 A",
+   "what": "choosing candidate 2 accepts about 9.5 M over 2 waves (a wave is about 6 M, a stated guess), a wave 2 that waits on the wave 1 baseline, and a lost order for a silent restaurant",
+   "effect": "the budget may rise; wave 2 may never ship; a restaurant that stays silent loses the order",
+   "accepted_by": "owner (resolve-decisions Q2)"
+  },
+  {
+   "source": "review",
+   "ref": "fold-unapplied",
+   "what": "readiness fold Q17 lists OPQ-02 as a target and as a question to close; the check cannot be satisfied both ways, PDC-26 closes the question and its row is removed",
+   "effect": "the prd gate check keeps reporting fold-unapplied; the paper follows the owner's answer, not the check",
+   "accepted_by": "owner (resolve-decisions Q5)"
+  },
+  {
+   "source": "assumption",
+   "ref": "ASM-11",
+   "what": "10 minutes is acceptable to restaurants and customers",
+   "effect": "if false, N changes and the thresholds are restated",
+   "accepted_by": "owner (resolve-decisions Q6)"
+  },
+  {
+   "source": "assumption",
+   "ref": "ASM-36",
+   "what": "customers return to the app and act on an offer after N minutes (the rival's bet)",
+   "effect": "if true, a cheaper 1-wave shape would have worked; nothing here relies on it",
+   "accepted_by": "owner (resolve-decisions Q3)"
+  },
+  {
+   "source": "review",
+   "ref": "declared-answers",
+   "what": "ASM-17, ASM-21, ASM-30, ASM-32, ASM-34, ASM-25, ASM-27 and ASM-28 were confirmed by the owner on behalf of the Legal Adviser or the Release & Ops Lead without a document",
+   "effect": "if the role later says otherwise the assumption reopens; ASM-25 is the wave 1 kill assumption",
+   "accepted_by": "owner (resolve-decisions Q9, Q11, Q12, Q13, Q14, Q15, Q16, Q17)"
   }
  ],
  "outline_questions": [
@@ -1484,20 +1520,24 @@ Lifecycle of the order (PDC-10): create is in (the order is kept durably from th
    "kills_shape": false,
    "confirm_by": {
     "who": "release-ops-lead",
-    "stage": "prd-gate"
+    "stage": "release"
    },
-   "status": "open"
+   "status": "accepted-risk",
+   "status_note": "Accepted as a risk by the owner at /resolve-decisions (Q6); settled by real use, N can be restated.",
+   "shown_false_by": "restaurants or customers do not accept a 10-minute wait in the first 2 weeks of wave 2"
   },
   {
    "id": "ASM-12",
    "from_outline": "no counts or call logs exist today",
-   "evidence": "none",
+   "evidence": "declared",
    "kills_shape": false,
    "confirm_by": {
     "who": "product-manager",
     "stage": "prd-gate"
    },
-   "status": "open"
+   "status": "confirmed",
+   "status_note": "Confirmed by the owner at /resolve-decisions, declared on behalf of product-manager; no document was given, so the source is the owner's declaration. The support lead's intake names no call log.",
+   "declared_by": "product-manager"
   },
   {
    "id": "ASM-13",
@@ -1550,13 +1590,15 @@ Lifecycle of the order (PDC-10): create is in (the order is kept durably from th
   {
    "id": "ASM-17",
    "from_outline": "N is not agreed with ops",
-   "evidence": "none",
+   "evidence": "declared",
    "kills_shape": false,
    "confirm_by": {
     "who": "release-ops-lead",
     "stage": "prd-gate"
    },
-   "status": "open"
+   "status": "confirmed",
+   "declared_by": "release-ops-lead",
+   "status_note": "Confirmed by the owner at /resolve-decisions, declared on behalf of release-ops-lead; no document was given, so the source is the owner's declaration. The same fact as ASM-14, which the owner left open at Q8."
   },
   {
    "id": "ASM-18",
@@ -1594,13 +1636,15 @@ Lifecycle of the order (PDC-10): create is in (the order is kept durably from th
   {
    "id": "ASM-21",
    "from_outline": "the existing cancel path behaves the same for a paid order cancelled as no_answer",
-   "evidence": "none",
+   "evidence": "declared",
    "kills_shape": false,
    "confirm_by": {
     "who": "legal-adviser",
     "stage": "prd-gate"
    },
-   "status": "open"
+   "status": "confirmed",
+   "status_note": "Confirmed by the owner at /resolve-decisions, declared on behalf of legal-adviser; no document was given, so the source is the owner's declaration.",
+   "declared_by": "legal-adviser"
   },
   {
    "id": "ASM-22",
@@ -1644,14 +1688,15 @@ Lifecycle of the order (PDC-10): create is in (the order is kept durably from th
   {
    "id": "ASM-25",
    "from_outline": "a persistent disk or database exists for orders",
-   "evidence": "none",
+   "evidence": "declared",
    "kills_shape": true,
    "confirm_by": {
     "who": "release-ops-lead",
     "stage": "prd-gate"
    },
-   "status": "open",
-   "status_note": "Open (PDC-18): nobody in the team can see production hosting; the Product Lead brings the hosting owner's answer before the gate and wave 1 does not start until then; if none, reshape or a store initiative."
+   "status": "confirmed",
+   "status_note": "Confirmed by the owner at /resolve-decisions, declared on behalf of release-ops-lead; no document was given, so the source is the owner's declaration. The wave 1 kill assumption is cleared on that declaration.",
+   "declared_by": "release-ops-lead"
   },
   {
    "id": "ASM-26",
@@ -1669,24 +1714,28 @@ Lifecycle of the order (PDC-10): create is in (the order is kept durably from th
   {
    "id": "ASM-27",
    "from_outline": "the orders service restarts rarely enough that a restart while orders wait is an outage, not the normal case",
-   "evidence": "none",
+   "evidence": "declared",
    "kills_shape": false,
    "confirm_by": {
     "who": "release-ops-lead",
     "stage": "prd-gate"
    },
-   "status": "open"
+   "status": "confirmed",
+   "status_note": "Confirmed by the owner at /resolve-decisions, declared on behalf of release-ops-lead; no document was given, so the source is the owner's declaration.",
+   "declared_by": "release-ops-lead"
   },
   {
    "id": "ASM-28",
    "from_outline": "release outside dinner service is possible",
-   "evidence": "assumed",
+   "evidence": "declared",
    "kills_shape": false,
    "confirm_by": {
     "who": "release-ops-lead",
     "stage": "prd-gate"
    },
-   "status": "open"
+   "status": "confirmed",
+   "status_note": "Confirmed by the owner at /resolve-decisions, declared on behalf of release-ops-lead; no document was given, so the source is the owner's declaration.",
+   "declared_by": "release-ops-lead"
   },
   {
    "id": "ASM-29",
@@ -1704,13 +1753,15 @@ Lifecycle of the order (PDC-10): create is in (the order is kept durably from th
   {
    "id": "ASM-30",
    "from_outline": "what the existing cancel path does for a paid order",
-   "evidence": "none",
+   "evidence": "declared",
    "kills_shape": false,
    "confirm_by": {
     "who": "legal-adviser",
     "stage": "prd-gate"
    },
-   "status": "open"
+   "status": "confirmed",
+   "status_note": "Confirmed by the owner at /resolve-decisions, declared on behalf of legal-adviser; no document was given, so the source is the owner's declaration. Same fact as ASM-21 (Q11).",
+   "declared_by": "legal-adviser"
   },
   {
    "id": "ASM-31",
@@ -1728,13 +1779,15 @@ Lifecycle of the order (PDC-10): create is in (the order is kept durably from th
   {
    "id": "ASM-32",
    "from_outline": "the wording is not confirmed by Legal",
-   "evidence": "none",
+   "evidence": "declared",
    "kills_shape": false,
    "confirm_by": {
     "who": "legal-adviser",
     "stage": "prd-gate"
    },
-   "status": "open"
+   "status": "confirmed",
+   "declared_by": "legal-adviser",
+   "status_note": "Confirmed by the owner at /resolve-decisions, declared on behalf of legal-adviser; no document was given, so the source is the owner's declaration. The same fact as ASM-20, which the owner left open at Q10."
   },
   {
    "id": "ASM-33",
@@ -1762,13 +1815,28 @@ Lifecycle of the order (PDC-10): create is in (the order is kept durably from th
   },
   {
    "id": "ASM-34",
-   "evidence": "none",
+   "evidence": "declared",
    "kills_shape": false,
    "confirm_by": {
     "who": "legal-adviser",
     "stage": "prd-gate"
    },
-   "status": "open"
+   "status": "confirmed",
+   "status_note": "Confirmed by the owner at /resolve-decisions, declared on behalf of legal-adviser; no document was given, so the source is the owner's declaration.",
+   "declared_by": "legal-adviser"
+  },
+  {
+   "id": "ASM-36",
+   "from_outline": "customers who are offered to cancel and reorder after N minutes return to the app and act on it (the red team's rival bet, not relied on by this shape)",
+   "evidence": "assumed",
+   "kills_shape": false,
+   "confirm_by": {
+    "who": "product-manager",
+    "stage": "release"
+   },
+   "status": "accepted-risk",
+   "shown_false_by": "wave 1 shows customers who wait past N minutes do not return to the app",
+   "status_note": "Recorded at /resolve-decisions (Q3) so the cheaper rival stays testable; accepted as a risk by the owner."
   }
  ],
  "decisions": [
@@ -1933,7 +2001,9 @@ Lifecycle of the order (PDC-10): create is in (the order is kept durably from th
    "kind": "success",
    "source_stage": "readiness",
    "q": "Q17",
-   "closes": ["OPQ-02"]
+   "closes": [
+    "OPQ-02"
+   ]
   },
   {
    "id": "PDC-27",
@@ -1975,6 +2045,47 @@ Lifecycle of the order (PDC-10): create is in (the order is kept durably from th
     "docs/readiness/INIT-TIF-010/questions.md"
    ]
   }
+ },
+ "review": {
+  "cycle": 1,
+  "status": "resolved",
+  "entries": [
+   {
+    "q": "Q2",
+    "from": "review unowned-con Q18-A",
+    "answer": "A",
+    "declared_by": null
+   },
+   {
+    "q": "Q3",
+    "from": "review rival-bet-missing red-team",
+    "answer": "A",
+    "declared_by": null
+   },
+   {
+    "q": "Q4",
+    "from": "review guardrail-fit success",
+    "answer": "A",
+    "declared_by": null
+   },
+   {
+    "q": "Q5",
+    "from": "review later-lane fold-unapplied",
+    "answer": "A",
+    "declared_by": null
+   },
+   {
+    "q": "Q1",
+    "from": "review later-lane assumption-open-at-gate",
+    "answer": "A (assumptions Q6 to Q17: ASM-11 accepted-risk; ASM-12, 21, 30, 34, 25, 27, 28 confirmed by declaration; ASM-14, 17, 20, 32 left open for the outside party's answer)",
+    "declared_by": "legal-adviser, release-ops-lead, product-manager"
+   }
+  ],
+  "comments": [
+   "ASM-04, 07, 08, 09, 15, 16, 22, 23, 24, 26, 33 and 35 are carried to grounding: the Tech Lead checks them there",
+   "ASM-14 (Q8) and ASM-20 (Q10) were left open by the owner while their paired facts ASM-17 (Q9) and ASM-32 (Q13) were confirmed: the owner must reconcile the pairs; the prd gate waits for ASM-14 and ASM-20",
+   "The owner declared six facts on behalf of an outside role with no document (see the declared-answers callout)"
+  ]
  }
 }
 ```

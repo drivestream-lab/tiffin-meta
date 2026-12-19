@@ -15,7 +15,7 @@ on-behalf-of: 0xbeefdead
 
 # Decisions — INIT-TIF-010
 
-- status: awaiting-owner
+- status: resolved
 - cycle: 1
 - checked-at: 2026-12-19T03:30:48Z
 
@@ -30,14 +30,15 @@ on-behalf-of: 0xbeefdead
 
 | option | text | pros | cons | edit |
 |---|---|---|---|---|
-| **A** | Keep both waves: take all 16, one at a time; the two outside roles are asked once each and you bring their answers | Nothing is deferred; the PRD stays whole | The most cards; the gate waits for two outside answers | None: the PRD keeps both waves |
-| **B** | Cut to wave 1: wave 2 and its facts move to a later initiative that the release waits for | Fewer facts to close now (about 5) | Back into the outline: the shape and budget change; a restarted cycle | back into the cycle |
+| **A** | Keep both waves: take all 16, one at a time | Nothing is deferred; the PRD stays whole | The most cards; the gate waits for two outside answers | None: the PRD keeps both waves |
+| **B** | Cut to wave 1; wave 2 and its facts move to a later initiative | Fewer facts to close now (about 5) | Back into the outline: the shape and budget change; a restarted cycle | back into the cycle |
 | **C** | Stop here and decide later | No rush | Nothing moves | None: the packet stays open |
 
 - raiser: product-manager
 - blocks: true
 - kind: scope-change
-- answer: 
+- answer: A — Keep both waves: take all 16, one at a time
+- answered-by: owner
 - round: 1
 - applies-to: 1
 - from: review later-lane assumption-open-at-gate
@@ -61,7 +62,8 @@ on-behalf-of: 0xbeefdead
 - raiser: product-manager
 - blocks: true
 - kind: promote
-- answer: 
+- answer: A — Accept: add one callout naming those three costs
+- answered-by: owner
 - round: 1
 - applies-to: 1
 - from: review unowned-con Q18-A
@@ -79,13 +81,14 @@ on-behalf-of: 0xbeefdead
 | option | text | pros | cons | edit | closes |
 |---|---|---|---|---|---|
 | **A** | Accepted risk: record it as a new assumption (ASM-36), confirmed by the Product Manager at release | Keeps the cheaper alternative testable | One more row to track | Adds ASM-36 (evidence assumed, status accepted-risk, confirm by Product Manager at release) and a callout | accepted-risk |
-| **B** | Overridden: do not record it; candidate 2 does not rest on it, and you say why | No new assumption | The rival's premise is forgotten | Adds a review comment only, with your reason | overridden |
+| **B** | Overridden: do not record it; candidate 2 does not rest on it (say why) | No new assumption | The rival's premise is forgotten | Adds a review comment only, with your reason | overridden |
 | **C** | Open: you want to think about it; the gate waits | Keeps the rival alive for now | The gate stays closed | Leaves the entry open | open |
 
 - raiser: product-manager
 - blocks: true
 - kind: assumption
-- answer: 
+- answer: A — Accepted risk: record it as a new assumption (ASM-36), confirmed by the Product Manager at release
+- answered-by: owner
 - round: 1
 - applies-to: 1
 - from: review rival-bet-missing red-team
@@ -103,14 +106,15 @@ on-behalf-of: 0xbeefdead
 
 | option | text | pros | cons | edit |
 |---|---|---|---|---|
-| **A** | Keep the three parts as they are; the paid-order case stays with the Legal Adviser's answers (assumption ASM-21 and assumption ASM-30) | No new measure; money is out of scope | A paid order cancelled with no refund is not measured | None: the guardrail stays as written |
-| **B** | Add a fourth part: the count of paid orders cancelled as no_answer is reported every week | Makes the money harm visible | Needs the orders service to know which orders were paid, which is not yet confirmed | Adds a guardrail part (d) and a reporting line to REQ-09 |
+| **A** | Keep the three parts; the paid-order case stays with the Legal Adviser's answers (ASM-21, ASM-30) | No new measure; money is out of scope | A paid order cancelled with no refund is not measured | None: the guardrail stays as written |
+| **B** | Add a fourth part: paid orders cancelled as no_answer reported every week | Makes the money harm visible | Needs the orders service to know which orders were paid, which is not yet confirmed | Adds a guardrail part (d) and a reporting line to REQ-09 |
 | **C** | Send back: rethink the guardrail | Reopens the success measure | Goes back into the cycle; delays the gate | back into the cycle |
 
 - raiser: product-manager
 - blocks: true
 - kind: success
-- answer: 
+- answer: A — Keep the three parts; the paid-order case stays with the Legal Adviser's answers (ASM-21, ASM-30)
+- answered-by: owner
 - round: 1
 - applies-to: 1
 - from: review guardrail-fit success
@@ -134,7 +138,8 @@ on-behalf-of: 0xbeefdead
 - raiser: product-manager
 - blocks: true
 - kind: success
-- answer: 
+- answer: A — Keep OPQ-02 removed; record in a callout that the check conflicts with the fold and PDC-26 carries the closing
+- answered-by: owner
 - round: 1
 - applies-to: 1
 - from: review later-lane fold-unapplied
@@ -142,7 +147,7 @@ on-behalf-of: 0xbeefdead
 
 ## Q6 — ASM-11: 10 minutes is acceptable to restaurants and cust · round 1, 6 of 17
 
-- question: Assumption ASM-11: 10 minutes is acceptable to restaurants and customers. Is it confirmed, refuted, or accepted?
+- question: Assumption ASM-11: 10 minutes is acceptable to restaurants and customers. Is it confirmed, refuted, or accepted as a risk?
 - scenario: N is the wait before an unanswered order is cancelled (wave 2). Wave 2 only starts if the wave 1 baseline shows the problem, so a wrong N costs a restated threshold, not a built feature. Real use settles it.
 - example: ASM-11 closed (accepted-risk): 10 minutes is acceptable to restaurants and customers.
 - recommendation: C — It is a bet real use settles, and wave 2 is gated on a baseline, so a wrong N is cheap to change.
@@ -158,7 +163,8 @@ on-behalf-of: 0xbeefdead
 - raiser: product-manager
 - blocks: true
 - kind: assumption
-- answer: 
+- answer: C — Accepted risk: go on without the check
+- answered-by: owner
 - round: 1
 - applies-to: 1
 - from: review later-lane assumption-open-at-gate
@@ -167,7 +173,7 @@ on-behalf-of: 0xbeefdead
 
 ## Q7 — ASM-12: no counts or call logs exist today · round 1, 7 of 17
 
-- question: Assumption ASM-12: no counts or call logs exist today. Is it confirmed, refuted, or accepted?
+- question: Assumption ASM-12: no counts or call logs exist today. Is it confirmed, refuted, or still open?
 - scenario: Support phones restaurants today; the PRD adds no call count because it assumes no log exists (decision PDC-26). If a log existed, the baseline could start earlier.
 - example: ASM-12 closed (confirmed): no counts or call logs exist today.
 - recommendation: A — The support lead's intake describes phoning with no log mentioned; confirming it as you hold it keeps PDC-26 consistent.
@@ -176,24 +182,27 @@ on-behalf-of: 0xbeefdead
 
 | option | text | pros | cons | edit | closes |
 |---|---|---|---|---|---|
-| **A** | Confirmed: Product Manager confirmed it and you declare it on their behalf | The PRD stays as written | Relies on an answer you must bring now | Closes ASM-12 as confirmed; checked-by Product Manager; no other edit | confirmed |
-| **B** | Refuted: Product Manager says it is not so; you give what is true | Removes a false premise | Reshapes REQ-09 (the wave 1 report) | Closes ASM-12 as refuted; the 'if false' consequence applies: a baseline could be pulled from them | refuted |
-| **C** | Open: you do not have the answer yet; the gate waits for it | Nothing decided without the fact | The gate stays closed until you bring it | Leaves it open on purpose; the gate waits | open |
+| **A** | Confirmed: no log exists; you declare it on the Product Manager's behalf | The PRD stays as written | Relies on an answer you must bring now | Closes ASM-12 as confirmed; checked-by Product Manager; no other edit | confirmed |
+| **B** | Refuted: a log exists; you say what is true | Removes a false premise | Reshapes REQ-09 (the wave 1 report) | Closes ASM-12 as refuted; the 'if false' consequence applies: a baseline could be pulled from them | refuted |
+| **C** | Open: you do not have the answer yet; the gate waits | Nothing decided without the fact | The gate stays closed until you bring it | Leaves it open on purpose; the gate waits | open |
 
 - raiser: product-manager
 - blocks: true
 - kind: assumption
-- answer: 
+- answer: A — Confirmed: no log exists; you declare it on the Product Manager's behalf
+- answered-by: owner
 - round: 1
 - applies-to: 1
 - from: review later-lane assumption-open-at-gate
 - provisional: none (raised by the review sweep)
 - evidence: none
 - asked-to: Product Manager
+- declared-by: product-manager
+- checked-by: owner, declared for product-manager; source: the support lead's intake brief (initiative issue MAN-2617), which names no call log or count
 
 ## Q8 — ASM-14: N (about 10 minutes) can be set with the Release · round 1, 8 of 17
 
-- question: Assumption ASM-14: N (about 10 minutes) can be set with the Release & Ops Lead. Is it confirmed, refuted, or accepted?
+- question: Assumption ASM-14: N (about 10 minutes) can be set with the Release & Ops Lead. Is it confirmed, refuted, or still open?
 - scenario: N is 10 minutes unless Release & Ops set another before the gate (the PRD's own default). Whether ops will take part is a fact only that role can give.
 - example: ASM-14 closed (accepted-risk): N (about 10 minutes) can be set with the Release & Ops Lead.
 - recommendation: C — Only the Release & Ops Lead can say; leaving it open makes the gate wait for their answer rather than guessing it.
@@ -202,14 +211,15 @@ on-behalf-of: 0xbeefdead
 
 | option | text | pros | cons | edit | closes |
 |---|---|---|---|---|---|
-| **A** | Confirmed: Release & Ops Lead confirmed it and you declare it on their behalf | The PRD stays as written | Relies on an answer you must bring now | Closes ASM-14 as confirmed; checked-by Release & Ops Lead; no other edit | confirmed |
-| **B** | Refuted: Release & Ops Lead says it is not so; you give what is true | Removes a false premise | Reshapes REQ-25 (the deadline N) and REQ-31 (the 10-minute wording) | Closes ASM-14 as refuted; the 'if false' consequence applies: the Product Manager must set N without ops | refuted |
-| **C** | Open: you do not have the answer yet; the gate waits for it | Nothing decided without the fact | The gate stays closed until you bring it | Leaves it open on purpose; the gate waits | open |
+| **A** | Confirmed: the Release & Ops Lead confirmed it; you declare it on their behalf | The PRD stays as written | Relies on an answer you must bring now | Closes ASM-14 as confirmed; checked-by Release & Ops Lead; no other edit | confirmed |
+| **B** | Refuted: the Release & Ops Lead says it is not so; you give what is true | Removes a false premise | Reshapes REQ-25 (the deadline N) and REQ-31 (the 10-minute wording) | Closes ASM-14 as refuted; the 'if false' consequence applies: the Product Manager must set N without ops | refuted |
+| **C** | Open: you do not have the answer yet; the gate waits | Nothing decided without the fact | The gate stays closed until you bring it | Leaves it open on purpose; the gate waits | open |
 
 - raiser: product-manager
 - blocks: true
 - kind: assumption
-- answer: 
+- answer: C — Open: you do not have the answer yet; the gate waits
+- answered-by: owner
 - round: 1
 - applies-to: 1
 - from: review later-lane assumption-open-at-gate
@@ -235,7 +245,10 @@ on-behalf-of: 0xbeefdead
 - raiser: product-manager
 - blocks: true
 - kind: assumption
-- answer: 
+- answer: A — Confirmed: Release & Ops Lead confirmed it and you declare it on their behalf
+- answered-by: owner
+- declared-by: release-ops-lead
+- checked-by: owner, declared on behalf of release-ops-lead at Q9; the owner gave no document, so the source is the owner's declaration (not independently evidenced)
 - round: 1
 - applies-to: 1
 - from: review later-lane assumption-open-at-gate
@@ -245,7 +258,7 @@ on-behalf-of: 0xbeefdead
 
 ## Q10 — ASM-20: the customer-facing wording is acceptable · round 1, 10 of 17
 
-- question: Assumption ASM-20: the customer-facing wording is acceptable. Is it confirmed, refuted, or accepted?
+- question: Assumption ASM-20: the customer-facing wording is acceptable. Is it confirmed, refuted, or still open?
 - scenario: The customer is told waiting, accepted, declined and, in wave 2, that the restaurant did not respond. The wording says nothing about money (decision PDC-12). Only the Legal Adviser can confirm it.
 - example: ASM-20 closed (accepted-risk): the customer-facing wording is acceptable.
 - recommendation: C — The wording is a promise to customers; only the Legal Adviser can confirm it, so the gate waits for them.
@@ -254,14 +267,15 @@ on-behalf-of: 0xbeefdead
 
 | option | text | pros | cons | edit | closes |
 |---|---|---|---|---|---|
-| **A** | Confirmed: Legal Adviser confirmed it and you declare it on their behalf | The PRD stays as written | Relies on an answer you must bring now | Closes ASM-20 as confirmed; checked-by Legal Adviser; no other edit | confirmed |
-| **B** | Refuted: Legal Adviser says it is not so; you give what is true | Removes a false premise | Reshapes message MSG-01 to message MSG-04 (the customer messages) | Closes ASM-20 as refuted; the 'if false' consequence applies: the PRD follows Legal's wording | refuted |
-| **C** | Open: you do not have the answer yet; the gate waits for it | Nothing decided without the fact | The gate stays closed until you bring it | Leaves it open on purpose; the gate waits | open |
+| **A** | Confirmed: the Legal Adviser confirmed it; you declare it on their behalf | The PRD stays as written | Relies on an answer you must bring now | Closes ASM-20 as confirmed; checked-by Legal Adviser; no other edit | confirmed |
+| **B** | Refuted: the Legal Adviser says it is not so; you give what is true | Removes a false premise | Reshapes message MSG-01 to message MSG-04 (the customer messages) | Closes ASM-20 as refuted; the 'if false' consequence applies: the PRD follows Legal's wording | refuted |
+| **C** | Open: you do not have the answer yet; the gate waits | Nothing decided without the fact | The gate stays closed until you bring it | Leaves it open on purpose; the gate waits | open |
 
 - raiser: product-manager
 - blocks: true
 - kind: assumption
-- answer: 
+- answer: C — Open: you do not have the answer yet; the gate waits
+- answered-by: owner
 - round: 1
 - applies-to: 1
 - from: review later-lane assumption-open-at-gate
@@ -271,7 +285,7 @@ on-behalf-of: 0xbeefdead
 
 ## Q11 — ASM-21: the existing cancel path behaves the same for a · round 1, 11 of 17
 
-- question: Assumption ASM-21: the existing cancel path behaves the same for a paid order cancelled as no_answer. Is it confirmed, refuted, or accepted?
+- question: Assumption ASM-21: the existing cancel path behaves the same for a paid order cancelled as no_answer. Is it confirmed, refuted, or still open?
 - scenario: A paid order cancelled for no answer must not leave the customer's money unhandled. Payments and refunds are out of scope, so this is about whether the existing path already does the right thing.
 - example: ASM-21 closed (accepted-risk): the existing cancel path behaves the same for a paid order cancelled as no_answer.
 - recommendation: C — Money is a promise; the Legal Adviser's answer is needed and cannot be guessed.
@@ -280,20 +294,23 @@ on-behalf-of: 0xbeefdead
 
 | option | text | pros | cons | edit | closes |
 |---|---|---|---|---|---|
-| **A** | Confirmed: Legal Adviser confirmed it and you declare it on their behalf | The PRD stays as written | Relies on an answer you must bring now | Closes ASM-21 as confirmed; checked-by Legal Adviser; no other edit | confirmed |
-| **B** | Refuted: Legal Adviser says it is not so; you give what is true | Removes a false premise | Reshapes REQ-34 (the paid-order case) | Closes ASM-21 as refuted; the 'if false' consequence applies: Legal or the Tech Lead finds money is not handled; the PRD says what happens to it or the shape waits | refuted |
-| **C** | Open: you do not have the answer yet; the gate waits for it | Nothing decided without the fact | The gate stays closed until you bring it | Leaves it open on purpose; the gate waits | open |
+| **A** | Confirmed: the Legal Adviser confirmed it; you declare it on their behalf | The PRD stays as written | Relies on an answer you must bring now | Closes ASM-21 as confirmed; checked-by Legal Adviser; no other edit | confirmed |
+| **B** | Refuted: the Legal Adviser says it is not so; you give what is true | Removes a false premise | Reshapes REQ-34 (the paid-order case) | Closes ASM-21 as refuted; the 'if false' consequence applies: Legal or the Tech Lead finds money is not handled; the PRD says what happens to it or the shape waits | refuted |
+| **C** | Open: you do not have the answer yet; the gate waits | Nothing decided without the fact | The gate stays closed until you bring it | Leaves it open on purpose; the gate waits | open |
 
 - raiser: product-manager
 - blocks: true
 - kind: assumption
-- answer: 
+- answer: A — Confirmed: the Legal Adviser confirmed it; you declare it on their behalf
+- answered-by: owner
 - round: 1
 - applies-to: 1
 - from: review later-lane assumption-open-at-gate
 - provisional: none (raised by the review sweep)
 - evidence: none
 - asked-to: Legal Adviser
+- declared-by: legal-adviser
+- checked-by: owner, declared on behalf of legal-adviser; the owner gave no document, so the source is the owner's declaration (not independently evidenced)
 
 ## Q12 — ASM-30: what the existing cancel path does for a paid or · round 1, 12 of 17
 
@@ -313,13 +330,16 @@ on-behalf-of: 0xbeefdead
 - raiser: product-manager
 - blocks: true
 - kind: assumption
-- answer: 
+- answer: A — Confirmed: Legal Adviser confirmed it and you declare it on their behalf
+- answered-by: owner
 - round: 1
 - applies-to: 1
 - from: review later-lane assumption-open-at-gate
 - provisional: none (raised by the review sweep)
 - evidence: none
 - asked-to: Legal Adviser
+- declared-by: legal-adviser
+- checked-by: owner, declared on behalf of legal-adviser at Q11; the owner gave no document, so the source is the owner's declaration
 
 ## Q13 — ASM-32: the wording is not confirmed by Legal · round 1, 13 of 17
 
@@ -339,7 +359,10 @@ on-behalf-of: 0xbeefdead
 - raiser: product-manager
 - blocks: true
 - kind: assumption
-- answer: 
+- answer: A — Confirmed: Legal Adviser confirmed it and you declare it on their behalf
+- answered-by: owner
+- declared-by: legal-adviser
+- checked-by: owner, declared on behalf of legal-adviser at Q13; the owner gave no document, so the source is the owner's declaration (not independently evidenced)
 - round: 1
 - applies-to: 1
 - from: review later-lane assumption-open-at-gate
@@ -349,7 +372,7 @@ on-behalf-of: 0xbeefdead
 
 ## Q14 — ASM-34: keeping every customer's order durably (what the · round 1, 14 of 17
 
-- question: Assumption ASM-34: keeping every customer's order durably (what they ordered and where), and the tablet's copy of the last list of waiting orders, falls under the contract basis. Is it confirmed, refuted, or accepted?
+- question: Assumption ASM-34: keeping every customer's order durably (what they ordered and where), and the tablet's copy of the last list of waiting orders, falls under the contract basis. Is it confirmed, refuted, or still open?
 - scenario: Wave 1 keeps every order, with the address, in a durable store (personal data) and the tablet keeps a copy of the waiting list. Only the Legal Adviser can say the basis and any retention rule.
 - example: ASM-34 closed (accepted-risk): keeping every customer's order durably (what they ordered and where), and the tablet's copy of the last list of waiting orders, falls under the contract basis.
 - recommendation: C — It is personal data and only the Legal Adviser can answer; wave 1 should not store it before their answer.
@@ -358,24 +381,27 @@ on-behalf-of: 0xbeefdead
 
 | option | text | pros | cons | edit | closes |
 |---|---|---|---|---|---|
-| **A** | Confirmed: Legal Adviser confirmed it and you declare it on their behalf | The PRD stays as written | Relies on an answer you must bring now | Closes ASM-34 as confirmed; checked-by Legal Adviser; no other edit | confirmed |
-| **B** | Refuted: Legal Adviser says it is not so; you give what is true | Removes a false premise | Reshapes REQ-01 (the durable order store) | Closes ASM-34 as refuted; the 'if false' consequence applies: Legal sets a retention rule or consent and the store is reworked | refuted |
-| **C** | Open: you do not have the answer yet; the gate waits for it | Nothing decided without the fact | The gate stays closed until you bring it | Leaves it open on purpose; the gate waits | open |
+| **A** | Confirmed: the Legal Adviser confirmed it; you declare it on their behalf | The PRD stays as written | Relies on an answer you must bring now | Closes ASM-34 as confirmed; checked-by Legal Adviser; no other edit | confirmed |
+| **B** | Refuted: the Legal Adviser says it is not so; you give the rule | Removes a false premise | Reshapes REQ-01 (the durable order store) | Closes ASM-34 as refuted; the 'if false' consequence applies: Legal sets a retention rule or consent and the store is reworked | refuted |
+| **C** | Open: you do not have the answer yet; the gate waits | Nothing decided without the fact | The gate stays closed until you bring it | Leaves it open on purpose; the gate waits | open |
 
 - raiser: product-manager
 - blocks: true
 - kind: assumption
-- answer: 
+- answer: A — Confirmed: the Legal Adviser confirmed it; you declare it on their behalf
+- answered-by: owner
 - round: 1
 - applies-to: 1
 - from: review later-lane assumption-open-at-gate
 - provisional: none (raised by the review sweep)
 - evidence: none
 - asked-to: Legal Adviser
+- declared-by: legal-adviser
+- checked-by: owner, declared on behalf of legal-adviser; the owner gave no document, so the source is the owner's declaration (not independently evidenced)
 
 ## Q15 — ASM-25: a persistent disk or database exists for orders · round 1, 15 of 17
 
-- question: Assumption ASM-25: a persistent disk or database exists for orders. Is it confirmed, refuted, or accepted?
+- question: Assumption ASM-25: a persistent disk or database exists for orders. Is it confirmed, refuted, or still open?
 - scenario: This is the kill assumption of wave 1: the orders service keeps orders only in memory today, and nothing in the repos names persistent storage in production. Only the hosting owner can say.
 - example: ASM-25 closed (accepted-risk): a persistent disk or database exists for orders.
 - recommendation: C — It decides whether wave 1 can start at all; only the hosting owner can answer, so the gate waits.
@@ -384,24 +410,27 @@ on-behalf-of: 0xbeefdead
 
 | option | text | pros | cons | edit | closes |
 |---|---|---|---|---|---|
-| **A** | Confirmed: Release & Ops Lead confirmed it and you declare it on their behalf | The PRD stays as written | Relies on an answer you must bring now | Closes ASM-25 as confirmed; checked-by Release & Ops Lead; no other edit | confirmed |
-| **B** | Refuted: Release & Ops Lead says it is not so; you give what is true | Removes a false premise | Reshapes REQ-01 (the durable order store) and REQ-02 (orders found after a restart) | Closes ASM-25 as refuted; the 'if false' consequence applies: the store becomes a bigger task or a separate initiative this one waits for; the budget returns to the outline; wave 1 does not start | refuted |
-| **C** | Open: you do not have the answer yet; the gate waits for it | Nothing decided without the fact | The gate stays closed until you bring it | Leaves it open on purpose; the gate waits | open |
+| **A** | Confirmed: the hosting owner confirmed it; you declare it on their behalf | The PRD stays as written | Relies on an answer you must bring now | Closes ASM-25 as confirmed; checked-by Release & Ops Lead; no other edit | confirmed |
+| **B** | Refuted: none exists; you give what is true | Removes a false premise | Reshapes REQ-01 (the durable order store) and REQ-02 (orders found after a restart) | Closes ASM-25 as refuted; the 'if false' consequence applies: the store becomes a bigger task or a separate initiative this one waits for; the budget returns to the outline; wave 1 does not start | refuted |
+| **C** | Open: you do not have the answer yet; the gate waits | Nothing decided without the fact | The gate stays closed until you bring it | Leaves it open on purpose; the gate waits | open |
 
 - raiser: product-manager
 - blocks: true
 - kind: assumption
-- answer: 
+- answer: A — Confirmed: the hosting owner confirmed it; you declare it on their behalf
+- answered-by: owner
 - round: 1
 - applies-to: 1
 - from: review later-lane assumption-open-at-gate
 - provisional: none (raised by the review sweep)
 - evidence: none
 - asked-to: Release & Ops Lead
+- declared-by: release-ops-lead
+- checked-by: owner, declared on behalf of release-ops-lead; the owner gave no document, so the source is the owner's declaration (not independently evidenced)
 
 ## Q16 — ASM-27: the orders service restarts rarely enough that a · round 1, 16 of 17
 
-- question: Assumption ASM-27: the orders service restarts rarely enough that a restart while orders wait is an outage, not the normal case. Is it confirmed, refuted, or accepted?
+- question: Assumption ASM-27: the orders service restarts rarely enough that a restart while orders wait is an outage, not the normal case. Is it confirmed, refuted, or still open?
 - scenario: The 11-minute promise counts outage minutes separately. If restarts are routine, the promise is often qualified.
 - example: ASM-27 closed (accepted-risk): the orders service restarts rarely enough that a restart while orders wait is an outage, not the normal case.
 - recommendation: C — Release & Ops Lead holds restart history; the gate waits for it.
@@ -410,24 +439,27 @@ on-behalf-of: 0xbeefdead
 
 | option | text | pros | cons | edit | closes |
 |---|---|---|---|---|---|
-| **A** | Confirmed: Release & Ops Lead confirmed it and you declare it on their behalf | The PRD stays as written | Relies on an answer you must bring now | Closes ASM-27 as confirmed; checked-by Release & Ops Lead; no other edit | confirmed |
-| **B** | Refuted: Release & Ops Lead says it is not so; you give what is true | Removes a false premise | Reshapes REQ-26 (orders that waited through an outage) | Closes ASM-27 as refuted; the 'if false' consequence applies: restarts at dinner time are routine and the 11-minute promise is often qualified by outage time | refuted |
-| **C** | Open: you do not have the answer yet; the gate waits for it | Nothing decided without the fact | The gate stays closed until you bring it | Leaves it open on purpose; the gate waits | open |
+| **A** | Confirmed: the Release & Ops Lead confirmed it; you declare it on their behalf | The PRD stays as written | Relies on an answer you must bring now | Closes ASM-27 as confirmed; checked-by Release & Ops Lead; no other edit | confirmed |
+| **B** | Refuted: restarts are routine; you give what is true | Removes a false premise | Reshapes REQ-26 (orders that waited through an outage) | Closes ASM-27 as refuted; the 'if false' consequence applies: restarts at dinner time are routine and the 11-minute promise is often qualified by outage time | refuted |
+| **C** | Open: you do not have the answer yet; the gate waits | Nothing decided without the fact | The gate stays closed until you bring it | Leaves it open on purpose; the gate waits | open |
 
 - raiser: product-manager
 - blocks: true
 - kind: assumption
-- answer: 
+- answer: A — Confirmed: the Release & Ops Lead confirmed it; you declare it on their behalf
+- answered-by: owner
 - round: 1
 - applies-to: 1
 - from: review later-lane assumption-open-at-gate
 - provisional: none (raised by the review sweep)
 - evidence: none
 - asked-to: Release & Ops Lead
+- declared-by: release-ops-lead
+- checked-by: owner, declared on behalf of release-ops-lead; the owner gave no document, so the source is the owner's declaration (not independently evidenced)
 
 ## Q17 — ASM-28: release outside dinner service is possible · round 1, 17 of 17
 
-- question: Assumption ASM-28: release outside dinner service is possible. Is it confirmed, refuted, or accepted?
+- question: Assumption ASM-28: release outside dinner service is possible. Is it confirmed, refuted, or accepted as a risk?
 - scenario: Releasing during dinner service loses in-memory orders before the store is durable.
 - example: ASM-28 closed (accepted-risk): release outside dinner service is possible.
 - recommendation: C — It is a bet about operations that the first release settles; the PRD already says orders are lost if it is false.
@@ -443,7 +475,10 @@ on-behalf-of: 0xbeefdead
 - raiser: product-manager
 - blocks: true
 - kind: assumption
-- answer: 
+- answer: A — Confirmed: you or the role confirm it, and say on whose behalf
+- answered-by: owner
+- declared-by: release-ops-lead
+- checked-by: owner, declared on behalf of release-ops-lead; the owner gave no document, so the source is the owner's declaration (not independently evidenced)
 - round: 1
 - applies-to: 1
 - from: review later-lane assumption-open-at-gate
