@@ -162,3 +162,29 @@ on-behalf-of: 0xbeefdead
 - answered-by: acting
 - round: 2
 - applies-to: 1
+
+## Q7 — Readiness has reached its round cap · round 5, 1 of 1
+
+- question: How do we get out of the readiness loop?
+- scenario: Candidate 1 passed readiness in round 4 (handover yes) and the red team named candidate 2 as its rival (2 repos instead of 3, same job). Candidate 2 is judged for the first time in round 5. It lints clean but is handover no: three owner decisions are unmade (budget, product decision PDC-11; staff learn of a decline only when they tap accept, product decision PDC-12; stored reason seen by the customer only, product decision PDC-13); the wording staff see when a late accept is refused (message MSG-07) points at words nobody has checked; assumptions ASM-03, ASM-05 and ASM-16 are open; should-fix prose in V5 and V4. Candidate 1 is still handover yes.
+- example: "Escalation (round 5, readiness cap): extended once, with one extra round to fold the answers into candidate 2."
+- recommendation: B — the findings are owner decisions and one wording rule, not a new design, and the loop is converging. Accept would take an unsettled staff message into the gate.
+- rests-on: candidate 1 is handover yes at round 4 [observed: docs/readiness/INIT-TIF-016/report.md]; candidate 2 lints clean but has unmade owner decisions [observed: docs/prd/INIT-TIF-016/2.md]; one more round settles them [assumed]
+- options:
+
+| option | text | pros | cons |
+|---|---|---|---|
+| **A** | Stop looping. Promote candidate 1 (3 repos, a wave with no room), or take candidate 2 with its failing rows recorded as accepted risks. | No more rounds | Candidate 2 would carry an unsettled staff message and an unchecked size; candidate 1 is a wave with no room |
+| **B** | One more round to fold the answers into candidate 2 (budget, staff cost with the late-accept wording, stored reason, assumptions carried to grounding), then judge again and ask which candidate to promote. If it still fails, promote candidate 1 or stop. | Settles the rival's findings properly; they are decisions, not rework; bounded | One more round before the pull request |
+| **C** | Reshape the outline. Nothing points to it; the outline's answers hold for both candidates. | Restarts with another budget or shape | Nothing points to the outline |
+| **D** | Stop with a reason and split the item. | Ends the loop | Throws away two candidates that differ by decisions only |
+
+- raiser: product-manager
+- blocks: false
+- kind: prd-escalation
+- answer: B
+- answered-by: owner
+- round: 5
+- applies-to: 2
+- actor: claude-code
+- actor-type: agent
