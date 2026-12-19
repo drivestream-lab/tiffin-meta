@@ -12,20 +12,19 @@ actor-type: agent
 on-behalf-of: 0xbeefdead
 contributors: [mandate-test-2[bot]]
 model: claude-sonnet-5-5
-candidate: 2
-supersedes: null
 ---
 
 # INIT-TIF-012: Every order gets a clear yes or no quickly
 
 ## summary
 
-- Job: a customer who has ordered learns soon whether their food is coming, even when the restaurant is silent (the same job as candidate 1).
-- Shape: an order left unanswered is cancelled automatically after an 8-minute limit with a fixed reason; the customer sees waiting, then the result, the reason and whether they were charged. The rival: a config-only on/off switch outside the service replaces the Operations pause control, and the restaurant tablet is not changed (the service refuses a late accept in its own answer).
-- Budget: 3 repos (tiffin-orders, tiffin-common, tiffin-customer-app), 1 wave, small appetite (PDC-24). It drops the fourth repo tiffin-restaurants, the trusted caller identity and role, the Operations pause screen and the paused-state alerts (a red-team shape, not yet decided by the owner: PDC-21 to PDC-25).
+- Job: a customer who has ordered learns soon whether their food is coming, even when the restaurant is silent.
+- Shape: an order left unanswered is cancelled automatically after an 8-minute limit with a fixed reason; the customer sees waiting, then the result, the reason and whether they were charged. A config-only on/off switch outside the service lets Operations turn the decline off; the restaurant tablet is not changed (the service refuses a late accept in its own answer).
+- Budget: 3 repos (tiffin-orders, tiffin-common, tiffin-customer-app), 1 wave, small appetite (PDC-24). No fourth repo (tiffin-restaurants), no trusted caller identity, no Operations pause screen in the service (decisions PDC-21 to PDC-25 await the owner).
 - Carried unchanged: limit 8 minutes (PDC-12); orders with money captured or capture unknown keep waiting with MSG-11, are counted separately and sit outside the 95% working check (PDC-13); a slow restaurant loses the order (PDC-15); success is support contacts per 100 orders at most half of the week before release (PDC-16); Legal's conditions (PDC-10).
-- What this gives up: no Operations role, no in-service audit of pauses and no 30-minute alert; the switch is changed by whoever holds config access and recorded where the config lives (ASM-14, Security Engineer, before the gate).
-- Open facts: store, broker, timestamp, sizing (Tech Lead, grounding: ASM-04, ASM-06, ASM-11); that the tablet and console need no change (ASM-13) and that the customer's order read is already limited to the owner without new identity (ASM-15) and that the service can read a config switch with no fourth repo (ASM-16), Tech Lead, grounding, read in one pass; baseline, prepaid share, refund path, countability of support contacts (Release & Ops, MAN-2682, before the gate). All thresholds are guesses.
+- Switch conditions (Security Engineer, ASM-14): a small named access group; a change record the changer cannot edit, with retention confirmed; an alert outside the service to Operations after 30 minutes off, repeating, and the same alert when the switch is unreadable; no second approver; one named owner with a quarterly review. Without the alert the shape falls back to the Operations-pause design (ASM-14 is a kill assumption).
+- Accepted risks (owner, Q11): R6 no contract for the service reading the switch; R16 no message to Operations when the switch is off or unreadable; V5 and H1 now fixed in this text.
+- Open facts: store, broker, timestamp, sizing (Tech Lead, grounding: ASM-04, ASM-06, ASM-11); that the tablet and console need no change (ASM-13) and that the customer's order read is already limited to the owner without new identity (ASM-15) and that the service can read a config switch with no fourth repo, and the alert and access hold (ASM-16), Tech Lead with the Platform Engineer, grounding, read in one pass; baseline, prepaid share, refund path, countability of support contacts (Release & Ops, MAN-2682, before the gate). All thresholds are guesses.
 - Adjacent PRDs: none.
 
 ## intent
@@ -38,7 +37,7 @@ A customer who has ordered learns soon, even when the restaurant is silent, whet
 
 Evidence of the problem (carried from the outline, Q1): frequency is "some orders each dinner service, count unknown"; cost is customers waiting without an answer and phoning support, and support not keeping up at dinner time; source is the support lead's account on MAN-2675 with no production numbers (Release & Ops, MAN-2682); status **assumed**. Workaround today: support spots placed orders in the console and phones the restaurant.
 
-Shapes considered (outline Q3): **A** auto-resolve after a limit (chosen: the only priced shape that gives every order a yes or no inside one wave); **B** reminder then support queue (leaves the answer to restaurant or support; the restaurant tablet client is outside our repos and unsized); **C** customer-side waiting view only (the customer still gets no yes or no); **D** no-build, a better rota (support already cannot keep up). This candidate is shape A with a lighter way to switch it off: a config-only on/off switch outside the service in place of an Operations pause control inside it, and the late accept refused in the service's own answer so the tablet is untouched.
+Shapes considered (outline Q3): **A** auto-resolve after a limit (chosen: the only priced shape that gives every order a yes or no inside one wave); **B** reminder then support queue (leaves the answer to restaurant or support; the restaurant tablet client is outside our repos and unsized); **C** customer-side waiting view only (the customer still gets no yes or no); **D** no-build, a better rota (support already cannot keep up). This PRD is shape A with a lighter way to switch it off: a config-only on/off switch outside the service in place of an Operations pause control inside it, and the late accept refused in the service's own answer so the tablet is untouched.
 
 ## why-now
 
@@ -62,7 +61,7 @@ Kill: ASM-01 (restaurants answer late or never) is an accepted risk settled at r
 - Restaurant staff: answer on the tablet, which is not changed; a late accept is refused in the service's own answer.
 - Support staff: step in from the console as today; see automatic cancels shown as system.
 - The system: cancels an unanswered order after the limit.
-- Operations (release and ops): turn the automatic decline off and on with a switch kept outside the service (CAP-05); the service takes no caller identity for it, so access to the switch is whoever holds config access (ASM-14).
+- Operations (release and ops): turn the automatic decline off and on with a switch kept outside the service (CAP-05); the service takes no caller identity for it; access is a small named group with one named owner (ASM-14), and Operations receive the alert of REQ-18.
 
 ## capabilities
 
@@ -90,11 +89,12 @@ Kill: ASM-01 (restaurants answer late or never) is an accepted risk settled at r
 | REQ-10 | CAP-04 | An order is placed, and when it leaves placed | The placed time and the answered time are stored on the order | unit |
 | REQ-11 | CAP-02 | Support views an order auto-declined | The mover shows as system, never blank, with the reason (MSG-08) | live |
 | REQ-12 | CAP-03 | A customer asks for an order they did not place | Nothing about the order is shown; they see MSG-09 | live |
-| REQ-13 | CAP-05 | Operations switch the automatic decline off or on | While off, no order is auto-declined; orders already cancelled stay cancelled and the rest behave as today; on switching on, orders past the limit with nothing captured are cancelled at the next check; each change is recorded where the switch lives with who, when and the previous value; the number of orders past the limit while the switch is off is readable | live |
+| REQ-13 | CAP-05 | Operations switch the automatic decline off or on | While off, no order is auto-declined; orders already cancelled stay cancelled and the rest behave as today; on switching on, orders past the limit with nothing captured are cancelled at the next check; each change is recorded where the switch lives with who, when and the previous value, in a record the changer cannot edit and whose retention is confirmed; only a small named access group can change it, with no second approver; the number of orders past the limit while the switch is off is readable | live |
 | REQ-14 | CAP-05 | The switch is off and an order is past the limit unanswered | The customer sees MSG-10, never a time they will know by that has passed | live |
 | REQ-15 | CAP-04 | An order is captured, or capture is unknown, and is still unanswered when the limit passes | It is counted in that week's captured-and-unanswered count, kept out of the 95% working check, and the count is readable beside the share of all orders | unit |
 | REQ-16 | CAP-03 | An order is placed with money captured, or capture cannot be determined, and it is unanswered | The customer sees MSG-11: waiting, no time they will know by, whether they were charged (or that this cannot be confirmed yet), they will be told as soon as it is answered, contact support if needed | live |
-| REQ-17 | CAP-05 | The service cannot read the switch (at start or later) | It keeps the last value it read; with none, it behaves as off (orders behave as today) and an order past the limit shows MSG-10; the inability is counted and readable | live |
+| REQ-17 | CAP-05 | The service cannot read the switch (at start or later) | It keeps the last value it read; with none, it behaves as off (orders behave as today) and an order past the limit shows MSG-10; the inability is counted and readable, and raises the alert of REQ-18 | live |
+| REQ-18 | CAP-05 | The switch has been off for 30 minutes, or cannot be read | An alert outside the service reaches Operations, and repeats while the condition lasts (MSG-12) | live |
 
 ## journeys
 
@@ -104,7 +104,7 @@ Kill: ASM-01 (restaurants answer late or never) is an accepted risk settled at r
 | JRN-02 | 1. Customer places an order and sees MSG-01. 2. Restaurant staff accept before the limit (STA-02 accepted). 3. Customer sees MSG-02. 4. The limit passes with no effect on the order. | CAP-02, CAP-03, CAP-04 |
 | JRN-03 | 1. A customer whose payment has been captured, or whose capture is unknown, places an order and sees MSG-11: waiting, no promised time, charged or cannot be confirmed yet. 2. The 8-minute limit passes; the order is not auto-declined and stays STA-01 placed. 3. The customer sees MSG-06: still waiting, will be told when answered, contact support if needed. 4. Support phones the restaurant as today. 5. The order is counted in the week's captured-and-unanswered count (REQ-15), outside the 95% working check. | CAP-01, CAP-03, CAP-04 |
 | JRN-04 | 1. The order was auto-declined (STA-03). 2. Restaurant staff try to accept it on the tablet. 3. The service refuses in its own answer and the tablet shows it as it shows any refusal; the words are those of MSG-05; the order stays cancelled. 4. Support, viewing the order in the console, sees mover system and the reason (MSG-08). | CAP-02 |
-| JRN-05 | 1. Operations switch the automatic decline off, outside the service. 2. Placed orders stay placed past the limit, as today, and a customer whose order is past the limit sees MSG-10; Operations read how many orders are past the limit. 3. Operations switch it on again; orders now past the limit with nothing captured are cancelled at the next check (STA-03), and the customer then sees MSG-03. | CAP-05, CAP-03 |
+| JRN-05 | 1. Operations switch the automatic decline off, outside the service. 2. Placed orders stay placed past the limit, as today, and a customer whose order is past the limit sees MSG-10; Operations read how many orders are past the limit. 3. After 30 minutes off Operations receive the alert (MSG-12) and it repeats while the switch stays off. 4. Operations switch it on again; orders now past the limit with nothing captured are cancelled at the next check (STA-03), and the customer then sees MSG-03. | CAP-05, CAP-03 |
 
 ## negative-paths
 
@@ -113,7 +113,7 @@ Kill: ASM-01 (restaurants answer late or never) is an accepted risk settled at r
 | REQ-02 | error / partial | Money captured, or capture status unknown | Not auto-declined; waits with MSG-06; counted (REQ-15) | Legal: no customer left charged with no way back |
 | REQ-14 | waiting | Decline switched off and the order is past the limit | MSG-10 to the customer | A switched-off decline must not look like a broken promise |
 | REQ-04 | unavailable | Order service restart or outage when a limit passes | Resolved at the next check | A restart must not silently bring the old silence back |
-| REQ-17 | unavailable | The service cannot read the switch | Last value kept; none means off; MSG-10 for orders past the limit; counted | A broken switch must not cancel orders nobody meant to cancel, nor hide that it is broken |
+| REQ-17 | unavailable | The service cannot read the switch | Last value kept; none means off; MSG-10 for orders past the limit; counted; Operations alerted (REQ-18) | A broken switch must not cancel orders nobody meant to cancel, nor hide that it is broken |
 | REQ-01 | waiting | Placed and unanswered | Visible waiting (MSG-01); at the limit it becomes cancelled | The wait has a visible end |
 | REQ-05 | error | Accept after an auto-decline | Refused in the service's own answer with the words of MSG-05 | One final answer per order |
 | REQ-06 | repeat | Two answers race, or the decline fires twice | One final answer | No double cancel, no cancelled order that was accepted |
@@ -132,14 +132,14 @@ The order list and accept for restaurant staff (tiffin-orders to tiffin-restaura
 
 ## nfr
 
-- **Security:** only the customer who placed an order can read its answer (REQ-12), by the ownership rule the customer's read already applies today; no new trusted caller identity or role is added in this shape (ASM-15 checks that the rule exists). The automatic decline is moved by system only, no actor input. The switch takes no caller input to the service: it is changed outside the service by whoever holds config access, and the change is recorded where the switch lives (REQ-13, DF-4). This is a different design from the one the Security Engineer confirmed (MAN-2696: a named Operations role, a record, a 30-minute alert, no second approver); this shape gives up the named role and the alert, and asks the Security Engineer again before the gate (ASM-14). Support shares the console and has no switch.
+- **Security:** only the customer who placed an order can read its answer (REQ-12), by the ownership rule the customer's read already applies today; no new trusted caller identity or role is added in this shape (ASM-15 checks that the rule exists). The automatic decline is moved by system only, no actor input. The switch takes no caller input to the service: it is changed outside the service by a small named access group, and the change is recorded where the switch lives in a record the changer cannot edit (REQ-13, DF-4). The Security Engineer confirmed this design with conditions (MAN-2709, ASM-14): retention of the record confirmed, an alert outside the service to Operations after 30 minutes off, repeating, and the same alert for an unreadable switch (REQ-18), no second approver, one named owner with a quarterly review. Without the alert the shape falls back to the Operations-pause design. Support shares the console and has no switch.
 - **Reliability:** an order past its limit is resolved even after a restart (REQ-04); exactly one final answer (REQ-06). The platform today holds timers in process and a restart loses them (Release & Ops, MAN-2682; store and broker unchecked, ASM-06). An order is declined at the next check only when nothing was captured; a captured or unknown order stays placed through a restart. An unreadable switch keeps the last value read (REQ-17).
 - **Performance:** an auto-decline is applied within 1 minute of the limit passing (guess; ASM-09).
-- **Observability:** every auto-decline is recorded with time and reason (REQ-03); counts of auto-declines, attempted late accepts, answer times, captured-and-unanswered orders, orders past the limit while the switch is off, switch-unreadable events (REQ-17), and support contacts about an unanswered order (per 100 orders) per week are readable for the success, working-check, kill and guardrail numbers. Every switch change is recorded where the switch lives with who, when and the previous value (REQ-13). There is no alert for a long off period in this shape; the count of orders past the limit is how it shows.
+- **Observability:** every auto-decline is recorded with time and reason (REQ-03); counts of auto-declines, attempted late accepts, answer times, captured-and-unanswered orders, orders past the limit while the switch is off, switch-unreadable events (REQ-17), and support contacts about an unanswered order (per 100 orders) per week are readable for the success, working-check, kill and guardrail numbers. Every switch change is recorded where the switch lives with who, when and the previous value (REQ-13). An alert outside the service reaches Operations after 30 minutes off and whenever the switch is unreadable, repeating (REQ-18); the count of orders past the limit also shows it.
 - **Privacy:** no personal data is added to orders; the reason is a fixed code, no free text (Legal, MAN-2683). The charge status shown to a customer is their own. The switch record names the person who changed it (DF-4). Data flows below.
 - **Migration:** orders already placed at release are not auto-declined; only orders placed after release get the limit.
 - **Rollback:** the automatic decline can be switched off (REQ-13) and orders then behave as today; auto-declined orders stay cancelled.
-- **Operations:** the switch is operated by Operations through config access outside the service (ASM-16 asks where it lives and that the service can read it without a fourth repo); the baseline, the prepaid facts and whether support contacts can be counted are due from Release & Ops before the gate (MAN-2682, within 2 working days of data access).
+- **Operations:** the switch is operated by Operations through config access outside the service (ASM-16 asks where it lives, that the service can read it without a fourth repo, and that the alert and access hold; the Platform Engineer checks the alert and access); the baseline, the prepaid facts and whether support contacts can be counted are due from Release & Ops before the gate (MAN-2682, within 2 working days of data access).
 
 **Untrusted input:** none rendered, stored or forwarded; the reason is chosen from a fixed list, never typed; the switch value is set by people with config access, not by an order's author.
 
@@ -150,13 +150,13 @@ The order list and accept for restaurant staff (tiffin-orders to tiffin-restaura
 | DF-1 | Placed and answered times on the order | the order service | server-store | programme staff counting the success measure | as long as the order is kept (assumed) | legitimate-interest |
 | DF-2 | Fixed cancel reason and audit record (time, reason) | the order service | server-store | customer, restaurant staff, support | as long as the order is kept (assumed) | contract |
 | DF-3 | The order's result, reason and whether charged | the order service | message to the customer | the customer who placed it | not kept beyond the order | contract |
-| DF-4 | Switch change record (who changed it, when, previous value) | the place where the switch lives, outside the service | log | Operations and Security | as long as that place keeps its change history (assumed, Platform and Security to confirm) | legitimate-interest |
+| DF-4 | Switch change record (who changed it, when, previous value) | the place where the switch lives, outside the service | log | Operations and Security | retention confirmed by Security (MAN-2709); Platform checks it (ASM-16) | legitimate-interest |
 
 **Exposures:** the customer sees the reason, they did not enter it; restaurant staff (outside the company) and support (internal) see automatic cancels shown as system, staff only as far as the unchanged tablet already shows the service's answer (ASM-13). A slow restaurant loses the order: a restaurant that answers after the limit is refused in the service's own answer and the attempt is counted; restaurants may lose sales to a hard cutoff and support takes restaurant calls (PDC-05, PDC-15; answered by the Product Lead on the owner's behalf).
 
 ## constraints
 
-- **Budget:** 3 repos (tiffin-orders, tiffin-common, tiffin-customer-app), 1 wave, small appetite (PDC-24, a red-team figure the owner has not yet decided). Sizing rests on a guess of about 6 M per wave (ASM-04, carried to grounding).
+- **Budget:** 3 repos (tiffin-orders, tiffin-common, tiffin-customer-app), 1 wave, small appetite (PDC-24, awaiting the owner in the decision packet). Sizing rests on a guess of about 6 M per wave (ASM-04, carried to grounding).
 - The limit is 8 minutes (PDC-12). Legal conditions (MAN-2683; the Legal Adviser's own view, customer terms and privacy notice unseen): a customer is never left charged with no way back to their money; until a refund path exists auto-decline covers only orders where nothing was captured; the message says whether they were charged; the reason is a fixed code with no free text; each auto-decline is recorded with time and reason (PDC-10).
 
 ## non-goals
@@ -172,7 +172,7 @@ The order list and accept for restaurant staff (tiffin-orders to tiffin-restaura
 - support-console queue and refresh for unanswered orders: separable and optional S-sized work; support can already accept and cancel in the console.
 - per-restaurant answer limit: needs real answer times first.
 - auto-decline with refund for orders with money captured: depends on a refund path outside this item; becomes the next initiative if captured orders exceed 20 in 100 orders placed in a week (PDC-13).
-- an Operations pause control inside the service with a named role, a trusted caller identity, an audit record and a paused alert, and a notice on the restaurant tablet: costs a fourth repo and a trusted identity the service lacks today; wait until the switch proves too blunt (PDC-23).
+- an Operations pause control inside the service with a named role, a trusted caller identity, an in-service audit record and a notice on the restaurant tablet: costs a fourth repo and a trusted identity the service lacks today; wait until the switch proves too blunt (PDC-23).
 
 Adjacent live PRDs: none; no live PRD exists in docs/prd. Discovered surface: what happens to prepaid orders (inside the Won't "payments and refunds"): decided in PDC-13, captured orders keep waiting and are counted; auto-decline with refund is the Later item above.
 
@@ -192,12 +192,12 @@ Adjacent live PRDs: none; no live PRD exists in docs/prd. Discovered surface: wh
 | ASM-10 | support contacts about unanswered orders can be counted | none | REQ-07 | The accepted share alone is the guardrail and the PRD says the customer-side number is not measured | Release & Ops Lead, prd-gate (MAN-2682) | open |
 | ASM-11 | a stored placed and answered timestamp can be added to the order | assumed | REQ-10 | The success measure cannot be counted: reshape | Tech Lead, grounding | open, carried to grounding (PDC-17) |
 | ASM-12 | prepaid share and refund path (whether customers are charged before the restaurant answers), raised by readiness, not by the outline | none | REQ-02 | Captured orders keep waiting and are counted (PDC-13) | Release & Ops Lead, prd-gate (MAN-2682) | open |
-| ASM-13 | narrowed by this shape (PDC-21), still open: the late-accept refusal and the mover label are enforced in tiffin-orders and the tablet and the console show the service's answer as they show any answer today, so neither needs a change; the pause control is no longer part of it. Likely reason it holds: the service already answers an accept on a cancelled order | none | REQ-05, REQ-11 | tiffin-restaurants (or tiffin-console) is a repo of this phase and the budget (PDC-24) is reopened: the owner decides the reshape (go back to the Operations-pause shape with 4 repos, or raise the appetite) | Tech Lead, grounding, first check, read together with ASM-15 and ASM-16 | open, carried to grounding (PDC-21) |
-| ASM-14 | reopened by this shape (PDC-22): a config-only switch changed outside the service by whoever holds config access, with the change recorded where it lives and no named Operations role or 30-minute alert, is enough for turning the automatic decline off and on. The Security Engineer confirmed a different design (MAN-2696) | none | REQ-13 | Access to the switch is redefined with the Security Engineer; if a named role, record or alert is required inside the service, this shape is back to the Operations-pause design (candidate 1) | Security Engineer, prd-gate (the PM brings the answer, declared) | open (PDC-22) |
-| ASM-15 | narrowed by this shape (PDC-23), still open: the customer's order read already returns only the customer's own orders without a new trusted caller identity, so REQ-12 holds without adding identity. Source: Security Engineer, MAN-2696 said the service has no trusted caller identity; this shape adds none and relies on whatever ownership rule the customer read has | none | REQ-12 | A trusted caller identity must be added: the 4-repo, Operations-pause design (candidate 1) or a larger appetite; the owner decides | Tech Lead, grounding, first check, read together with ASM-13 and ASM-16 | open, carried to grounding (PDC-23) |
-| ASM-16 | the running service can read a config switch kept outside it without a change in a fourth repo, and the place where the switch lives keeps a history of who changed it and when | none | REQ-13, REQ-17 | The switch needs a control of its own or a fourth repo: the budget is reopened and the owner decides (cut the switch, or go back to candidate 1) | Tech Lead, grounding, first check, with Platform Engineer for the change history | open, carried to grounding (PDC-23) |
+| ASM-13 | the late-accept refusal and the mover label are enforced in tiffin-orders, and the tablet and the console show the service's answer as they show any answer today, so neither needs a change. Likely reason it holds: the service already answers an accept on a cancelled order | none | REQ-05, REQ-11 | tiffin-restaurants (or tiffin-console) is a repo of this phase and the budget (PDC-24) is reopened: the owner decides (the Operations-pause shape with 4 repos, or a larger appetite) | Tech Lead, grounding, first check, read together with ASM-15 and ASM-16 (MAN-2708) | open, carried to grounding (PDC-21) |
+| ASM-14 | a config-only switch changed outside the service is enough for turning the automatic decline off and on, under the Security Engineer's conditions: a small named access group; a change record the changer cannot edit, retention confirmed; an alert outside the service to Operations after 30 minutes off, repeating; an unreadable switch raises the same alert; no second approver; one named owner with a quarterly review | observed | REQ-13, REQ-17, REQ-18 | Without the alert the shape falls back to the Operations-pause design: the owner decides | Security Engineer (MAN-2709) | confirmed with conditions (Security Engineer, MAN-2709); kill assumption |
+| ASM-15 | the customer's order read already returns only the customer's own orders without a new trusted caller identity, so REQ-12 holds without adding identity. Source: the Security Engineer said the service has no trusted caller identity (MAN-2696); this shape adds none and relies on whatever ownership rule the customer read has | none | REQ-12 | A trusted caller identity must be added: the 4-repo Operations-pause design or a larger appetite; the owner decides | Tech Lead, grounding, first check, read together with ASM-13 and ASM-16 (MAN-2708) | open, carried to grounding (PDC-23) |
+| ASM-16 | the running service can read a config switch kept outside it without a change in a fourth repo, the place where the switch lives keeps a history of who changed it and when that the changer cannot edit, and the alert to Operations (30 minutes off, unreadable switch) and the named access group can be set up there | none | REQ-13, REQ-17, REQ-18 | The switch needs a control of its own or a fourth repo: the budget is reopened and the owner decides (cut the switch, or the Operations-pause design) | Tech Lead, grounding, first check, with the Platform Engineer for the alert, access and change history (MAN-2708) | open, carried to grounding (PDC-23) |
 
-Carried to grounding (Tech Lead), each shape-breaking when false (kills_shape): ASM-04 if false the budget is reopened; ASM-06 if false a durable store is needed, over the budget, reshape; ASM-11 if false the success measure cannot be counted, reshape; ASM-13 if false tiffin-restaurants or tiffin-console is a repo of this phase and the budget (PDC-24) is reopened; ASM-15 if false a trusted caller identity must be added, which is the candidate 1 cost; ASM-16 if false the switch needs a control or a fourth repo. The Tech Lead checks ASM-13, ASM-15 and ASM-16 first, in one reading of the code. A false answer after signing costs a reshape.
+Carried to grounding (Tech Lead), each shape-breaking when false (kills_shape): ASM-04 if false the budget is reopened; ASM-06 if false a durable store is needed, over the budget, reshape; ASM-11 if false the success measure cannot be counted, reshape; ASM-13 if false tiffin-restaurants or tiffin-console is a repo of this phase and the budget (PDC-24) is reopened; ASM-15 if false a trusted caller identity must be added, which is the candidate 1 cost; ASM-16 if false the switch needs a control or a fourth repo. The Tech Lead checks ASM-13, ASM-15 and ASM-16 first, in one reading of the code (MAN-2708); the Platform Engineer checks the alert and access within ASM-16. A false answer after signing costs a reshape.
 
 ## decisions
 
@@ -223,13 +223,15 @@ Carried to grounding (Tech Lead), each shape-breaking when false (kills_shape): 
 | PDC-18 | assumption | ASM-13 carried to grounding with the Tech Lead as the first check (replaced by PDC-21: this shape has no pause control) | A carry to grounding, B cut the console from scope now, C bring the console in now | A | The facts come from the code; the likely reason it holds is stated | Readiness Q7 (ASM-13), Product Lead on the owner's behalf, MAN-2698; owner confirms |
 | PDC-19 | assumption | ASM-14 confirmed by the Security Engineer with conditions: a named Operations role, an audit record and a 30-minute paused alert, no second approver (replaced by PDC-22: this shape has no in-service role or alert) | A confirmed with conditions, B refuted, C keep open | A | A confirmed answer from the owner of access is a close | Readiness Q8 (ASM-14), Product Lead on the owner's behalf, MAN-2699, declared by the Security Engineer (MAN-2696); owner confirms |
 | PDC-20 | scope-change | Caller identity is carried to grounding as the kill assumption ASM-15; if false the owner decides to cut the pause control, make it config-only, or raise the appetite (replaced by PDC-23: this shape is the config-only choice) | A carry to grounding, B cut the pause control now, C bring identity in now | A | The job depends on REQ-12 and REQ-17, already in the PRD, so this is a feasibility fact for the Tech Lead, not new scope | Readiness Q9 (ASM-15), Product Lead on the owner's behalf, MAN-2700; provisional, the owner confirms |
-| PDC-21 | assumption | ASM-13 narrowed: only whether the unchanged tablet and console show the service's own refusal and mover; carried to grounding with ASM-15 and ASM-16 | A carry to grounding, B bring the tablet in now | A | The tablet client is outside our repos and unsized; the likely reason it holds is stated; the rival exists to avoid that repo | Red-team verdict, readiness round 5 (rival, candidate 2); the PM has not decided it yet |
-| PDC-22 | assumption | ASM-14 reopened: the switch is changed by whoever holds config access, recorded where it lives, with no named role or 30-minute alert; the Security Engineer is asked again before the gate | A ask again, B keep the confirmed design | A | The earlier confirmation was for a different design; a weaker access rule must not borrow it | Red-team verdict, readiness round 5 (rival, candidate 2); the PM has not decided it yet |
-| PDC-23 | scope-change | Drop the trusted caller identity and role, the Operations pause control inside the service and the fourth repo; replace the pause control by a config-only on/off switch outside the service; REQ-12 relies on the customer read's existing ownership rule (ASM-15) and the switch on ASM-16 | A drop and replace (this candidate), B keep the Operations pause control (candidate 1), C cut the pause control | A | Same job in 3 repos and 1 wave; the owner named the config-only switch among the options of readiness Q9 | Red-team verdict, readiness round 5 (rival, candidate 2); the PM has not decided it yet |
-| PDC-24 | budget | 3 repos (tiffin-orders, tiffin-common, tiffin-customer-app), 1 wave, small appetite | A 3 repos, B 4 repos | A | tiffin-restaurants is not changed; the late accept is refused in the service's own answer | Red-team verdict, readiness round 5 (rival, candidate 2); the owner extended once for this draft (Q10); the PM has not decided it yet |
-| PDC-25 | data-flow | The switch change record (who, when, previous value) kept where the switch lives and seen by Operations and Security | recorded or not | recorded | The pause audit of candidate 1 is the only trace of who turned the decline off | Red-team verdict, readiness round 5 (rival, candidate 2); the PM has not decided it yet |
+| PDC-21 | assumption | ASM-13 narrowed: only whether the unchanged tablet and console show the service's own refusal and mover; carried to grounding with ASM-15 and ASM-16 | A carry to grounding, B bring the tablet in now | A | The tablet client is outside our repos and unsized; the likely reason it holds is stated; the rival exists to avoid that repo | Readiness round 6, red-team rival promoted at the cap (Q11); provisional, the owner decides in the decision packet |
+| PDC-22 | assumption | ASM-14 confirmed with conditions: a small named access group; a change record the changer cannot edit, retention confirmed; an alert outside the service to Operations after 30 minutes off, repeating; an unreadable switch raises the same alert; no second approver; one named owner with a quarterly review | A confirmed with the Security conditions, B ask again | A | The Security Engineer confirmed this design with conditions (MAN-2709) | Readiness round 6, red-team rival promoted at the cap (Q11); provisional, the owner decides in the decision packet |
+| PDC-23 | scope-change | Drop the trusted caller identity and role, the Operations pause control inside the service and the fourth repo; replace the pause control by a config-only on/off switch outside the service; REQ-12 relies on the customer read's existing ownership rule (ASM-15) and the switch on ASM-16 | A drop and replace (this PRD), B keep the Operations pause control (4 repos), C cut the pause control | A | Same job in 3 repos and 1 wave; the owner named the config-only switch among the options of readiness Q9 | Readiness round 6, red-team rival promoted at the cap (Q11); provisional, the owner decides in the decision packet |
+| PDC-24 | budget | 3 repos (tiffin-orders, tiffin-common, tiffin-customer-app), 1 wave, small appetite | A 3 repos, B 4 repos | A | tiffin-restaurants is not changed; the late accept is refused in the service's own answer | Readiness round 6, red-team rival promoted at the cap (Q11); the owner extended once for this draft (Q10); provisional, the owner decides in the decision packet |
+| PDC-25 | data-flow | The switch change record (who, when, previous value) kept where the switch lives and seen by Operations and Security | recorded or not | recorded | The pause audit of candidate 1 is the only trace of who turned the decline off | Readiness round 6, red-team rival promoted at the cap (Q11); provisional, the owner decides in the decision packet |
+| PDC-26 | red-team | Red-team verdict: the rival (config-only switch, no fourth repo) is promoted; ASM-14 is a kill assumption | A promote rival, B keep the Operations-pause design | A | Same job in 3 repos; the fallback stays if ASM-13, ASM-14, ASM-15 or ASM-16 prove false | Readiness round 6 report |
+| PDC-27 | promote | Promote the rival with R6, R16, V5 and H1 accepted as risks | A promote, B fix first, C stop | A | owner chose B at the cap: promote with the failing rows accepted as risks | Readiness Q11 (the cap), answered by the owner in person |
 
-17 requirements, 5 capabilities.
+18 requirements, 5 capabilities.
 
 **Challenge**
 
@@ -289,16 +291,15 @@ Lifecycle of the order: **create** in (SCP-01, PDC-11); **change** out: a late a
 | MSG-09 | Someone asks for an order that is not theirs | Says the order cannot be shown and to check they are signed in to the account that placed it | REQ-12 |
 | MSG-10 | The decline is switched off, or the switch cannot be read with no value known, and the customer's order is past the limit | Says the restaurant has not answered, the order is not being cancelled automatically right now, they will be told as soon as it is answered, whether they were charged (or that this cannot be confirmed yet), and to contact support if needed; shows no time that has already passed | REQ-14, REQ-17 |
 | MSG-11 | Order placed with money captured or capture unknown, unanswered | Says the restaurant has not answered yet, gives no time, says whether they were charged (or that this cannot be confirmed yet), that they will be told as soon as it answers, and to contact support if needed | REQ-16 |
+| MSG-12 | The switch has been off for 30 minutes, or cannot be read (an alert outside the service) | Tells Operations that the automatic decline is off or the switch cannot be read, since when, how many orders are past the limit, and that they should switch it on or restore the switch; repeats while it lasts | REQ-18 |
 
 ## manifest
 
 ```json
 {
  "id": "INIT-TIF-012",
- "candidate": 2,
- "supersedes": null,
  "read": [
-  "docs/prd/INIT-TIF-012/1.md",
+  "docs/prd/INIT-TIF-012/2.md",
   "docs/outline/INIT-TIF-012.md",
   "config/service-catalog-drivestream-lab.yaml",
   "docs/readiness/INIT-TIF-012/questions.md",
@@ -351,6 +352,112 @@ Lifecycle of the order: **create** in (SCP-01, PDC-11); **change** out: a late a
    "what": "10 min, 95%, 20%, 10% and 5 points suit dinner-time behaviour",
    "effect": "numbers are replaced from the baseline",
    "accepted_by": "product-lead on the owner's behalf"
+  },
+  {
+   "source": "run-readiness",
+   "ref": "R6",
+   "what": "no contract for the service reading the switch kept outside it (REQ-17, DF-4)",
+   "effect": "the contract is written at spec or grounding",
+   "accepted_by": "owner (Q11)"
+  },
+  {
+   "source": "run-readiness",
+   "ref": "R16",
+   "what": "no message to Operations when the switch is off or unreadable, beyond the alert (MSG-12)",
+   "effect": "Operations learn by the Security alert; the wording is settled at spec",
+   "accepted_by": "owner (Q11)"
+  },
+  {
+   "source": "run-readiness",
+   "ref": "V5",
+   "what": "candidate 2 cited candidate 1",
+   "effect": "citations removed from the live PRD",
+   "accepted_by": "owner (Q11)"
+  },
+  {
+   "source": "run-readiness",
+   "ref": "H1",
+   "what": "ASM-14 was marked kills_shape false though refuting it returns to the Operations-pause design",
+   "effect": "treated as a kill assumption (kills_shape true)",
+   "accepted_by": "owner (Q11)"
+  },
+  {
+   "source": "security",
+   "what": "Security Engineer conditions on ASM-14 (MAN-2709) folded into REQ-13, REQ-17, REQ-18 and nfr",
+   "effect": "without the alert the shape falls back to the Operations-pause design"
+  },
+  {
+   "source": "assumption",
+   "ref": "ASM-13",
+   "what": "tablet and console need no change; carried to grounding (MAN-2708)",
+   "effect": "if false the budget is reopened and the owner decides"
+  },
+  {
+   "source": "assumption",
+   "ref": "ASM-03",
+   "what": "a production count of unanswered orders is obtainable",
+   "effect": "the success number stays a guess"
+  },
+  {
+   "source": "assumption",
+   "ref": "ASM-04",
+   "what": "carried to grounding",
+   "effect": "the budget is reopened"
+  },
+  {
+   "source": "assumption",
+   "ref": "ASM-05",
+   "what": "auto-cancel of an already-paid order is handled by a later payments initiative",
+   "effect": "paid orders keep waiting and are counted",
+   "accepted_by": "product-lead on the owner's behalf"
+  },
+  {
+   "source": "assumption",
+   "ref": "ASM-06",
+   "what": "carried to grounding",
+   "effect": "a durable store is needed: reshape against the budget"
+  },
+  {
+   "source": "assumption",
+   "ref": "ASM-07",
+   "what": "carried to grounding",
+   "effect": "no paid orders: the paid-order rule is unused"
+  },
+  {
+   "source": "assumption",
+   "ref": "ASM-10",
+   "what": "support contacts about unanswered orders can be counted",
+   "effect": "the accepted share alone is the guardrail and the PRD says the customer-side number is not measured"
+  },
+  {
+   "source": "assumption",
+   "ref": "ASM-11",
+   "what": "carried to grounding",
+   "effect": "the success measure cannot be counted: reshape"
+  },
+  {
+   "source": "assumption",
+   "ref": "ASM-12",
+   "what": "carried to grounding",
+   "effect": "captured orders keep waiting and are counted (PDC-13)"
+  },
+  {
+   "source": "assumption",
+   "ref": "ASM-13",
+   "what": "carried to grounding",
+   "effect": "tiffin-restaurants or tiffin-console is a repo of this phase and the budget (PDC-24) is reopened; the owner decides: go back to the Operations-pause shape or raise the appetite"
+  },
+  {
+   "source": "assumption",
+   "ref": "ASM-15",
+   "what": "carried to grounding",
+   "effect": "a trusted caller identity must be added: the candidate 1 cost, or a larger appetite; the owner decides"
+  },
+  {
+   "source": "assumption",
+   "ref": "ASM-16",
+   "what": "carried to grounding",
+   "effect": "the switch needs a control of its own or a fourth repo: the budget is reopened and the owner decides"
   }
  ],
  "outline_questions": [
@@ -555,6 +662,14 @@ Lifecycle of the order: **create** in (SCP-01, PDC-11); **change** out: a late a
     "journeys": [
      "JRN-05"
     ]
+   },
+   {
+    "id": "REQ-18",
+    "cap": "CAP-05",
+    "evidence": "live",
+    "journeys": [
+     "JRN-05"
+    ]
    }
   ],
   "journeys": [
@@ -655,6 +770,11 @@ Lifecycle of the order: **create** in (SCP-01, PDC-11); **change** out: a late a
     "id": "MSG-11",
     "req": "REQ-16",
     "text": "says the restaurant has not answered yet, gives no time, says whether they were charged or that it cannot be confirmed yet, that they will be told as soon as it answers, and to contact support if needed"
+   },
+   {
+    "id": "MSG-12",
+    "req": "REQ-18",
+    "text": "tells Operations the automatic decline is off or the switch cannot be read, since when, how many orders are past the limit, and to switch it on or restore the switch; repeats while it lasts"
    }
   ]
  },
@@ -941,7 +1061,8 @@ Lifecycle of the order: **create** in (SCP-01, PDC-11); **change** out: a late a
     "who": "release-and-ops-lead",
     "stage": "prd-gate"
    },
-   "status": "open"
+   "status": "overridden",
+   "status_note": "Overridden: the Release & Ops Lead had no production data and committed to an extract within 2 working days of read access (MAN-2682); the default holds meanwhile. The owner confirms in the decision packet."
   },
   {
    "id": "ASM-04",
@@ -956,7 +1077,9 @@ Lifecycle of the order: **create** in (SCP-01, PDC-11); **change** out: a late a
     "who": "tech-lead",
     "stage": "grounding"
    },
-   "status": "open"
+   "status": "carried",
+   "status_note": "Carried to grounding with the Tech Lead, first check, ASM-13, ASM-15 and ASM-16 read in one pass (MAN-2708)",
+   "if_false": "the budget is reopened"
   },
   {
    "id": "ASM-05",
@@ -969,9 +1092,11 @@ Lifecycle of the order: **create** in (SCP-01, PDC-11); **change** out: a late a
    "default_if_false": "paid orders keep waiting (PDC-13)",
    "confirm_by": {
     "who": "product-manager",
-    "stage": "prd-gate"
+    "stage": "release"
    },
-   "status": "open"
+   "status": "accepted-risk",
+   "status_note": "Accepted risk settled at release: paid orders keep waiting (PDC-13) until a payments initiative gives a refund path.",
+   "shown_false_by": "captured orders exceed 20 in 100 orders placed in any week of the first 4 weeks, with no refund path planned"
   },
   {
    "id": "ASM-06",
@@ -986,7 +1111,9 @@ Lifecycle of the order: **create** in (SCP-01, PDC-11); **change** out: a late a
     "who": "tech-lead",
     "stage": "grounding"
    },
-   "status": "open"
+   "status": "carried",
+   "status_note": "Carried to grounding with the Tech Lead, first check, ASM-13, ASM-15 and ASM-16 read in one pass (MAN-2708)",
+   "if_false": "a durable store is needed: reshape against the budget"
   },
   {
    "id": "ASM-07",
@@ -998,10 +1125,12 @@ Lifecycle of the order: **create** in (SCP-01, PDC-11); **change** out: a late a
    ],
    "default_if_false": "no paid orders: the paid-order rule is unused",
    "confirm_by": {
-    "who": "release-and-ops-lead",
-    "stage": "prd-gate"
+    "who": "tech-lead",
+    "stage": "grounding"
    },
-   "status": "open"
+   "status": "carried",
+   "status_note": "Carried to grounding with the Tech Lead, from the charge and refund code of the customer app and the order service (the Release & Ops Lead found none in tiffin-orders and had no production data, MAN-2682)",
+   "if_false": "no paid orders: the paid-order rule is unused"
   },
   {
    "id": "ASM-08",
@@ -1050,7 +1179,8 @@ Lifecycle of the order: **create** in (SCP-01, PDC-11); **change** out: a late a
     "who": "release-and-ops-lead",
     "stage": "prd-gate"
    },
-   "status": "open"
+   "status": "overridden",
+   "status_note": "Overridden: the Release & Ops Lead had no production data and committed to an extract within 2 working days of read access (MAN-2682); the default holds meanwhile. The owner confirms in the decision packet."
   },
   {
    "id": "ASM-11",
@@ -1065,7 +1195,9 @@ Lifecycle of the order: **create** in (SCP-01, PDC-11); **change** out: a late a
     "who": "tech-lead",
     "stage": "grounding"
    },
-   "status": "open"
+   "status": "carried",
+   "status_note": "Carried to grounding with the Tech Lead, first check, ASM-13, ASM-15 and ASM-16 read in one pass (MAN-2708)",
+   "if_false": "the success measure cannot be counted: reshape"
   },
   {
    "id": "ASM-12",
@@ -1076,10 +1208,12 @@ Lifecycle of the order: **create** in (SCP-01, PDC-11); **change** out: a late a
    ],
    "default_if_false": "captured orders keep waiting and are counted (PDC-13)",
    "confirm_by": {
-    "who": "release-and-ops-lead",
-    "stage": "prd-gate"
+    "who": "tech-lead",
+    "stage": "grounding"
    },
-   "status": "open"
+   "status": "carried",
+   "status_note": "Carried to grounding with the Tech Lead, from the charge and refund code of the customer app and the order service (the Release & Ops Lead found none in tiffin-orders and had no production data, MAN-2682)",
+   "if_false": "captured orders keep waiting and are counted (PDC-13)"
   },
   {
    "id": "ASM-13",
@@ -1094,21 +1228,26 @@ Lifecycle of the order: **create** in (SCP-01, PDC-11); **change** out: a late a
     "who": "tech-lead",
     "stage": "grounding"
    },
-   "status": "open"
+   "status": "carried",
+   "status_note": "Carried to grounding with the Tech Lead, first check, ASM-13, ASM-15 and ASM-16 read in one pass (MAN-2708)",
+   "if_false": "tiffin-restaurants or tiffin-console is a repo of this phase and the budget (PDC-24) is reopened; the owner decides: go back to the Operations-pause shape or raise the appetite"
   },
   {
    "id": "ASM-14",
-   "evidence": "none",
-   "kills_shape": false,
+   "evidence": "observed",
+   "kills_shape": true,
    "dependent_reqs": [
-    "REQ-13"
+    "REQ-13",
+    "REQ-17",
+    "REQ-18"
    ],
-   "default_if_false": "access to the switch is redefined with the Security Engineer; a required named role, record or alert inside the service brings back the Operations-pause design",
+   "default_if_false": "the Operations-pause design (4 repos): the owner decides",
    "confirm_by": {
     "who": "security-engineer",
     "stage": "prd-gate"
    },
-   "status": "open"
+   "status": "confirmed",
+   "status_note": "Confirmed with conditions by the Security Engineer (MAN-2709): small named access group; change record the changer cannot edit, retention confirmed; alert outside the service to Operations after 30 minutes off, repeating; unreadable switch raises the same alert; no second approver; one named owner with a quarterly review. Without the alert the shape falls back to the Operations-pause design."
   },
   {
    "id": "ASM-15",
@@ -1122,7 +1261,9 @@ Lifecycle of the order: **create** in (SCP-01, PDC-11); **change** out: a late a
     "who": "tech-lead",
     "stage": "grounding"
    },
-   "status": "open"
+   "status": "carried",
+   "status_note": "Carried to grounding with the Tech Lead, first check, ASM-13, ASM-15 and ASM-16 read in one pass (MAN-2708)",
+   "if_false": "a trusted caller identity must be added: the candidate 1 cost, or a larger appetite; the owner decides"
   },
   {
    "id": "ASM-16",
@@ -1130,14 +1271,17 @@ Lifecycle of the order: **create** in (SCP-01, PDC-11); **change** out: a late a
    "kills_shape": true,
    "dependent_reqs": [
     "REQ-13",
-    "REQ-17"
+    "REQ-17",
+    "REQ-18"
    ],
    "default_if_false": "the switch needs a control of its own or a fourth repo: the budget is reopened and the owner decides",
    "confirm_by": {
     "who": "tech-lead",
     "stage": "grounding"
    },
-   "status": "open"
+   "status": "carried",
+   "status_note": "Carried to grounding with the Tech Lead, first check, ASM-13, ASM-15 and ASM-16 read in one pass (MAN-2708); the Platform Engineer checks the alert and access within ASM-16",
+   "if_false": "the switch needs a control of its own or a fourth repo: the budget is reopened and the owner decides"
   }
  ],
  "decisions": [
@@ -1267,27 +1411,44 @@ Lifecycle of the order: **create** in (SCP-01, PDC-11); **change** out: a late a
   {
    "id": "PDC-21",
    "kind": "assumption",
-   "source_stage": "red-team"
+   "source_stage": "readiness",
+   "q": "Q11"
   },
   {
    "id": "PDC-22",
    "kind": "assumption",
-   "source_stage": "red-team"
+   "source_stage": "readiness",
+   "q": "Q11"
   },
   {
    "id": "PDC-23",
    "kind": "scope-change",
-   "source_stage": "red-team"
+   "source_stage": "readiness",
+   "q": "Q11"
   },
   {
    "id": "PDC-24",
    "kind": "budget",
-   "source_stage": "red-team"
+   "source_stage": "readiness",
+   "q": "Q11"
   },
   {
    "id": "PDC-25",
    "kind": "data-flow",
-   "source_stage": "red-team"
+   "source_stage": "readiness",
+   "q": "Q11"
+  },
+  {
+   "id": "PDC-26",
+   "kind": "scope-change",
+   "source_stage": "promote",
+   "q": "Q11"
+  },
+  {
+   "id": "PDC-27",
+   "kind": "promote",
+   "source_stage": "promote",
+   "q": "Q11"
   }
  ],
  "challenge": {
@@ -1304,32 +1465,25 @@ Lifecycle of the order: **create** in (SCP-01, PDC-11); **change** out: a late a
   "C11": "asked",
   "C12": "asked"
  },
- "promote": null,
+ "promote": {
+  "q": "Q11",
+  "chosen_n": 2,
+  "readiness_recommended": 2,
+  "why": "owner chose B at the cap: promote candidate 2 with its failing rows accepted as risks (Q11)",
+  "answers": []
+ },
  "handoff": {
   "stage": "write-prd",
-  "outcome": "pass"
- },
- "reopens": [
-  {
-   "ref": "ASM-14",
-   "why": "the confirmed Operations role, record and 30-minute alert belonged to the in-service pause control; the config-only switch needs the Security Engineer's answer again"
-  },
-  {
-   "ref": "PDC-02",
-   "why": "the budget is 3 repos, not 4: tiffin-restaurants is dropped"
-  },
-  {
-   "ref": "PDC-18",
-   "why": "ASM-13 is narrowed (no pause control)"
-  },
-  {
-   "ref": "PDC-19",
-   "why": "the confirmed design (named role, alert) is not this shape"
-  },
-  {
-   "ref": "PDC-20",
-   "why": "the owner's named fallback, a config-only control outside the service, is this shape"
+  "outcome": "promoted",
+  "forge": {
+   "title": "prd: INIT-TIF-012",
+   "body-from": "docs/prd/INIT-TIF-012.md",
+   "includable": [
+    "docs/prd/INIT-TIF-012.md",
+    "docs/readiness/INIT-TIF-012/report.md",
+    "docs/readiness/INIT-TIF-012/questions.md"
+   ]
   }
- ]
+ }
 }
 ```
