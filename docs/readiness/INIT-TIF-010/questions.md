@@ -369,3 +369,72 @@ on-behalf-of: 0xbeefdead
 - answered-by: owner
 - round: 5
 - applies-to: 2
+
+## Q16 — Round 6 (the one extension) is used up: accept, upstream or stop? · round 6, 1 of 1
+
+- question: Round 6 is used up and one should-fix remains (V5): accept, go upstream or stop?
+- scenario: Candidate 2 as revised for Q15 fixes the time-left contradiction (requirement REQ-24, requirement REQ-25, message MSG-01, journey JRN-05, journey JRN-09) and the D3 retention wording (requirement REQ-11, product decision PDC-23). The status notes of assumption ASM-13, assumption ASM-18 and assumption ASM-19 and the prose cells of ASM-13 and ASM-18 still cite "readiness (Q4, Tech Lead)", a paper deleted at the PRD gate. No requirement, message or number is affected. Q15 used the one extension.
+- example: Accepted risk V5 (should-fix): the notes of ASM-13, ASM-18 and ASM-19 cite "readiness (Q4, Tech Lead)", a paper deleted at the PRD gate. No requirement or message is affected. Cleared when promote words them as "Refuted by the Tech Lead from tiffin-orders/app/store.py (product decision PDC-05)".
+- recommendation: A — Only a should-fix is left and the findings fall every round (round 5: two critical and one should-fix; round 6: one should-fix). No cause lies upstream.
+- rests-on: the only failing row is V5, should-fix [observed: docs/prd/INIT-TIF-010/2.md ASM-13, ASM-18, ASM-19]; no second extension is allowed [observed: Q15 used it]
+- options:
+
+| option | text | pros | cons |
+|---|---|---|---|
+| **A** | Accept (recommended) | Promote candidate 2 with V5 recorded as an accepted risk; promote rewords the citations. | - |
+| **B** | Upstream | Reshape the outline; discards 6 rounds and Q1 to Q15. | - |
+| **C** | Stop | End the loop with the reason. | - |
+
+- raiser: product-manager
+- blocks: true
+- kind: prd-escalation
+- answer: A
+- answered-by: owner
+- round: 6
+- applies-to: 2
+
+## Q17 — Count calls to support about an unanswered order? (open question OPQ-02) · round 6, 2 of 2
+
+- question: Does this phase add a count of calls to support about an unanswered order, or keep the success measure as it is?
+- scenario: Success is counted from what the orders service records of customers (their early cancels), not from calls to support. No call log exists today (assumption assumption ASM-12). Open question open question OPQ-02 asks whether to add a call count per dinner service; it is also the fallback success number if the wave 1 baseline of customer cancels is near zero (decisions product decision PDC-20 and product decision PDC-22). Non-blocking, default A.
+- example: Success is counted from customer cancels the orders service records. No call count is added in this phase. If the wave 1 baseline is too small to show a drop, the Product Lead sets the "too small" line and proposes a replacement measure then; a call count would be a later initiative that needs a call log first.
+- recommendation: A — It is the default and no call log exists; the wave 1 baseline produces the first counts, while B and C add cost before any count exists.
+- rests-on: no call log exists today [none: ASM-12]; the wave 1 report gives early customer cancels [observed: docs/prd/INIT-TIF-010/2.md requirement REQ-09]
+- options:
+
+| option | text | pros | cons |
+|---|---|---|---|
+| **A** | Keep the measure as it is (recommended) | OPQ-02 closes; if the baseline is too small, the Product Lead proposes a replacement then. | - |
+| **B** | Add the call count once a log exists | A later initiative adds the log; outside this phase. | - |
+| **C** | Hold the PRD until counts exist | Blocks the release on data nobody has. | - |
+
+- raiser: product-manager
+- blocks: true
+- kind: prd-escalation
+- answer: A
+- answered-by: owner
+- round: 6
+- applies-to: 2
+
+## Q18 — Which candidate do you promote? · round 6, 3 of 3
+
+- question: Which candidate do you promote: candidate 2, candidate 1, or neither (revise)?
+- scenario: Candidate 2 is handover yes with one accepted should-fix (V5, Q16). Candidate 1 is handover no (fails R1, R4, R8, R12, R15, R17, R18). Promote is the PM's decision; the promote step executes it.
+- example: Candidate 2 is promoted. V5 is cleared by rewording the refuted-assumption notes; open question OPQ-02 closes with the measure unchanged.
+- recommendation: A — It is the only candidate with handover yes, and its one should-fix is accepted at Q16.
+- rests-on: candidate 2 has zero material FAILs and zero critical [observed: round 6 scoring]; candidate 1 fails seven material rows [observed: docs/readiness/INIT-TIF-010/report.md]
+- options:
+
+| option | text | pros | cons |
+|---|---|---|---|
+| **A** | Candidate 2 (recommended) | Durable store then deadline; 3 repos, 2 waves. | - |
+| **B** | Candidate 1 | Handover no with material fails; not promotable. | - |
+| **C** | Neither: revise | Another revise; needs a fresh escalation. | - |
+
+- raiser: product-manager
+- blocks: true
+- kind: prd-escalation
+- answer: A
+- answered-by: owner
+- round: 6
+- applies-to: 1, 2

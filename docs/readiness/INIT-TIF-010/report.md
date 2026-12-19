@@ -18,38 +18,38 @@ contributors: [mandate-test-2[bot]]
 
 ## impact
 
-Round 5 judged candidate 2 as revised for round 4 (Q13, Q14). Both round 4 failures are fixed: the tablet's list is its own flow D3 under PDC-23, and REQ-39 clears only orders that have waited N minutes. Judging the fix turned up one remaining gap: REQ-24, MSG-01 and JRN-05 step 1 tell every waiting order N minutes, but an order already waiting at switch-on (PDC-24) is cancelled sooner, and REQ-25 covers only orders placed after the switch-on. That is V4 and V3, critical. Round 5 is the cap, so Q15 (escalation) was asked; the owner chose extend once. Handover is no; the next step is `revise` of candidate 2, then a sixth and last round. ASM-25 stays a kill assumption open for the Product Lead (PDC-18).
+Round 6 judged candidate 2 as revised for Q15. The time-left contradiction is fixed: REQ-24, REQ-25, MSG-01, JRN-05, JRN-09 and the CAP-02 and CAP-04 bound agree (N, or N minus W for an order that had waited W minutes at switch-on). The D3 retention reads "24 hours or until the end of the service day, whichever comes first" everywhere. One should-fix remains: V5, the notes of ASM-13, ASM-18 and ASM-19 and two prose cells still cite "readiness (Q4, Tech Lead)". Round 6 was the one extension, so Q16 (escalation) was asked; the owner answered accept. ASM-25 stays a kill assumption open for the Product Lead (PDC-18).
 
 ## grounding
 
-Catalogue seams only: the customer app, the restaurants service (tablet) and the orders service; the support console is not changed (PDC-11). No as-built mapping is done here; that is grounding after the PRD gate. ASM-35 gains a check at grounding: the orders service can tell how long an order has waited at switch-on (Tech Lead).
+Catalogue seams only: the customer app, the restaurants service (tablet) and the orders service; the support console is not changed (PDC-11). No as-built mapping is done here. ASM-35 is carried to grounding with the Tech Lead.
 
 ## questions
 
-One question in round 5, answered by the owner:
+One question in round 6, answered by the owner in person:
 
-- Q15 (prd-escalation): extend once. One more write-prd revise folding: the time left in MSG-01 and REQ-24 for an order already waiting at switch-on; REQ-25 and JRN-05 step 1 covering orders placed before the switch-on that have waited less than N minutes; the D3 retention "whichever comes first"; the prose citations of readiness; the ASM-35 origin label. Then a sixth readiness round; no second extension.
+- Q16 (prd-escalation): accept. Candidate 2 is promoted with V5 (should-fix) recorded as an accepted risk; promote rewords the three notes and two cells to cite the code path or PDC-05.
 
 ## eval
 
-Candidate 2, scored blind. Material FAILs: 0. Critical: 2 (V3, V4). Should-fix: 1 (V5). Lint: `prd_lint.py` passes. Handover: **no**. R7b, R12, R15 and H1 PASS.
+Candidate 2, scored blind. Material FAILs: 0. Critical: 0. Should-fix: 1 (V5). Lint: `prd_lint.py` passes. Handover: **yes** (V5 is should-fix, not material; the owner accepted it as a known risk at Q16). V3, V4, R7b, R12, R15 and H1 PASS.
 
 | Row | Verdict | Quote |
 |---|---|---|
-| V3 | FAIL (critical) | REQ-24 "N minutes" and MSG-01 "about {N} minutes" vs PDC-24 remaining time |
-| V4 | FAIL (critical) | REQ-25 "placed after the switch-on" and JRN-05 vs PDC-24 |
-| V5 | FAIL (should-fix) | "(readiness Q1)" in Later |
-| H1, R7b, R12, R15 | PASS | PDC-23 / D3; REQ-39; PDC-22 |
+| V3 | PASS | REQ-24 "about N minus W minutes for an order that had already waited W minutes" |
+| V4 | PASS | REQ-25 "whenever it was placed (before or after the switch-on)" agrees with PDC-24 |
+| V5 | FAIL (should-fix, accepted at Q16) | ASM-13 "refuted at readiness"; status_note "(Q4, Tech Lead...)" |
+| H1, R7b | PASS | PDC-23 / D3 retention "whichever comes first" |
 | all other rows | PASS or N/A | see the manifest |
 
-Candidate 1 is unchanged and keeps its handover no. Recommendation: `revise` of candidate 2; reasons are numbered in the manifest.
+Candidate 1 is unchanged and keeps its handover no. Recommendation: `promote` candidate 2; reasons are numbered in the manifest. Before the promote question, the open OPQ and assumptions are put to the PM (Promote question, step 0).
 
 ## manifest
 
 ```json
 {
  "id": "INIT-TIF-010",
- "round": 5,
+ "round": 6,
  "history": [
   {
    "round": 1,
@@ -93,13 +93,29 @@ Candidate 1 is unchanged and keeps its handover no. Recommendation: `revise` of 
     "V4",
     "H1"
    ]
+  },
+  {
+   "round": 5,
+   "action": "revise",
+   "failed": [
+    "V3",
+    "V4",
+    "V5"
+   ],
+   "choice": "extend",
+   "extra_rounds": 1
   }
  ],
  "escalation": {
-  "q": "Q15",
-  "choice": "extend",
-  "why": "Extend once: one more write-prd revise folding the wording, then a sixth readiness round.",
-  "extra_rounds": 1
+  "q": "Q16",
+  "choice": "accept",
+  "why": "Owner accepted: promote candidate 2 with V5 recorded as an accepted risk; only a should-fix is left and the count fell every round. V5 is should-fix, not material, so handover is yes; the owner's answer records it as a known risk.",
+  "accepted": [
+   {
+    "row": "V5",
+    "risk": "The notes of ASM-13, ASM-18 and ASM-19 and the prose cells of ASM-13 and ASM-18 cite 'readiness (Q4, Tech Lead)', a paper deleted at the PRD gate; no requirement, message or number is affected; promote rewords them as 'Refuted by the Tech Lead from tiffin-orders/app/store.py (PDC-05)'."
+   }
+  ]
  },
  "read": [
   "docs/prd/INIT-TIF-010/1.md",
@@ -299,7 +315,7 @@ Candidate 1 is unchanged and keeps its handover no. Recommendation: `revise` of 
   },
   {
    "n": 2,
-   "handover": "no",
+   "handover": "yes",
    "rows": {
     "R1": {
      "verdict": "PASS",
@@ -338,7 +354,7 @@ Candidate 1 is unchanged and keeps its handover no. Recommendation: `revise` of 
     "R7b": {
      "verdict": "PASS",
      "material": true,
-     "quote": "Data flow D3 (PDC-23): ... Visible to that restaurant's staff only ... cleared on logout and when the tablet is deregistered or reset ... Basis: contract"
+     "quote": "Data flow D3 (PDC-23): ... kept for 24 hours or until the end of the service day, whichever comes first; cleared on logout and when the tablet is deregistered or reset ... Basis: contract"
     },
     "R8": {
      "verdict": "PASS",
@@ -397,19 +413,19 @@ Candidate 1 is unchanged and keeps its handover no. Recommendation: `revise` of 
      "severity": "none"
     },
     "V3": {
-     "verdict": "FAIL",
-     "severity": "critical",
-     "quote": "REQ-24: \"The customer sees that the restaurant has N minutes to answer\"; MSG-01: \"They have about {N} minutes\" - untrue for an order that had waited W minutes at switch-on (REQ-39, PDC-24), which is cancelled after N minus W"
+     "verdict": "PASS",
+     "severity": "none",
+     "quote": "REQ-24: \"about N minutes for an order placed after the switch-on, about N minus W minutes for an order that had already waited W minutes (W under N)\"; MSG-01 {time left} is N or N minus W"
     },
     "V4": {
-     "verdict": "FAIL",
-     "severity": "critical",
-     "quote": "REQ-24 and JRN-05 step 1 (\"sees waiting with N minutes\") vs PDC-24 (\"an order placed less than N minutes earlier follows the normal deadline (REQ-25) from its own placed_at\"); REQ-25 covers only \"An order placed after the switch-on\""
+     "verdict": "PASS",
+     "severity": "none",
+     "quote": "REQ-25: \"An order, whenever it was placed (before or after the switch-on), has waited N minutes (10) from placed_at\" agrees with PDC-24, REQ-39 and JRN-05 step 1"
     },
     "V5": {
      "verdict": "FAIL",
      "severity": "should-fix",
-     "quote": "non-goals Later: \"cut from this phase by the owner's delegate (readiness Q1)\"; problem: \"(readiness, Tech Lead on tiffin-orders/app/store.py)\" - readiness papers are deleted at the PRD gate"
+     "quote": "ASM-13 \"Closed: refuted at readiness\"; manifest status_note \"Refuted at readiness (Q4, Tech Lead, tiffin-orders/app/store.py...)\" (ASM-13, ASM-18, ASM-19) - readiness papers are deleted at the PRD gate"
     },
     "V6": {
      "verdict": "N/A",
@@ -419,7 +435,7 @@ Candidate 1 is unchanged and keeps its handover no. Recommendation: `revise` of 
     "H1": {
      "verdict": "PASS",
      "severity": "none",
-     "quote": "data_flows entry 2 decision PDC-23 (data-flow, readiness Q13): \"Data flow D3 (PDC-23): the last list of waiting orders the tablet read\"; D1 \"the events flow D2 is rejected\""
+     "quote": "data_flows entry 2 decision PDC-23: \"Data flow D3 (PDC-23)\" retention \"24 hours or until the end of the service day, whichever comes first\" agrees with REQ-11 and nfr Privacy"
     }
    },
    "adjacent_checks": [],
@@ -450,7 +466,7 @@ Candidate 1 is unchanged and keeps its handover no. Recommendation: `revise` of 
      "to": "client-storage",
      "holds": true,
      "prose_id": "PDC-23",
-     "quote": "PDC-23: The tablet keeps a copy of the last list of waiting orders it read, as its own data flow D3 (not PDC-07's rejected events flow D2)"
+     "quote": "PDC-23: kept for 24 hours or until the end of the service day, whichever comes first"
     }
    ],
    "input_checks": [],
@@ -501,26 +517,31 @@ Candidate 1 is unchanged and keeps its handover no. Recommendation: `revise` of 
   }
  },
  "recommend": {
-  "action": "revise",
+  "action": "promote",
   "n": 2,
   "reasons": [
    {
     "id": "1",
-    "text": "candidate 2 V4 and V3 fail: REQ-24, MSG-01 and JRN-05 step 1 tell every waiting order N minutes while PDC-24 leaves an order placed less than N minutes before switch-on to its remaining time, and REQ-25 covers only orders placed after the switch-on; Q15 (owner) chose extend once",
+    "text": "candidate 2 is the only candidate with a fixed V3 and V4 (REQ-24, REQ-25, MSG-01, JRN-05); candidate 1 fails R1, R4, R8, R12, R15, R17, R18",
     "candidate": 2
    },
    {
     "id": "2",
-    "text": "candidate 2 V5 should-fix: REQ and non-goals prose cite readiness Q1 and 'readiness, Tech Lead', papers deleted at the prd gate; also ASM-35 carries from_outline though raised at readiness, and the D3 retention 'at most 24 hours or to the end of the service day' (REQ-11, PDC-23) needs 'whichever comes first'",
+    "text": "candidate 2 has one should-fix left, V5 (ASM-13, ASM-18, ASM-19 notes), accepted by the owner at Q16 and cleared by rewording at promote",
     "candidate": 2
    }
   ]
  },
- "promote_decision": null,
+ "promote_decision": {
+  "q": "Q18",
+  "chosen_n": 2,
+  "why": "i look at it and i like that candidate",
+  "answers": []
+ },
  "red_team_skip": null,
  "handoff": {
   "stage": "run-readiness",
-  "outcome": "findings"
+  "outcome": "pass"
  },
  "sources": [
   {
@@ -555,6 +576,22 @@ Candidate 1 is unchanged and keeps its handover no. Recommendation: `revise` of 
    "source": "outline",
    "what": "the outline is committed on the initiative branch and not signed",
    "effect": "its answers are carried as they stand"
+  }
+ ],
+ "folds": [
+  {
+   "q": "Q17",
+   "option": "A",
+   "change": "Keep the success measure as it is: no call count in this phase; OPQ-02 closes; the success-number fallback no longer points at a call count, the Product Lead sets the 'too small' line and proposes a replacement then",
+   "targets": [
+    "OPQ-02",
+    "PDC-20",
+    "PDC-22"
+   ],
+   "closes": [
+    "OPQ-02"
+   ],
+   "new": []
   }
  ]
 }
