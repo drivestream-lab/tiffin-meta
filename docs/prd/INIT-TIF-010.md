@@ -1,6 +1,5 @@
 ---
 id: INIT-TIF-010
-candidate: 2
 supersedes: null
 contract-version: 3
 skill: write-prd
@@ -51,7 +50,7 @@ No dated trigger (PDC-02). The pressure is the daily dinner peak, when support c
 
 Counted thing: orders placed at dinner service (17:00 to 22:00), counted from what the customers did to them, as the orders service records it. Wave 1 produces the baseline over its first 2 weeks: the share of orders no restaurant answered 10 minutes after they were placed, the share answered by a restaurant, the share the customer cancelled while still waiting within 10 minutes of placed_at and the share cancelled while still waiting at any time, the wait per order, the most orders passing 10 minutes in one minute, and every order still found after a restart (REQ-02, REQ-09).
 
-Wave 2 success (PDC-22): the share of dinner-service orders that the customer cancels within 10 minutes of placed_at while the order is still waiting is at least one third lower than the same share in the wave 1 baseline, over the first 2 weeks after wave 2. Both periods are counted over the same first 10 minutes, so the deadline cannot make the number true by itself: it cannot cancel an order before minute 10. The window stays 10 minutes even if Release & Ops change N; if N goes below 10 the window is at most N and the wave 1 baseline is re-cut to the same window. Orders cleared at switch-on are left out (REQ-39). The owner is told what this does and does not show: it measures only early cancels, so a customer who would have cancelled at minute 12 or 90 in wave 1 is not counted in either period. This is a customer's own action: customers who still give up early show the job was not done. Two conditions: (1) the one third is a guess until wave 1 gives the baseline; if the baseline is near zero or too small to show a drop, the Product Lead sets the "too small" line once the baseline is in, and the success number falls back to OPQ-02 (the support call count, which needs a call log, ASM-12); (2) a fall in customer cancels counts as success only while the no_answer share stays under the 15% kill line and the accepted share stays inside its guardrail. The wave 1 report (REQ-09) gives the customer-cancel share both within 10 minutes and as any cancel while waiting.
+Wave 2 success (PDC-22): the share of dinner-service orders that the customer cancels within 10 minutes of placed_at while the order is still waiting is at least one third lower than the same share in the wave 1 baseline, over the first 2 weeks after wave 2. Both periods are counted over the same first 10 minutes, so the deadline cannot make the number true by itself: it cannot cancel an order before minute 10. The window stays 10 minutes even if Release & Ops change N; if N goes below 10 the window is at most N and the wave 1 baseline is re-cut to the same window. Orders cleared at switch-on are left out (REQ-39). The owner is told what this does and does not show: it measures only early cancels, so a customer who would have cancelled at minute 12 or 90 in wave 1 is not counted in either period. This is a customer's own action: customers who still give up early show the job was not done. Two conditions: (1) the one third is a guess until wave 1 gives the baseline; if the baseline is near zero or too small to show a drop, the Product Lead sets the "too small" line once the baseline is in, and proposes a replacement measure then; no call count is added in this phase (PDC-26), because no call log exists (ASM-12); (2) a fall in customer cancels counts as success only while the no_answer share stays under the 15% kill line and the accepted share stays inside its guardrail. The wave 1 report (REQ-09) gives the customer-cancel share both within 10 minutes and as any cancel while waiting.
 
 The 11-minute promise is the product's own guarantee and is kept as a guardrail: while the orders service is up, every new order reaches accepted, declined or no_answer within 11 minutes of placed_at (N of 10 minutes plus the sweep of up to 1 minute, PDC-13), over the first 2 weeks after wave 2. Outage minutes are reported, not hidden, and an order that waited through an outage is counted separately: it is cancelled within 1 minute of the service being back (REQ-26). Orders cleared at switch-on are reported separately as legacy backlog and are not part of this guardrail or of the no_answer share (REQ-39). Also reported are the share answered by a restaurant before the deadline and the share of no_answer. The count lands in pm-notes.
 
@@ -261,13 +260,13 @@ Events stay as they are: they do not carry the reason or times (PDC-07). The sup
 | ASM-10 | restaurants answer within 10 minutes often enough that a 15% kill line is a real test | assumed | REQ-25 | The kill line is too loose or too tight | Product Manager, release | accepted-risk |
 | ASM-11 | 10 minutes is acceptable to restaurants and customers | assumed | REQ-25, REQ-31 | N changes and the thresholds are restated | Release & Ops Lead, prd-gate | open |
 | ASM-12 | no counts or call logs exist today | none | REQ-09 | A baseline can be pulled from them | Product Manager, prd-gate | open |
-| ASM-13 | the production store keeps timer state across restarts | observed | none | Closed: refuted at readiness; orders and their time live only in process memory, so wave 1 makes the store durable (PDC-05) | Tech Lead | refuted |
+| ASM-13 | the production store keeps timer state across restarts | observed | none | Closed: refuted by the Tech Lead from tiffin-orders/app/store.py (PDC-05); orders and their time live only in process memory, so wave 1 makes the store durable (PDC-05) | Tech Lead | refuted |
 | ASM-14 | N (about 10 minutes) can be set with the Release & Ops Lead | none | REQ-25, REQ-31 | The PM must set N without ops | Release & Ops Lead, prd-gate | open |
 | ASM-15 | a missed sweep is caught by the next sweep | none | REQ-26, REQ-28 | Orders can stay waiting; the kill line fires | Tech Lead, grounding | carried |
 | ASM-16 | no other event consumers exist | none | REQ-10 | Another consumer must be checked | Tech Lead, grounding | carried |
 | ASM-17 | N is not agreed with ops | none | REQ-25 | As ASM-14 | Release & Ops Lead, prd-gate | open |
-| ASM-18 | timer state survives a restart | observed | none | Closed: refuted with ASM-13 | Tech Lead | refuted |
-| ASM-19 | a timer survives a restart so every order is answered | observed | none | Closed: refuted with ASM-13; this was the kill assumption of the earlier shape | Tech Lead | refuted |
+| ASM-18 | timer state survives a restart | observed | none | Closed: refuted by the Tech Lead from tiffin-orders/app/store.py, as ASM-13 (PDC-05) | Tech Lead | refuted |
+| ASM-19 | a timer survives a restart so every order is answered | observed | none | Closed: refuted by the Tech Lead from tiffin-orders/app/store.py, as ASM-13 (PDC-05); this was the kill assumption of the earlier shape | Tech Lead | refuted |
 | ASM-20 | the customer-facing wording is acceptable | none | MSG-01 to MSG-04 | The PRD follows Legal's wording | Legal Adviser, prd-gate | open |
 | ASM-21 | the existing cancel path behaves the same for a paid order cancelled as no_answer | none | REQ-34 | Legal or the Tech Lead finds money is not handled; the PRD says what happens to it or the shape waits | Legal Adviser, prd-gate | open |
 | ASM-22 | a customer who has the app open sees a change within 30 seconds | assumed | REQ-13, REQ-14 | The number is changed | Tech Lead, grounding | carried |
@@ -310,11 +309,14 @@ Kill assumptions: ASM-01 (accepted as a risk, settled by the wave 1 baseline) an
 | PDC-17 | The wave 2 gate: release wave 2 only if 10% or more of dinner-service orders were unanswered by a restaurant 10 minutes after they were placed, over the 2-week baseline | A 10% or more; B 20% or more; C 5% or more | A | High enough that a real share of customers is waiting, low enough that a small count does not hold wave 2 back, and below the 15% kill line; above 15% ASM-10 or N is revisited before release; MSG-11 promises no time. Both numbers are guesses until wave 1 reports | Readiness, "The number that gates wave 2" (Q8), answered by the Product Lead acting for the owner |
 | PDC-18 | ASM-25 (a persistent store for orders) stays open: the Product Lead brings the hosting owner's answer before the gate; wave 1 does not start until then; if none, reshape or a store initiative | A confirmed; B refuted; C open | C | A kill assumption is not accepted or refuted without a check; nobody in the team can see production hosting | Readiness, "How do we close ASM-25" (Q9) |
 | PDC-19 | ASM-27, ASM-28 (Release & Ops) and ASM-30, ASM-32, ASM-34 (Legal) stay open for the decision packet; the closes under PDC-14 and PDC-15 stand | A open for the packet; B ask now; C accept as risks | A | Only those parties can settle them; Legal answers ASM-34 before wave 1 stores customer data and ASM-30, ASM-32 before wave 2 is released | Readiness, "How do we close the assumptions only outside parties can settle" (Q10) |
-| PDC-20 | Wave 2 success is the share of dinner-service orders the customer cancels while still waiting, at least one third below the wave 1 baseline, over the first 2 weeks after wave 2; the 11-minute promise is a guardrail; a near-zero or too-small baseline falls back to OPQ-02 and a drop counts only while no_answer is under 15% and the accepted share is inside its guardrail. Replaced by PDC-22, which counts only the first 10 minutes | A customer cancels one third lower, 11 minutes a guardrail; B restaurant answers at least the baseline; C 11 minutes as success | A | A customer's own action can make it fail, from data REQ-09 already reports; it replaces the success threshold of PDC-09, whose 11-minute figure counted what the product did | Readiness, "Wave 2 success" (Q7) |
+| PDC-20 | Wave 2 success is the share of dinner-service orders the customer cancels while still waiting, at least one third below the wave 1 baseline, over the first 2 weeks after wave 2; the 11-minute promise is a guardrail; a near-zero or too-small baseline is for the Product Lead to judge, who proposes a replacement measure then (no call count, PDC-26), and a drop counts only while no_answer is under 15% and the accepted share is inside its guardrail. Replaced by PDC-22, which counts only the first 10 minutes | A customer cancels one third lower, 11 minutes a guardrail; B restaurant answers at least the baseline; C 11 minutes as success | A | A customer's own action can make it fail, from data REQ-09 already reports; it replaces the success threshold of PDC-09, whose 11-minute figure counted what the product did | Readiness, "Wave 2 success" (Q7) |
 | PDC-21 | Orders still waiting from wave 1 when the deadline is switched on: cleared once (replaced by PDC-24, which clears only orders that have waited N minutes or more) at switch-on, outside 17:00 to 22:00, with reason no_answer, shown to the customer as MSG-04, reported as legacy backlog and left out of the no_answer share, the success number, the 15% kill line and the 15-minute guardrail; the switch-on is a Release & Ops release step with the backlog count recorded first | A leave them waiting; B clear once as no_answer; C clear once as unknown (MSG-05) | B | The restaurant never answered, so the existing reason, state and message are true; every order ends in a yes or a no; counts stay clean. A customer sees "did not respond" on an old order and there is one burst of cancels. Settled by the Product Lead acting for the owner, provisional until the decision packet | Readiness, "Orders still waiting when wave 2 switches on" (Q11) |
-| PDC-22 | Wave 2 success counts only customer cancels within 10 minutes of placed_at while the order is still waiting, in the wave 1 baseline and in wave 2, at least one third lower; the window stays 10 minutes (at most N if N goes below 10, baseline re-cut); orders cleared at switch-on are left out; REQ-09 reports the share within 10 minutes and as any cancel while waiting; the OPQ-02 fallback and the two guardrail conditions stay | A count only cancels within 10 minutes in both periods; B keep any cancel while waiting; C reorder share | A | Both periods are counted over the same first 10 minutes, so the deadline cannot make the number true by itself; it uses data REQ-09 already reports. The owner is told it measures only early cancels. Settled by the Product Lead acting for the owner, provisional until the decision packet. It replaces PDC-20 | Readiness, "Which customer cancels count for the wave 2 success number" (Q12) |
+| PDC-22 | Wave 2 success counts only customer cancels within 10 minutes of placed_at while the order is still waiting, in the wave 1 baseline and in wave 2, at least one third lower; the window stays 10 minutes (at most N if N goes below 10, baseline re-cut); orders cleared at switch-on are left out; REQ-09 reports the share within 10 minutes and as any cancel while waiting; a near-zero or too-small baseline is for the Product Lead to judge, who proposes a replacement measure then (no call count, PDC-26); the two guardrail conditions stay | A count only cancels within 10 minutes in both periods; B keep any cancel while waiting; C reorder share | A | Both periods are counted over the same first 10 minutes, so the deadline cannot make the number true by itself; it uses data REQ-09 already reports. The owner is told it measures only early cancels. Settled by the Product Lead acting for the owner, provisional until the decision packet. It replaces PDC-20 | Readiness, "Which customer cancels count for the wave 2 success number" (Q12) |
 | PDC-23 | The tablet keeps a copy of the last list of waiting orders it read, as its own data flow D3 (not PDC-07's rejected events flow D2): tablet storage only, that restaurant's staff only, basis contract, replaced at the next successful read; conditions: kept for 24 hours or until the end of the service day, whichever comes first, cleared on logout and when the tablet is deregistered or reset, shown only after a device lock or app login, kept out of device backups and logs. ASM-34 and the tablet copy stay open Legal items | A accept D3 with the conditions; B reject it, MSG-17 only and nothing kept | A | Staff keep a list when an order is most likely to be missed and the data stays with the restaurant that already sees it. Fallback: if Legal says no or the conditions do not fit the appetite, switch to B. Settled by the Product Lead acting for the owner, provisional until the decision packet; the conditions come from Legal's conditional view, not a firm Legal answer | Readiness, "Tablet keeps a copy of waiting orders" (Q13) |
 | PDC-24 | At switch-on only orders that have waited N minutes (10) or more from placed_at are cleared once, outside 17:00 to 22:00, with reason no_answer, shown as MSG-04 and reported as legacy backlog; an order placed less than N minutes earlier follows the normal deadline (REQ-25) from its own placed_at and counts in the wave 2 numbers (no_answer share, success number, 15% kill line, 11-minute guardrail); the backlog count uses the same cut; the cut moves with N. Replaces PDC-21 | A clear all; B clear only orders that have waited N minutes; C clear all, plain message for newer ones | B | MSG-04 is true for every cancelled order and no good order is lost. Settled by the Product Lead acting for the owner, provisional until the decision packet | Readiness, "Fresh orders at switch-on" (Q14) |
+| PDC-25 | Round 6 of the readiness loop is used up with one should-fix left (V5, notes citing a deleted paper): accept, go upstream or stop | A accept; B upstream; C stop | A | Only a should-fix was left, no requirement, message or number is affected, and the findings fell every round; promote rewords the notes to cite the code path or PDC-05. Answered by the owner | Readiness, "Round 6 (the one extension) is used up" (Q16) |
+| PDC-26 | The success measure stands as it is: no count of calls to support is added in this phase; the open question about a call count is closed; if the wave 1 baseline is too small to show a drop, the Product Lead sets the "too small" line and proposes a replacement measure then | A keep the measure as it is; B add the call count once a log exists; C hold the PRD until counts exist | A | No call log exists (ASM-12); the wave 1 baseline gives the first counts; B and C add cost before any count exists. Answered by the owner | Readiness, "Count calls to support about an unanswered order?" (Q17) |
+| PDC-27 | Promote candidate 2 to the live PRD | A candidate 2; B candidate 1; C neither, revise | A | "i look at it and i like that candidate" (the owner); candidate 2 is the only candidate with handover yes; candidate 1 fails seven material rows | Promote, "Which candidate do you promote?" (Q18) |
 
 **Challenge**
 
@@ -343,9 +345,7 @@ Kill assumptions: ASM-01 (accepted as a risk, settled by the wave 1 baseline) an
 
 ## open-questions
 
-| ID | Question | Owner | Blocking | Required by | Default |
-|---|---|---|---|---|---|
-| OPQ-02 | Success is counted from what the orders service recorded of customers, not from calls to support. Add a count of calls to support about an unanswered order per dinner service? No call log exists today (ASM-12). It is also the fallback success number if the wave 1 baseline of customer cancels is near zero or too small to show a drop (PDC-20). Options: A keep the measure as it is; B add the call count once a log exists; C hold the PRD until counts exist. Recommendation A. | Product Manager | no | prd-gate | A: the measure stands |
+None. The one open question, whether to add a count of calls to support, was closed by the owner at Q17: the success measure stands as it is and no call count is added in this phase (PDC-26).
 
 ## states
 
@@ -386,7 +386,7 @@ Lifecycle of the order (PDC-10): create is in (the order is kept durably from th
 ```json
 {
  "id": "INIT-TIF-010",
- "candidate": 2,
+ "candidate": null,
  "supersedes": null,
  "read": [
   "docs/outline/INIT-TIF-010.md",
@@ -406,6 +406,13 @@ Lifecycle of the order (PDC-10): create is in (the order is kept durably from th
   }
  ],
  "callouts": [
+  {
+   "source": "run-readiness",
+   "ref": "V5",
+   "what": "V5 (should-fix): the notes of ASM-13, ASM-18 and ASM-19 cited a paper deleted at the PRD gate; reworded at promote to cite the code path and PDC-05",
+   "effect": "none on any requirement, message or number",
+   "accepted_by": "owner (Q16, PDC-25)"
+  },
   {
    "source": "outline",
    "what": "the outline is committed on the initiative branch and not yet on the integration branch",
@@ -972,16 +979,7 @@ Lifecycle of the order (PDC-10): create is in (the order is kept durably from th
     "consumer": "tiffin-restaurants"
    }
   ],
-  "open_questions": [
-   {
-    "id": "OPQ-02",
-    "owner": "PM",
-    "blocking": false,
-    "required_by": "prd-gate",
-    "default": "A: the measure stands",
-    "kind": "success"
-   }
-  ],
+  "open_questions": [],
   "states": [
    {
     "id": "STA-01",
@@ -1289,7 +1287,7 @@ Lifecycle of the order (PDC-10): create is in (the order is kept durably from th
  "success": {
   "counted_by": "actor",
   "counted": "orders placed at dinner service (17:00 to 22:00), counted from what customers did, as the orders service records it. Wave 1: the baseline (share unanswered by a restaurant 10 minutes after placed, share answered, share the customer cancelled while still waiting within 10 minutes of placed_at and as any cancel while waiting, wait per order, peak orders passing 10 minutes in one minute) with every order found after a restart. Wave 2: the share of orders the customer cancels within 10 minutes of placed_at while still waiting, orders cleared at switch-on left out",
-  "threshold": "wave 1: every order found after a restart and the baseline reported; wave 2: the share the customer cancels within 10 minutes of placed_at while still waiting is at least one third lower than the same share in the wave 1 baseline (window 10 minutes, at most N if N goes below 10 with the baseline re-cut; orders cleared at switch-on left out); if the baseline is near zero or too small to show a drop (a line the Product Lead sets once the baseline is in) the number falls back to OPQ-02; a drop counts only while the no_answer share (legacy backlog excluded) stays under the 15% kill line and the accepted share stays inside its guardrail",
+  "threshold": "wave 1: every order found after a restart and the baseline reported; wave 2: the share the customer cancels within 10 minutes of placed_at while still waiting is at least one third lower than the same share in the wave 1 baseline (window 10 minutes, at most N if N goes below 10 with the baseline re-cut; orders cleared at switch-on left out); if the baseline is near zero or too small to show a drop (a line the Product Lead sets once the baseline is in) the Product Lead proposes a replacement measure then (no call count, PDC-26); a drop counts only while the no_answer share (legacy backlog excluded) stays under the 15% kill line and the accepted share stays inside its guardrail",
   "window": "wave 1: its first 2 weeks of dinner service; wave 2: the first 2 weeks after wave 2",
   "lands_in": "pm-notes",
   "guardrail": {
@@ -1510,7 +1508,7 @@ Lifecycle of the order (PDC-10): create is in (the order is kept durably from th
     "stage": "prd-gate"
    },
    "status": "refuted",
-   "status_note": "Refuted at readiness (Q4, Tech Lead, tiffin-orders/app/store.py: orders are an in-process dict, no scheduler or database); the earlier shape's timer cannot survive a restart, so this shape makes the store durable first."
+   "status_note": "Refuted by the Tech Lead from tiffin-orders/app/store.py (PDC-05): orders are an in-process dict, no scheduler or database); the earlier shape's timer cannot survive a restart, so this shape makes the store durable first."
   },
   {
    "id": "ASM-14",
@@ -1569,7 +1567,7 @@ Lifecycle of the order (PDC-10): create is in (the order is kept durably from th
     "stage": "prd-gate"
    },
    "status": "refuted",
-   "status_note": "Refuted with ASM-13 at readiness (Q4, Tech Lead)."
+   "status_note": "Refuted by the Tech Lead from tiffin-orders/app/store.py, as ASM-13 (PDC-05)."
   },
   {
    "id": "ASM-19",
@@ -1580,7 +1578,7 @@ Lifecycle of the order (PDC-10): create is in (the order is kept durably from th
     "stage": "prd-gate"
    },
    "status": "refuted",
-   "status_note": "Refuted with ASM-13 at readiness (Q4, Tech Lead); it was the kill assumption of the earlier shape."
+   "status_note": "Refuted by the Tech Lead from tiffin-orders/app/store.py, as ASM-13 (PDC-05); it was the kill assumption of the earlier shape."
   },
   {
    "id": "ASM-20",
@@ -1923,6 +1921,25 @@ Lifecycle of the order (PDC-10): create is in (the order is kept durably from th
    "kind": "user-visible",
    "source_stage": "readiness",
    "q": "Q14"
+  },
+  {
+   "id": "PDC-25",
+   "kind": "prd-escalation",
+   "source_stage": "readiness",
+   "q": "Q16"
+  },
+  {
+   "id": "PDC-26",
+   "kind": "success",
+   "source_stage": "readiness",
+   "q": "Q17",
+   "closes": ["OPQ-02"]
+  },
+  {
+   "id": "PDC-27",
+   "kind": "promote",
+   "source_stage": "promote",
+   "q": "Q18"
   }
  ],
  "challenge": {
@@ -1939,10 +1956,25 @@ Lifecycle of the order (PDC-10): create is in (the order is kept durably from th
   "C11": "asked",
   "C12": "asked"
  },
- "promote": null,
+ "promote": {
+  "q": "Q18",
+  "chosen_n": 2,
+  "readiness_recommended": 2,
+  "why": "i look at it and i like that candidate",
+  "answers": []
+ },
  "handoff": {
   "stage": "write-prd",
-  "outcome": "pass"
+  "outcome": "promoted",
+  "forge": {
+   "title": "prd: INIT-TIF-010",
+   "body-from": "docs/prd/INIT-TIF-010.md",
+   "includable": [
+    "docs/prd/INIT-TIF-010.md",
+    "docs/readiness/INIT-TIF-010/report.md",
+    "docs/readiness/INIT-TIF-010/questions.md"
+   ]
+  }
  }
 }
 ```
