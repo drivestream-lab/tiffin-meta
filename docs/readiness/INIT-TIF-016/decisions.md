@@ -15,7 +15,7 @@ on-behalf-of: 0xbeefdead
 
 # Decisions — INIT-TIF-016
 
-- status: awaiting-owner
+- status: resolved
 - cycle: 1
 - checked-at: 2026-12-19T09:58:13Z
 
@@ -24,7 +24,7 @@ on-behalf-of: 0xbeefdead
 - question: Restaurants that could answer late will now have an unanswered order declined after 10 minutes. Do we tell them first, and is that part of this item?
 - scenario: Legal (the Legal Adviser's answer on MAN-2795) asked us to confirm that the partner agreement allows an automatic decline and that restaurants are told. PRD candidate 1 covers restaurant staff only when they tap a late accept (message MSG-07) and says nothing about a notice before launch. This is discovered surface, decided here as cut, later or bring-in. A notice is not build work in the three repos (tiffin-orders, tiffin-restaurants, tiffin-customer-app).
 - example: "Before switch-on, restaurants are told that an order nobody answers within 10 minutes is declined, and the Legal Adviser confirms the partner agreement allows it (release condition, no build cost)."
-- recommendation: A — it costs no build, answers Legal's request, and a surprise decline of a restaurant's order is the likeliest complaint at launch.
+- recommendation: A — A — it costs no build, answers Legal's request, and a surprise decline of a restaurant's order is the likeliest complaint at launch.
 - rests-on: Legal asked for it [declared: Legal Adviser, MAN-2795]; the partner agreement allows an automatic decline [none]; a notice needs no work in the three repos [assumed]
 - options:
 
@@ -37,7 +37,8 @@ on-behalf-of: 0xbeefdead
 - raiser: product-manager
 - blocks: true
 - kind: scope-change
-- answer: 
+- answer: Bring in, outside the build: a release condition: restaurants are told, and the Legal Adviser confirms the partner agreement allows it, before switch-on.
+- answered-by: owner
 - round: 1
 - applies-to: 2
 - from: question-log Q2
@@ -50,7 +51,7 @@ on-behalf-of: 0xbeefdead
 - question: Do we change the console so support is told when an order is already declined, or leave it as it is today?
 - scenario: PRD candidate 1 says support is told "already declined" (message MSG-08, requirement REQ-05) and also says the console is not changed (constraints, decision PDC-02). Assumption ASM-15 said the console already shows a refusal. The Tech Lead read the code (MAN-2797) and found it does not: tiffin-console throws on a failed answer, the buttons do not catch it, so support sees no message and the row stays until reload. The order itself cannot change, so the customer's answer is safe. ASM-15 is refuted, so the PRD contradicts itself. The surface is beyond the outline's scope: cut, later or bring-in. The console fix is S, one file, in a fourth repo (tiffin-console); the wave is about 6 to 6.5 M against a stated guess of 6 M.
 - example: "The console is not changed (PDC-02). When support taps accept or cancel on an order that is already declined, the order does not change and the console shows no message, as today (ASM-15 refuted, MAN-2797). A console message for this is Later."
-- recommendation: A — The order cannot change either way, the console behaves after this change as it does today, and the wave has almost no room, so a fourth repo is the wrong place to spend it. The Later entry keeps it wanted.
+- recommendation: A — A — The order cannot change either way, the console behaves after this change as it does today, and the wave has almost no room, so a fourth repo is the wrong place to spend it. The Later entry keeps it wanted.
 - rests-on: the console shows nothing on a refused change today [observed: Tech Lead, MAN-2797]; the console fix is S, one file [observed: Tech Lead, MAN-2797]; the wave is about 6 to 6.5 M against a guess of 6 M [assumed]
 - options:
 
@@ -63,7 +64,8 @@ on-behalf-of: 0xbeefdead
 - raiser: product-manager
 - blocks: true
 - kind: scope-change
-- answer: 
+- answer: Later: the console is not changed. Support gets no message on a refused change (as today); requirement REQ-05, requirement REQ-14, journey JRN-04 and MSG-08 drop the promise to tell support, and the console fix goes in the Later list.
+- answered-by: owner
 - round: 1
 - applies-to: 2
 - from: question-log Q5
@@ -76,7 +78,7 @@ on-behalf-of: 0xbeefdead
 - question: How many repos and waves, and what is in, out and later?
 - scenario: Brief: appetite small, one wave. Tech Lead sized auto-decline at about 5 to 5.5 M across three repos (MAN-2787).
 - example: Budget: 3 repos, 1 wave. In: scope item SCP-01 to scope item SCP-05. Out: payments, courier, menus, ratings, after cooking. Later: console overdue queue, reminders, per-restaurant limit, push/SMS/email.
-- recommendation: A — smallest budget that does the whole job
+- recommendation: A — A — smallest budget that does the whole job
 - rests-on: Auto-decline is about 5 to 5.5 M [observed: MAN-2787]; a wave holds about 6 M [assumed]; tablet client not seen, its size unchecked [none]
 - options:
 
@@ -89,7 +91,8 @@ on-behalf-of: 0xbeefdead
 - raiser: product-manager
 - blocks: true
 - kind: budget
-- answer: 
+- answer: 3 repos, 1 wave, console untouched
+- answered-by: owner
 - round: 1
 - applies-to: 2
 - from: outline Q2
@@ -102,7 +105,7 @@ on-behalf-of: 0xbeefdead
 - question: Which shape does the job inside the budget?
 - scenario: Brief names auto-decline; reminders, a console queue and no-build were priced (MAN-2787).
 - example: Shape chosen: auto-decline after 10 minutes, the only priced shape that gives every order an answer without a person phoning the restaurant.
-- recommendation: A — only shape that meets the job for every order
+- recommendation: A — A — only shape that meets the job for every order
 - rests-on: Auto-decline fits 1 wave [observed: MAN-2787]; reminders never guarantee an answer [observed: MAN-2787]; the order page counts as told [assumed]
 - options:
 
@@ -116,7 +119,8 @@ on-behalf-of: 0xbeefdead
 - raiser: product-manager
 - blocks: true
 - kind: shape
-- answer: 
+- answer: Auto-decline after 10 minutes
+- answered-by: owner
 - round: 1
 - applies-to: 2
 - from: outline Q3
@@ -129,7 +133,7 @@ on-behalf-of: 0xbeefdead
 - question: How do we record the problem's evidence and the reason for now?
 - scenario: Brief: frequency unknown, tally gives the baseline; no trigger date.
 - example: Some restaurants answer late or never; customers find out only by calling support, and at dinner time support cannot keep up. Frequency and cost per case are not yet measured (assumed, reported by the support lead); support's two-week tally gives the baseline. No dated trigger.
-- recommendation: A — follows the brief's own plan; the tally gives the number anyway
+- recommendation: A — A — follows the brief's own plan; the tally gives the number anyway
 - rests-on: Support phones restaurants today [observed: brief]; frequency unknown [observed: brief]; orders data could give a past count [assumed]
 - options:
 
@@ -142,7 +146,8 @@ on-behalf-of: 0xbeefdead
 - raiser: product-manager
 - blocks: true
 - kind: problem-evidence
-- answer: 
+- answer: Record as assumed; tally is the baseline; no dated trigger
+- answered-by: owner
 - round: 1
 - applies-to: 2
 - from: outline Q1
@@ -155,7 +160,7 @@ on-behalf-of: 0xbeefdead
 - question: Do we accept what the customer, tablet and support see, and the stored reason?
 - scenario: Auto-decline shows people results they did not enter; customer is only told on the order page (no push, SMS, email).
 - example: Exposures accepted: customer sees waiting then the result with its reason (no mention of money); tablet shows a refused late accept; support sees the reason. The reason is stored with the order. Told means the order page. No live PRD is touched.
-- recommendation: A — fits the budget; the brief names no channel
+- recommendation: A — A — fits the budget; the brief names no channel
 - rests-on: Customer app shows status on the order page only [observed: MAN-2787]; no push, SMS or email exists [observed: MAN-2787]; customers revisit the order page while waiting [assumed]; no live PRD in docs/prd [observed: desk]
 - options:
 
@@ -168,7 +173,8 @@ on-behalf-of: 0xbeefdead
 - raiser: product-manager
 - blocks: true
 - kind: exposure
-- answer: 
+- answer: Accept all; order page counts as told; push/SMS/email later
+- answered-by: owner
 - round: 1
 - applies-to: 2
 - from: outline Q4
@@ -181,7 +187,7 @@ on-behalf-of: 0xbeefdead
 - question: What are the order's states, and may support accept an auto-declined order?
 - scenario: Brief: support steps in on any order, but the customer's answer never changes.
 - example: States: waiting (placed), accepted, declined (cancelled plus a reason). A declined order stays declined; support may accept or cancel while waiting. Lifecycle: create in, change in, retire n/a, dependency lost in.
-- recommendation: A — keeps the brief's one hard rule
+- recommendation: A — A — keeps the brief's one hard rule
 - rests-on: Console has Accept and Cancel for placed orders [observed: MAN-2787]; a reject today becomes cancelled with no reason [observed: MAN-2787]; accept only works from placed [observed: MAN-2787]
 - options:
 
@@ -194,7 +200,8 @@ on-behalf-of: 0xbeefdead
 - raiser: product-manager
 - blocks: true
 - kind: domain-state
-- answer: 
+- answer: Support acts while waiting; declined is final
+- answered-by: owner
 - round: 1
 - applies-to: 2
 - from: outline Q5
@@ -207,7 +214,7 @@ on-behalf-of: 0xbeefdead
 - question: What number says it worked, what says it failed, and what must not get worse?
 - scenario: Brief: contacts per 100 orders fall by half; no window, kill or guardrail given.
 - example: Success: contacts about unanswered orders per 100 orders fall by at least half against the two-week tally, over 4 weeks after switch-on. Kill: under a quarter at 4 weeks, or no tally kept. Guardrail: delivered per 100 placed falls by no more than 3 points.
-- recommendation: A — brief's number plus the required kill and guardrail
+- recommendation: A — A — brief's number plus the required kill and guardrail
 - rests-on: Success is a halving of contacts per 100 orders [observed: brief]; baseline unknown until the tally [observed: brief]; the tally runs two weeks before release [assumed]; orders data can give delivered per 100 placed [assumed]; 4 weeks, a quarter and 3 points are proposals [assumed]
 - options:
 
@@ -220,7 +227,8 @@ on-behalf-of: 0xbeefdead
 - raiser: product-manager
 - blocks: true
 - kind: success
-- answer: 
+- answer: Halving over 4 weeks; kill under a quarter; guardrail 3 points
+- answered-by: owner
 - round: 1
 - applies-to: 2
 - from: outline Q6
@@ -233,36 +241,37 @@ on-behalf-of: 0xbeefdead
 - question: Do we go ahead on the bet that most of support's contacts are about orders nobody answered (assumption ASM-10), so that declining them automatically will halve the contacts?
 - scenario: PRD candidate 1 rests on assumption ASM-10 (requirement REQ-01), the kill assumption. Nobody has counted it; the frequency itself is assumed (assumption ASM-01). Only real use settles it: support's tally from two weeks before release and the 4 weeks after switch-on (kill threshold in product decision PDC-07).
 - example: "ASM-10 (kill assumption, evidence assumed): support contacts are driven by unanswered orders. Closed as accepted-risk; shown false by support's tally if contacts about unanswered orders per 100 orders fall by less than a quarter after 4 weeks of the automatic decline (PDC-07)."
-- recommendation: A — only real use settles it, the kill rule already stops us after 4 weeks, and no past count exists to check.
+- recommendation: A — A — only real use settles it, the kill rule already stops us after 4 weeks, and no past count exists to check.
 - rests-on: no past count of unanswered orders exists [observed: brief, "How often it happens now: we don't know"]; the kill threshold is a quarter over 4 weeks [observed: PRD success-measure, PDC-07]; contacts about unanswered orders drive support's load [assumed]
 - options:
 
 | option | text | pros | cons | closes |
 |---|---|---|---|---|
-| **A** | Accepted risk: go on; settled at release by the tally; shown false if contacts about unanswered orders per 100 orders fall by less than a quarter after 4 weeks. | No delay; the kill rule and tally already measure it. | If false, a wave of about 5 to 5.5 M is spent on a shape that does not move the number. | accepted-risk |
+| **A** | Accepted risk: go on; settled at release by the tally; shown false if contacts about unanswered orders per 100 orders fall by less than a quarter after 4 weeks. | No delay; the kill rule and tally already measure it. | If false, a wave of about 5 to 5.5 M is spent on a shape that does not move the number. | confirmed |
 | **B** | Refuted: send it back to the outline for a smaller shape. | Avoids spending a wave on an unproven claim. | Delays the item; any other shape has no count either. | refuted |
-| **C** | Check first: ask support for a past count before signing. | Turns a bet into a fact. | The brief says no count exists; delays signing. | confirmed |
+| **C** | Check first: ask support for a past count before signing. | Turns a bet into a fact. | The brief says no count exists; delays signing. | accepted-risk |
 
 - raiser: product-manager
 - blocks: true
 - kind: assumption
-- answer: 
+- answer: Accepted risk: go on; settled at release by the tally; shown false if contacts about unanswered orders per 100 orders fall by less than a quarter after 4 weeks.
+- answered-by: owner
 - round: 1
 - applies-to: 2
+- evidence: assumed
+- asm: ASM-10
+- shown_false_by: contacts about unanswered orders per 100 orders fall by less than a quarter after 4 weeks
 - from: question-log Q1
 - provisional: A — accepted risk. Go on; the 4-week kill rule tests it. Added check: the two pre-release weeks of the tally give a free read; if contacts about unanswered orders are a small share of all contacts, reshape before switch-on. Owner to confirm support commits to keeping the tally.
 - actor: claude-code
 - actor-type: agent
-- evidence: assumed
-- asm: ASM-10
-- shown_false_by: contacts about unanswered orders per 100 orders fall by less than a quarter after 4 weeks
 
 ## Q10 — The low-stakes release bets, together · round 1, 10 of 12
 
 - question: Eight assumptions in PRD candidate 1 can only be settled by real use or by data that exists after release. Do we accept them together, each with its default if false?
 - scenario: All eight carry over from the outline (assumption ASM-01, assumption ASM-02, assumption ASM-03, assumption ASM-06, assumption ASM-09, assumption ASM-11, assumption ASM-12, assumption ASM-13). None changes what we build; each has a written default if false and is cheap to reverse. ASM-02 (orders data could give a past count) and ASM-13 (orders data can give delivered per 100 placed) are facts the orders data may answer today.
 - example: "ASM-01, ASM-03, ASM-06, ASM-09, ASM-11, ASM-12 (evidence assumed): accepted-risk, settled at release by support's tally, the wave outcome and order-page visits; ASM-02 and ASM-13 carried to grounding (Tech Lead); each default if false as written."
-- recommendation: B — six are bets only use settles, but ASM-02 and ASM-13 are facts the orders data can answer now.
+- recommendation: B — B — six are bets only use settles, but ASM-02 and ASM-13 are facts the orders data can answer now.
 - rests-on: none of the eight changes what we build [observed: PRD assumptions table, defaults column]; the tally runs two weeks before release [assumed]; orders data can give a past count and delivered per 100 placed [none]
 - options:
 
@@ -275,21 +284,22 @@ on-behalf-of: 0xbeefdead
 - raiser: product-manager
 - blocks: true
 - kind: assumption
-- answer: 
+- answer: Accept six (ASM-01, ASM-03, ASM-06, ASM-09, ASM-11, ASM-12) as accepted-risk; carry ASM-02 and ASM-13 to the Tech Lead's grounding.
+- answered-by: owner
 - round: 1
 - applies-to: 2
+- evidence: assumed
 - from: question-log Q3
 - provisional: B — accepted-risk for ASM-01, ASM-03, ASM-06, ASM-09, ASM-11, ASM-12 (each shown false by its own measure; if the tally does not run two weeks before release, there is no baseline and the kill rule applies). ASM-02 and ASM-13 are not bets: carried to the Tech Lead's grounding (can the orders data give a past count of unanswered orders, and delivered per 100 placed); signing does not wait; written defaults apply if the data cannot.
 - actor: claude-code
 - actor-type: agent
-- evidence: assumed
 
 ## Q11 — The four checkable facts · round 1, 11 of 12
 
 - question: Four assumptions in PRD candidate 1 are facts a teammate can check, not bets. How do we close them?
 - scenario: Two have answers already: assumption ASM-04 (Legal confirms the decline wording) was answered by the Legal Adviser, yes with two conditions (MAN-2795); assumption ASM-07 (an environment-setting switch takes effect within 5 minutes) by the Release & Ops Lead, yes with conditions (MAN-2796). Assumption ASM-05 (tablet client size, and what the console shows on a refused change) and assumption ASM-08 (decline recorded within 1 minute of the 10th minute) wait on the Tech Lead (MAN-2797); only the code settles them, and grounding reads the code. This question was added when the round was checked, so the round has 4 questions.
 - example: "ASM-04 confirmed with conditions (Legal Adviser, MAN-2795): message MSG-03 only for reason no-answer-in-time, else message MSG-06; no authorisation hold. ASM-07 confirmed with conditions (Release & Ops Lead, MAN-2796): setting change only, at least 2 instances, timers survive a restart, the decline checks the switch when it fires, rehearsal over 4 minutes makes it a runtime setting. ASM-05 and ASM-08 carried to grounding (Tech Lead): if false, cut customer-app wording first, or widen the 1-minute bound."
-- recommendation: A — the owners of both answered facts settled them and the conditions go into the paper now; the two code facts are checked from the code at grounding, and the defaults already say what to cut.
+- recommendation: A — A — the owners of both answered facts settled them and the conditions go into the paper now; the two code facts are checked from the code at grounding, and the defaults already say what to cut.
 - rests-on: Legal and Release & Ops answered yes with conditions [declared: MAN-2795, MAN-2796]; the tablet size and the 1-minute bound are checkable from the code [none]; the wave fits at about 5 to 5.5 M [assumed]
 - options:
 
@@ -302,22 +312,23 @@ on-behalf-of: 0xbeefdead
 - raiser: product-manager
 - blocks: true
 - kind: assumption
-- answer: 
+- answer: Confirm ASM-04 and ASM-07 with their conditions, written into the PRD at revise; carry ASM-05 and ASM-08 to the Tech Lead at grounding.
+- answered-by: owner
 - round: 1
 - applies-to: 2
+- evidence: none
+- asked-to: tech-lead
 - from: question-log Q4
 - provisional: A — ASM-04 and ASM-07 confirmed with their conditions (written into REQ-08, REQ-09, REQ-11 and the operations line at revise); ASM-05 and ASM-08 carried to the Tech Lead at grounding (if ASM-05 is false cut extra customer-app wording first; if ASM-08 is false widen the 1-minute bound and soften the 10-minute wording).
 - actor: claude-code
 - actor-type: agent
-- evidence: none
-- asked-to: tech-lead
 
 ## Q12 — What counts as a "small share" in the early read · round 1, 12 of 12
 
 - question: When the two pre-release tally weeks show contacts about unanswered orders are a small share of all support contacts, we reshape before switch-on. How small is small?
 - scenario: PRD candidate 1 writes this rule in the success measure and in assumptions ASM-01 and ASM-10 (the kill assumption) with no number, so the spec and the support lead would each guess where it trips. Support's tally starts two weeks before release (assumption ASM-12), so the number is read before any build is wasted. Success is halving contacts about unanswered orders per 100 orders (decision PDC-07); if these contacts are a small part of the load, halving them cannot move support's load much. No past count exists, so any threshold is a proposal (like assumption ASM-09).
 - example: "Early read (ASM-10): if, in the two pre-release tally weeks, contacts about unanswered orders are under 1 in 5 of all support contacts, we reshape before switch-on. The 1 in 5 is a proposal (ASM-09)."
-- recommendation: A — It is the only option that can stop a wave before it is spent, and at 1 in 5 the halving still means at least a tenth of support's load. The number is a proposal the tally can correct.
+- recommendation: A — A — It is the only option that can stop a wave before it is spent, and at 1 in 5 the halving still means at least a tenth of support's load. The number is a proposal the tally can correct.
 - rests-on: no past count exists [observed: brief, "How often it happens now: we don't know"]; the tally runs two weeks before release [assumed]; 1 in 5 is a fair line for "small" [assumed]
 - options:
 
@@ -330,7 +341,8 @@ on-behalf-of: 0xbeefdead
 - raiser: product-manager
 - blocks: true
 - kind: success
-- answer: 
+- answer: Reshape if contacts about unanswered orders are under 1 in 5 (20%) of all support contacts in the two pre-release weeks.
+- answered-by: owner
 - round: 1
 - applies-to: 2
 - from: question-log Q6
