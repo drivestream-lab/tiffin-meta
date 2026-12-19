@@ -18,7 +18,7 @@ contributors: [mandate-test-2[bot]]
 
 ## impact
 
-Round 4 judged candidate 2 as revised for round 3 (Q11, Q12 and the tablet's list). The three round 3 failures (R7b, R12, R15) now pass. Judging the new tablet flow turned up two defects: the flow reuses the id D2 and cites PDC-07, which rejected D2, so no owner decision accepts it; and REQ-39 cancels orders that have not yet waited N minutes. Q13 and Q14 settled both, answered by the Product Lead acting for the owner (provisional until the decision packet). Handover is no; the next step is `revise` of candidate 2. ASM-25 stays a kill assumption open for the Product Lead (PDC-18).
+Round 5 judged candidate 2 as revised for round 4 (Q13, Q14). Both round 4 failures are fixed: the tablet's list is its own flow D3 under PDC-23, and REQ-39 clears only orders that have waited N minutes. Judging the fix turned up one remaining gap: REQ-24, MSG-01 and JRN-05 step 1 tell every waiting order N minutes, but an order already waiting at switch-on (PDC-24) is cancelled sooner, and REQ-25 covers only orders placed after the switch-on. That is V4 and V3, critical. Round 5 is the cap, so Q15 (escalation) was asked; the owner chose extend once. Handover is no; the next step is `revise` of candidate 2, then a sixth and last round. ASM-25 stays a kill assumption open for the Product Lead (PDC-18).
 
 ## grounding
 
@@ -26,31 +26,30 @@ Catalogue seams only: the customer app, the restaurants service (tablet) and the
 
 ## questions
 
-Two questions in round 4, answered by the Product Lead acting for the owner:
+One question in round 5, answered by the owner:
 
-- Q13 (data-flow): the tablet's copy of the last list of waiting orders is accepted as its own new data flow (D3), with its own decision and without citing PDC-07: tablet only, that restaurant's staff only, basis contract, replaced at the next successful read, plus a hard cap of 24 hours or the end of the service day, cleared on logout and on deregistration or reset, a device lock or login before it shows, kept out of backups and logs. Legal gave a conditional view, not a firm answer, so ASM-34 and the tablet copy go to the decision packet as open Legal items; fallback is option B (no list, nothing kept).
-- Q14 (user-visible): at switch-on only orders that have already waited N minutes (10) from placed_at are cleared as legacy backlog; an order placed less than N minutes earlier follows REQ-25 from its own placed_at and counts in the normal wave 2 numbers; REQ-40 records the backlog count with the same cut.
+- Q15 (prd-escalation): extend once. One more write-prd revise folding: the time left in MSG-01 and REQ-24 for an order already waiting at switch-on; REQ-25 and JRN-05 step 1 covering orders placed before the switch-on that have waited less than N minutes; the D3 retention "whichever comes first"; the prose citations of readiness; the ASM-35 origin label. Then a sixth readiness round; no second extension.
 
 ## eval
 
-Candidate 2, scored blind. Material FAILs: 0. Critical: 3 (V3, V4, H1). Lint: `prd_lint.py` passes. Handover: **no**. R7b, R12 and R15 now PASS.
+Candidate 2, scored blind. Material FAILs: 0. Critical: 2 (V3, V4). Should-fix: 1 (V5). Lint: `prd_lint.py` passes. Handover: **no**. R7b, R12, R15 and H1 PASS.
 
 | Row | Verdict | Quote |
 |---|---|---|
-| R7b, R12, R15 | PASS | data flow D2 declares who, retention and basis; REQ-39; PDC-22 |
-| V3 | FAIL (critical) | REQ-39 "every order still placed" vs MSG-04 "did not respond in time" |
-| V4 | FAIL (critical) | D1 "D2 rejected" vs nfr "Data flow D2" (the tablet list) |
-| H1 | FAIL (critical) | data_flows entry 2 cites PDC-07, which rejected D2 |
+| V3 | FAIL (critical) | REQ-24 "N minutes" and MSG-01 "about {N} minutes" vs PDC-24 remaining time |
+| V4 | FAIL (critical) | REQ-25 "placed after the switch-on" and JRN-05 vs PDC-24 |
+| V5 | FAIL (should-fix) | "(readiness Q1)" in Later |
+| H1, R7b, R12, R15 | PASS | PDC-23 / D3; REQ-39; PDC-22 |
 | all other rows | PASS or N/A | see the manifest |
 
-Candidate 1 is unchanged since round 2 and keeps its handover no. Recommendation: `revise` of candidate 2; reasons are numbered in the manifest.
+Candidate 1 is unchanged and keeps its handover no. Recommendation: `revise` of candidate 2; reasons are numbered in the manifest.
 
 ## manifest
 
 ```json
 {
  "id": "INIT-TIF-010",
- "round": 4,
+ "round": 5,
  "history": [
   {
    "round": 1,
@@ -85,9 +84,23 @@ Candidate 1 is unchanged since round 2 and keeps its handover no. Recommendation
     "R12",
     "R15"
    ]
+  },
+  {
+   "round": 4,
+   "action": "revise",
+   "failed": [
+    "V3",
+    "V4",
+    "H1"
+   ]
   }
  ],
- "escalation": null,
+ "escalation": {
+  "q": "Q15",
+  "choice": "extend",
+  "why": "Extend once: one more write-prd revise folding the wording, then a sixth readiness round.",
+  "extra_rounds": 1
+ },
  "read": [
   "docs/prd/INIT-TIF-010/1.md",
   "docs/prd/INIT-TIF-010/2.md",
@@ -325,7 +338,7 @@ Candidate 1 is unchanged since round 2 and keeps its handover no. Recommendation
     "R7b": {
      "verdict": "PASS",
      "material": true,
-     "quote": "Data flow D2 (PDC-07): the last list of waiting orders the tablet read ... Visible to that restaurant's staff only ... Retention: until the next successful read replaces it. Basis: contract"
+     "quote": "Data flow D3 (PDC-23): ... Visible to that restaurant's staff only ... cleared on logout and when the tablet is deregistered or reset ... Basis: contract"
     },
     "R8": {
      "verdict": "PASS",
@@ -346,7 +359,7 @@ Candidate 1 is unchanged since round 2 and keeps its handover no. Recommendation
     "R12": {
      "verdict": "PASS",
      "material": true,
-     "quote": "REQ-39 | The deadline is switched on and orders from wave 1 are still waiting ... every order still placed is cancelled once with reason no_answer"
+     "quote": "REQ-39 | ... every order still placed that has waited N minutes (10) or more from placed_at is cancelled once with reason no_answer"
     },
     "R13": {
      "verdict": "PASS",
@@ -359,7 +372,7 @@ Candidate 1 is unchanged since round 2 and keeps its handover no. Recommendation
     "R15": {
      "verdict": "PASS",
      "material": true,
-     "quote": "PDC-22: Wave 2 success counts only customer cancels within 10 minutes of placed_at while the order is still waiting, in the wave 1 baseline and in wave 2"
+     "quote": "PDC-22: Wave 2 success counts only customer cancels within 10 minutes of placed_at while the order is still waiting"
     },
     "R16": {
      "verdict": "PASS",
@@ -386,17 +399,17 @@ Candidate 1 is unchanged since round 2 and keeps its handover no. Recommendation
     "V3": {
      "verdict": "FAIL",
      "severity": "critical",
-     "quote": "REQ-39: every order still placed is cancelled once with reason no_answer; MSG-04: \"did not respond in time\" - untrue for an order that has waited under N minutes at switch-on"
+     "quote": "REQ-24: \"The customer sees that the restaurant has N minutes to answer\"; MSG-01: \"They have about {N} minutes\" - untrue for an order that had waited W minutes at switch-on (REQ-39, PDC-24), which is cancelled after N minus W"
     },
     "V4": {
      "verdict": "FAIL",
      "severity": "critical",
-     "quote": "Data flow D1: \"Not sent in events (D2 rejected)\" vs nfr \"Data flow D2 (PDC-07): the last list of waiting orders the tablet read\"; PDC-07 chose B, reject D2"
+     "quote": "REQ-24 and JRN-05 step 1 (\"sees waiting with N minutes\") vs PDC-24 (\"an order placed less than N minutes earlier follows the normal deadline (REQ-25) from its own placed_at\"); REQ-25 covers only \"An order placed after the switch-on\""
     },
     "V5": {
-     "verdict": "PASS",
-     "quote": "Wave 1 requirements are REQ-01 to REQ-17 and REQ-35 to REQ-38; wave 2 requirements are REQ-18 to REQ-34.",
-     "severity": "none"
+     "verdict": "FAIL",
+     "severity": "should-fix",
+     "quote": "non-goals Later: \"cut from this phase by the owner's delegate (readiness Q1)\"; problem: \"(readiness, Tech Lead on tiffin-orders/app/store.py)\" - readiness papers are deleted at the PRD gate"
     },
     "V6": {
      "verdict": "N/A",
@@ -404,9 +417,9 @@ Candidate 1 is unchanged since round 2 and keeps its handover no. Recommendation
      "severity": "none"
     },
     "H1": {
-     "verdict": "FAIL",
-     "severity": "critical",
-     "quote": "data_flows entry 2 (client-storage) decision PDC-07, but PDC-07 chose B (reject D2, data stays in the orders service); no owner decision accepts the tablet copy"
+     "verdict": "PASS",
+     "severity": "none",
+     "quote": "data_flows entry 2 decision PDC-23 (data-flow, readiness Q13): \"Data flow D3 (PDC-23): the last list of waiting orders the tablet read\"; D1 \"the events flow D2 is rejected\""
     }
    },
    "adjacent_checks": [],
@@ -435,9 +448,9 @@ Candidate 1 is unchanged since round 2 and keeps its handover no. Recommendation
     {
      "data": "the last list of waiting orders the tablet read from the orders service, kept so it can still show a list when a read fails (REQ-11)",
      "to": "client-storage",
-     "holds": false,
-     "prose_id": "PDC-07",
-     "quote": "PDC-07: Accept E1, E2 and D1; reject D2 - the flow is labelled D2 and cites PDC-07, so no owner decision accepts it"
+     "holds": true,
+     "prose_id": "PDC-23",
+     "quote": "PDC-23: The tablet keeps a copy of the last list of waiting orders it read, as its own data flow D3 (not PDC-07's rejected events flow D2)"
     }
    ],
    "input_checks": [],
@@ -493,12 +506,12 @@ Candidate 1 is unchanged since round 2 and keeps its handover no. Recommendation
   "reasons": [
    {
     "id": "1",
-    "text": "candidate 2 H1 and V4 fail: the tablet's list is labelled D2 (the rejected events flow, PDC-07) and cites PDC-07; Q13 chose A as its own flow D3 with its own decision and Legal's conditions (24-hour or end-of-day cap, cleared on logout or reset, device lock, no backups or logs), ASM-34 and the tablet copy left open for Legal",
+    "text": "candidate 2 V4 and V3 fail: REQ-24, MSG-01 and JRN-05 step 1 tell every waiting order N minutes while PDC-24 leaves an order placed less than N minutes before switch-on to its remaining time, and REQ-25 covers only orders placed after the switch-on; Q15 (owner) chose extend once",
     "candidate": 2
    },
    {
     "id": "2",
-    "text": "candidate 2 V3 fails: REQ-39 cancels orders that have not yet waited N minutes and MSG-04 says the restaurant did not respond in time; Q14 chose B (clear only orders that have waited N minutes or more; newer ones follow REQ-25 and count in the normal wave 2 numbers; REQ-40 uses the same cut; ASM-35 adds that the service can tell how long an order has waited)",
+    "text": "candidate 2 V5 should-fix: REQ and non-goals prose cite readiness Q1 and 'readiness, Tech Lead', papers deleted at the prd gate; also ASM-35 carries from_outline though raised at readiness, and the D3 retention 'at most 24 hours or to the end of the service day' (REQ-11, PDC-23) needs 'whichever comes first'",
     "candidate": 2
    }
   ]

@@ -345,3 +345,27 @@ on-behalf-of: 0xbeefdead
 - answered-by: acting
 - round: 4
 - applies-to: 2
+
+## Q15 — Round 5 of 5 is used up: accept, extend, go upstream or stop? · round 5, 1 of 1
+
+- question: Round 5 of 5 is used up. Accept, extend once, go upstream or stop?
+- scenario: Release & Ops switch the deadline on (requirement REQ-40). An order placed 8 minutes earlier is still waiting; requirement REQ-39 leaves it to the normal deadline, so it is cancelled 2 minutes later, but requirement REQ-24 and message MSG-01 tell it "about 10 minutes" and requirement REQ-25 covers only orders placed after the switch-on.
+- example: "MSG-01 shows the time the restaurant has left: about {N} minutes for an order placed after switch-on; about {N − W} minutes for an order that had waited W minutes at switch-on. REQ-25 covers every order that has waited N minutes with no answer, whenever it was placed."
+- recommendation: B — One wording gap, count falling every round, no decision needed beyond the extension.
+- rests-on: requirement REQ-24 applies to every waiting order once the deadline is on [observed: docs/prd/INIT-TIF-010/2.md]; requirement REQ-39 and decision PDC-24 leave orders under N minutes old to the normal deadline [observed: docs/prd/INIT-TIF-010/2.md]
+- options:
+
+| option | text | pros | cons |
+|---|---|---|---|
+| **A** | Accept | No more rounds | The live PRD carries a known contradiction |
+| **B** | Extend once (recommended) | Count is falling; the fix is a few lines | One more round; no second extension |
+| **C** | Upstream | Resets the count | The cause is not before this loop |
+| **D** | Stop | Ends the loop | Nothing is wrong with the scope |
+
+- raiser: product-manager
+- blocks: true
+- kind: prd-escalation
+- answer: B
+- answered-by: owner
+- round: 5
+- applies-to: 2
