@@ -11,13 +11,14 @@ actor: claude-code
 actor-type: agent
 model: claude-sonnet-5-5
 on-behalf-of: 0xbeefdead
+contributors: [mandate-test-2[bot]]
 ---
 
 # Readiness report: INIT-TIF-010
 
 ## impact
 
-Candidate 2 keeps every order durably (wave 1) and then cancels an unanswered order after N minutes (wave 2). Round 2 judged it blind. It does not yet read honestly on three points: the wave 2 success number counts what the product did (R15, H1), two messages are missing (R16), and a few phrases are vague (V3). The owner's stand-in answered all four round 2 questions; the candidate is revised to fold them. One kill assumption, ASM-25 (a persistent disk or database for orders), cannot be checked by anyone in the team, so wave 1 stays not cleared to start until the Product Lead brings the hosting owner's answer.
+Candidate 2 folds the round 2 answers (success number, MSG-16 and MSG-17, bounded phrases, OPQ-01 closed, ASM-25 and the outside assumptions open for the packet). Round 3 judged it blind and found three gaps: nothing says what happens to orders still waiting when wave 2 switches on (R12), the wave 2 success number is partly true by design (R15), and the tablet's copy of the order list is not declared as a data flow (R7b). Q11 and Q12 settled the first two; the third is a plain declaration. Handover is no; the next step is `revise` of candidate 2. ASM-25 stays a kill assumption open for the Product Lead to bring (PDC-18).
 
 ## grounding
 
@@ -25,40 +26,33 @@ Catalogue seams only: the customer app, the restaurants service (tablet) and the
 
 ## questions
 
-Four questions in round 2, all recorded in `questions.md` (answered by the Product Lead acting for the owner, so each owner decision is provisional until the decision packet):
+Two questions in round 3, answered by the Product Lead acting for the owner (provisional until the decision packet):
 
-- Q7 (success): the 11-minute promise stays a guardrail; the wave 2 success number is the share of dinner-service orders the customer cancels while still waiting, at least one third below the wave 1 baseline, with two conditions (a near-zero baseline falls back to OPQ-02; a drop counts only while no_answer stays under the 15% kill line and the accepted share stays in its guardrail).
-- Q8 (success): OPQ-01 closes at 10% or more of dinner-service orders unanswered 10 minutes after placed, over the 2-week baseline; if the baseline is above 15%, ASM-10 or N is revisited before release.
-- Q9 (assumption, ASM-25): open. The Tech Lead, the Release & Ops Lead (MAN-2643) and the Platform Engineer (MAN-2644) found only an in-process dictionary and have no production hosting access. The Product Lead brings the hosting owner's answer before the gate; wave 1 does not start until then. If the answer is none, the candidate is reshaped or a store initiative opens.
-- Q10 (assumption): ASM-11, 12, 14, 17, 20, 21, 27, 28, 30, 32 and 34 stay open; the Product Lead brings the Release & Ops and Legal answers to the decision packet and the Product Manager checks ASM-12 at the gate.
+- Q11 (user-visible): orders still waiting when wave 2 switches on are cleared once as no_answer, outside 17:00 to 22:00, reported as legacy backlog and left out of the no_answer share, the success number, the 15% kill line and the 15-minute guardrail; the switch-on is a Release & Ops release step with the backlog count recorded first; a new assumption that the cancel path works on week-old orders goes to the Tech Lead at grounding; a late answer on a cleared order gets the refusal of message MSG-07.
+- Q12 (success): the wave 2 success number counts only customer cancels within 10 minutes of placed_at, in the baseline and in wave 2; the window is at most N; the wave 1 report gives both counts; OPQ-02 fallback and the two guardrail conditions stay.
 
-OPQ-02 (a customer-side call count) is not blocking and is asked at the promote step.
+Q9 (ASM-25) and Q10 are not asked again (PDC-18, PDC-19). OPQ-02 is not blocking and is asked at the promote step. The Product Lead is also told the success number now measures only early cancels.
 
 ## eval
 
-Candidate 2, scored blind. Material FAILs: R15, R16 (2). Critical: H1 (1). Should-fix: V3. Lint: `prd_lint.py` passes. Handover: **no**.
-
-Your four checks: (1) success measure: no, it does not read honestly (R15, H1). The wave 2 threshold is what the deadline guarantees by design, so it counts what the product did while `counted_by` says actor; Q7 settles it. (2) The 15-minute kill line excludes outage time and REQ-26 cancels overdue orders within 1 minute of the service being back: holds. (3) SCP-06 is CAP-06 (REQ-35 to REQ-38) and the console stays in Later: holds. (4) 38 requirements over 6 capabilities: acceptable, justified in PDC-16.
+Candidate 2, scored blind. Material FAILs: R7b, R12, R15 (3). Critical: 0. Should-fix: 0. Lint: `prd_lint.py` passes. Handover: **no**. Round 2 findings R16, V3 and H1 now PASS. Candidate 1 is unchanged since round 2 and keeps its handover no (R18 is rival-only and not fixed here).
 
 | Row | Verdict | Quote |
 |---|---|---|
-| R15 | FAIL | An honest limit: the 11-minute guarantee is what the product does once the deadline exists; the people-side outcome is what restaurant staff and custo |
-| R16 | FAIL | | REQ-05 | CAP-01 | An answer is being saved and the save fails part way | The status, reason and time are saved together or not at all; the caller is |
-| V3 | FAIL should-fix | support answers any question about money as it does today for a cancelled order |
-| V6 | N/A | Adjacent PRDs: none. Supersedes: none. |
-| H1 | FAIL critical | Wave 2 threshold: while the orders service is up, every new order reaches accepted, declined or no_answer within 11 minutes of placed_at (N of about 1 |
+| R7b | FAIL | REQ-11: it keeps showing the last list it has (a copy of waiting orders on the tablet, undeclared) |
+| R12 | FAIL | REQ-25: no requirement for orders still waiting from wave 1 when the deadline is switched on |
+| R15 | FAIL | PDC-20: "part of any drop is mechanical" |
+| R16, V3, H1 | PASS | MSG-16, REQ-31, success.counted_by actor |
 | all other rows | PASS or N/A | see the manifest |
 
-Open assumption ASM-25 is a kill assumption that was asked (Q9) and closed as open for the decision packet; the same holds for the ten others (Q10). R8 passes on that.
-
-Recommendation: `revise` of candidate 2. Reasons are numbered in the manifest.
+Recommendation: `revise` of candidate 2; reasons are numbered in the manifest.
 
 ## manifest
 
 ```json
 {
  "id": "INIT-TIF-010",
- "round": 2,
+ "round": 3,
  "history": [
   {
    "round": 1,
@@ -72,6 +66,16 @@ Recommendation: `revise` of candidate 2. Reasons are numbered in the manifest.
     "R17",
     "V3",
     "V4",
+    "H1"
+   ]
+  },
+  {
+   "round": 2,
+   "action": "revise",
+   "failed": [
+    "R15",
+    "R16",
+    "V3",
     "H1"
    ]
   }
@@ -312,9 +316,9 @@ Recommendation: `revise` of candidate 2. Reasons are numbered in the manifest.
      "material": false
     },
     "R7b": {
-     "verdict": "PASS",
-     "quote": "Retention: as long as the orders service keeps order records; this phase adds no deletion rule.",
-     "material": false
+     "verdict": "FAIL",
+     "material": true,
+     "quote": "REQ-11 | ... if the tablet cannot read the orders API, it keeps showing the last list it has, marked as possibly out of date (a copy of waiting orders held on the tablet; no data flow, viewers or retention declared)"
     },
     "R8": {
      "verdict": "PASS",
@@ -333,12 +337,13 @@ Recommendation: `revise` of candidate 2. Reasons are numbered in the manifest.
      "quote": "Exactly one outcome is recorded: if the accept is recorded first the order is accepted and the deadline does nothing"
     },
     "R12": {
-     "verdict": "PASS",
-     "quote": "| REQ-35 | CAP-06 | The wave 1 release is scheduled | It lands outside dinner service (17:00 to 22:00); orders held in memory when it lands are lost"
+     "verdict": "FAIL",
+     "material": true,
+     "quote": "REQ-25 | An order has waited N minutes (10) from placed_at with no answer while the service is up | It is cancelled with reason no_answer (no requirement says what happens to the orders still waiting from wave 1 when the deadline is switched on)"
     },
     "R13": {
      "verdict": "PASS",
-     "quote": "- Orders, their times and reason, and in wave 2 the deadline → tiffin-orders: owns the order, its answer, the reason, the store and the deadline."
+     "quote": "- Orders, their times and reason, and in wave 2 the deadline \u2192 tiffin-orders: owns the order, its answer, the reason, the store and the deadline."
     },
     "R14": {
      "verdict": "PASS",
@@ -346,13 +351,12 @@ Recommendation: `revise` of candidate 2. Reasons are numbered in the manifest.
     },
     "R15": {
      "verdict": "FAIL",
-     "quote": "An honest limit: the 11-minute guarantee is what the product does once the deadline exists; the people-side outcome is what restaurant staff and customers do under it.",
-     "material": true
+     "material": true,
+     "quote": "Wave 2 success (PDC-20): the share of dinner-service orders the customer cancels while still waiting is at least one third lower than the wave 1 baseline ... part of any drop is mechanical"
     },
     "R16": {
-     "verdict": "FAIL",
-     "quote": "| REQ-05 | CAP-01 | An answer is being saved and the save fails part way | The status, reason and time are saved together or not at all; the caller is told to try again and the order stays as it was",
-     "material": true
+     "verdict": "PASS",
+     "quote": "| MSG-16 | Staff on the tablet or the customer in the app, an answer or a cancel could not be saved | \"We could not save that. Nothing has changed; please try again in a moment.\""
     },
     "R17": {
      "verdict": "PASS",
@@ -373,9 +377,9 @@ Recommendation: `revise` of candidate 2. Reasons are numbered in the manifest.
      "severity": "none"
     },
     "V3": {
-     "verdict": "FAIL",
-     "quote": "support answers any question about money as it does today for a cancelled order",
-     "severity": "should-fix"
+     "verdict": "PASS",
+     "severity": "none",
+     "quote": "REQ-31 | There is one agreed value of N (10 minutes unless Release & Ops set another before the gate, ASM-14, ASM-17)"
     },
     "V4": {
      "verdict": "PASS",
@@ -393,9 +397,9 @@ Recommendation: `revise` of candidate 2. Reasons are numbered in the manifest.
      "severity": "none"
     },
     "H1": {
-     "verdict": "FAIL",
-     "quote": "Wave 2 threshold: while the orders service is up, every new order reaches accepted, declined or no_answer within 11 minutes of placed_at (N of about 10 minutes plus the sweep of up to 1 minute, PDC-13)",
-     "severity": "critical"
+     "verdict": "PASS",
+     "severity": "none",
+     "quote": "success.counted_by actor = success-measure: counted from what the customers did to them (customer cancels while waiting, PDC-20)"
     }
    },
    "adjacent_checks": [],
@@ -475,22 +479,17 @@ Recommendation: `revise` of candidate 2. Reasons are numbered in the manifest.
   "reasons": [
    {
     "id": "1",
-    "text": "candidate 2 R15 and H1 fail: the success measure counts what the product did (REQ-25, the 11-minute guarantee) while the manifest says counted_by actor; Q7 chose a customer action as the wave 2 success number with the 11 minutes kept as a guardrail",
+    "text": "candidate 2 R12 fails: REQ-25 and REQ-23 say nothing about the orders still waiting from wave 1 when the deadline is switched on; Q11 chose B (clear them once as no_answer outside dinner service, report them as legacy backlog, leave them out of the no_answer share, success number, kill lines and guardrails)",
     "candidate": 2
    },
    {
     "id": "2",
-    "text": "candidate 2 R16 fails: REQ-05 (\"the caller is told to try again\") and the tablet's new read of the orders API (REQ-11) have no message for staff or customers",
+    "text": "candidate 2 R15 fails: the wave 2 success number counts any customer cancel while waiting, so the deadline lowers it by design; Q12 chose A (count only customer cancels within 10 minutes of placed_at in both periods, REQ-09 reports both counts)",
     "candidate": 2
    },
    {
     "id": "3",
-    "text": "candidate 2 V3 should-fix: REQ-34 says \"as it does today\", REQ-30 says \"Many orders\" and N is \"about 10\" while ASM-11, ASM-14 and ASM-17 are open",
-    "candidate": 2
-   },
-   {
-    "id": "4",
-    "text": "the revise folds Q7 (success number), Q8 (OPQ-01 closes at 10% or more, ASM-10 note), Q9 (ASM-25 open, wave 1 not cleared to start) and Q10 (eleven assumptions open for the decision packet)",
+    "text": "candidate 2 R7b fails: REQ-11 has the tablet keep the last list of orders it read, which is a data flow not declared in nfr Privacy or data_flows; declare it with its viewers (that restaurant's staff) and retention (until the next successful read)",
     "candidate": 2
    }
   ]
@@ -513,7 +512,7 @@ Recommendation: `revise` of candidate 2. Reasons are numbered in the manifest.
    "artifact": "prd-candidate",
    "repo": "drivestream-lab/tiffin-meta",
    "path": "docs/prd/INIT-TIF-010/2.md",
-   "commit": "63aadf975f2c7dd6c88aef458a242524223ceb89",
+   "commit": "3734d736d0ba3f955590ecd2b8c6d1a78ee18d15",
    "status": "unsigned"
   },
   {

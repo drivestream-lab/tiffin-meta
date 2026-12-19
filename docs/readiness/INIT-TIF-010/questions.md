@@ -254,3 +254,49 @@ on-behalf-of: 0xbeefdead
 - round: 2
 - applies-to: 2
 - evidence: assumed
+
+## Q11 — Orders still waiting when wave 2 switches on · round 3, 1 of 2
+
+- question: When wave 2 switches the deadline on, what happens to orders that are already waiting, some for days?
+- scenario: Wave 1 keeps every order durably and, by design, an unanswered order stays `placed` with no deadline (message MSG-11 promises no time). Wave 2 is built only if at least 10% of dinner-service orders were unanswered 10 minutes after placed (product decision PDC-17), so by the time wave 2 lands the store holds at least two weeks of such orders, still waiting. Requirement REQ-25 cancels an order that "has waited N minutes (10) from placed_at", which on switch-on is true of every one of them at once. The PRD is silent: no requirement says what those orders get, what the customer who ordered last week sees, or whether they count. Left alone they would trip the kill line on day one; cancelled as no_answer they would push the no_answer share past the 15% kill line and swamp the success number.
+- example: "When wave 2 is switched on, every order already waiting is cancelled once with reason no_answer, outside dinner service. The customer sees MSG-04 when they next open it. These orders are reported separately and are not counted in the no_answer share, the success measure or the guardrails of wave 2."
+- recommendation: B — it is the only option that keeps "every order ends in a yes or a no" and keeps the kill line and the success number honest, with no new state or message.
+- rests-on: the store keeps unanswered orders as placed with no deadline in wave 1 [observed: docs/prd/INIT-TIF-010/2.md REQ-01, REQ-02, MSG-11]; at least 10% of dinner orders are unanswered when wave 2 is built [observed: docs/prd/INIT-TIF-010/2.md PDC-17]; the existing cancel path can run on week-old orders [assumed]
+- options:
+
+| option | text | pros | cons |
+|---|---|---|---|
+| **A** | Leave them: the deadline applies only to orders placed after wave 2 is on; older waiting orders stay waiting (MSG-11) | Nothing is cancelled that nobody asked to cancel; no burst | Customers keep seeing "waiting" on week-old orders; breaks "every order ends in a yes or a no"; the kill line must exclude them or fail on day one |
+| **B** | Clear them once: at switch-on, outside dinner service (17:00 to 22:00), every order already waiting is cancelled with reason no_answer; the customer sees message MSG-04 the next time they open it; they are reported separately and left out of the no_answer share, the success number and the guardrails | Honest (the restaurant never answered); reuses the existing reason, state and message; every order ends in a yes or a no; the counts stay clean | A customer sees "did not respond" on an old order; one burst of cancels at switch-on |
+| **C** | Clear them once as an unknown cancel: as B, but the reason is unknown and the customer sees the plain "This order was cancelled" (message MSG-05), not MSG-04 | Does not blame a restaurant for an order from last week | Needs a rule for the tablet and the reason; a second meaning for one reason value |
+
+- raiser: product-manager
+- blocks: true
+- kind: user-visible
+- answer: B — At switch-on, outside 17:00 to 22:00, cancel every order still placed once, with reason no_answer; the customer sees MSG-04 the next time they open it. Report these cancels separately as legacy backlog and leave them out of the no_answer share, the success number, the 15% kill line and the 15-minute guardrail. The switch-on is an explicit release step run by Release & Ops with the backlog count recorded before the burst; add an assumption that the existing cancel path works on week-old orders, checked by the Tech Lead at grounding. A late restaurant answer on a cleared order gets the same refusal as SCP-05.
+- answered-by: acting
+- round: 3
+- applies-to: 2
+
+## Q12 — Which customer cancels count for the wave 2 success number · round 3, 2 of 2
+
+- question: The wave 2 success number (product decision PDC-20) is the share of dinner-service orders the customer cancels while still waiting, at least one third below the wave 1 baseline. Over what time after the order is placed are those cancels counted, in both periods?
+- scenario: In wave 1 an unanswered order waits with no end, so a customer can cancel at minute 12, 30 or 90. In wave 2 the deadline cancels it at about minute 10 to 11, so a customer can no longer cancel after that. Counted as written (any cancel while waiting), the share falls even if no customer is any happier, because the late-cancel chances are gone. The success number is then true by design, which the PRD itself admits ("part of any drop is mechanical"), and its two conditions do not remove that. Counting only cancels in the first N minutes after placed, in both periods, compares like with like.
+- example: "Wave 2 success: over the first 2 weeks after wave 2, the share of dinner-service orders (17:00 to 22:00) that the customer cancels within 10 minutes of placed_at while still waiting is at least one third lower than the same share in the wave 1 baseline. Orders cleared at switch-on are left out."
+- recommendation: A — it is the smallest change that makes the number able to fail: both periods are counted over the same first 10 minutes, and it uses data the PRD already reports.
+- rests-on: the orders service records a customer cancel and its time [observed: docs/prd/INIT-TIF-010/2.md REQ-03, REQ-04]; enough customers cancel within 10 minutes to show a drop [assumed]
+- options:
+
+| option | text | pros | cons |
+|---|---|---|---|
+| **A** | Count only customer cancels made within N minutes (10) of placed_at, in the wave 1 baseline and in wave 2; at least one third lower | Same window both periods, so the deadline cannot make it true by itself; a customer's own action; same data (requirement REQ-09 and requirement REQ-03) | A smaller count, so a near-zero baseline is more likely (the open question OPQ-02 fallback applies) |
+| **B** | Keep it as written: every customer cancel while waiting, any time | No change; larger count | Partly mechanical: it can pass with no customer better off |
+| **C** | Replace it: the share of customers who reorder from the same restaurant within a day of an answered order | Measures a good outcome | New data we do not record; goes back to the outline |
+
+- raiser: product-manager
+- blocks: true
+- kind: success
+- answer: A — Count only customer cancels within 10 minutes of placed_at, in both the wave 1 baseline and wave 2. The window stays fixed at 10 minutes even if Release & Ops change N; if N goes below 10 the window must be at most N and the baseline re-cut. Orders cleared at switch-on are left out. The wave 1 report (REQ-09) gives the customer-cancel share both within 10 minutes and as any cancel while waiting. The OPQ-02 fallback stays, and the two guardrail conditions stay (no_answer under 15%, accepted share inside its guardrail).
+- answered-by: acting
+- round: 3
+- applies-to: 2
