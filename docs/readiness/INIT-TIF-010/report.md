@@ -18,41 +18,39 @@ contributors: [mandate-test-2[bot]]
 
 ## impact
 
-Candidate 2 folds the round 2 answers (success number, MSG-16 and MSG-17, bounded phrases, OPQ-01 closed, ASM-25 and the outside assumptions open for the packet). Round 3 judged it blind and found three gaps: nothing says what happens to orders still waiting when wave 2 switches on (R12), the wave 2 success number is partly true by design (R15), and the tablet's copy of the order list is not declared as a data flow (R7b). Q11 and Q12 settled the first two; the third is a plain declaration. Handover is no; the next step is `revise` of candidate 2. ASM-25 stays a kill assumption open for the Product Lead to bring (PDC-18).
+Round 4 judged candidate 2 as revised for round 3 (Q11, Q12 and the tablet's list). The three round 3 failures (R7b, R12, R15) now pass. Judging the new tablet flow turned up two defects: the flow reuses the id D2 and cites PDC-07, which rejected D2, so no owner decision accepts it; and REQ-39 cancels orders that have not yet waited N minutes. Q13 and Q14 settled both, answered by the Product Lead acting for the owner (provisional until the decision packet). Handover is no; the next step is `revise` of candidate 2. ASM-25 stays a kill assumption open for the Product Lead (PDC-18).
 
 ## grounding
 
-Catalogue seams only: the customer app, the restaurants service (tablet) and the orders service; the support console is not changed (PDC-11). No as-built mapping is done here; that is grounding after the PRD gate. Assumptions ASM-04, 07, 08, 09, 15, 16, 22, 23, 24, 26 and 33 are carried to grounding with the Tech Lead.
+Catalogue seams only: the customer app, the restaurants service (tablet) and the orders service; the support console is not changed (PDC-11). No as-built mapping is done here; that is grounding after the PRD gate. ASM-35 gains a check at grounding: the orders service can tell how long an order has waited at switch-on (Tech Lead).
 
 ## questions
 
-Two questions in round 3, answered by the Product Lead acting for the owner (provisional until the decision packet):
+Two questions in round 4, answered by the Product Lead acting for the owner:
 
-- Q11 (user-visible): orders still waiting when wave 2 switches on are cleared once as no_answer, outside 17:00 to 22:00, reported as legacy backlog and left out of the no_answer share, the success number, the 15% kill line and the 15-minute guardrail; the switch-on is a Release & Ops release step with the backlog count recorded first; a new assumption that the cancel path works on week-old orders goes to the Tech Lead at grounding; a late answer on a cleared order gets the refusal of message MSG-07.
-- Q12 (success): the wave 2 success number counts only customer cancels within 10 minutes of placed_at, in the baseline and in wave 2; the window is at most N; the wave 1 report gives both counts; OPQ-02 fallback and the two guardrail conditions stay.
-
-Q9 (ASM-25) and Q10 are not asked again (PDC-18, PDC-19). OPQ-02 is not blocking and is asked at the promote step. The Product Lead is also told the success number now measures only early cancels.
+- Q13 (data-flow): the tablet's copy of the last list of waiting orders is accepted as its own new data flow (D3), with its own decision and without citing PDC-07: tablet only, that restaurant's staff only, basis contract, replaced at the next successful read, plus a hard cap of 24 hours or the end of the service day, cleared on logout and on deregistration or reset, a device lock or login before it shows, kept out of backups and logs. Legal gave a conditional view, not a firm answer, so ASM-34 and the tablet copy go to the decision packet as open Legal items; fallback is option B (no list, nothing kept).
+- Q14 (user-visible): at switch-on only orders that have already waited N minutes (10) from placed_at are cleared as legacy backlog; an order placed less than N minutes earlier follows REQ-25 from its own placed_at and counts in the normal wave 2 numbers; REQ-40 records the backlog count with the same cut.
 
 ## eval
 
-Candidate 2, scored blind. Material FAILs: R7b, R12, R15 (3). Critical: 0. Should-fix: 0. Lint: `prd_lint.py` passes. Handover: **no**. Round 2 findings R16, V3 and H1 now PASS. Candidate 1 is unchanged since round 2 and keeps its handover no (R18 is rival-only and not fixed here).
+Candidate 2, scored blind. Material FAILs: 0. Critical: 3 (V3, V4, H1). Lint: `prd_lint.py` passes. Handover: **no**. R7b, R12 and R15 now PASS.
 
 | Row | Verdict | Quote |
 |---|---|---|
-| R7b | FAIL | REQ-11: it keeps showing the last list it has (a copy of waiting orders on the tablet, undeclared) |
-| R12 | FAIL | REQ-25: no requirement for orders still waiting from wave 1 when the deadline is switched on |
-| R15 | FAIL | PDC-20: "part of any drop is mechanical" |
-| R16, V3, H1 | PASS | MSG-16, REQ-31, success.counted_by actor |
+| R7b, R12, R15 | PASS | data flow D2 declares who, retention and basis; REQ-39; PDC-22 |
+| V3 | FAIL (critical) | REQ-39 "every order still placed" vs MSG-04 "did not respond in time" |
+| V4 | FAIL (critical) | D1 "D2 rejected" vs nfr "Data flow D2" (the tablet list) |
+| H1 | FAIL (critical) | data_flows entry 2 cites PDC-07, which rejected D2 |
 | all other rows | PASS or N/A | see the manifest |
 
-Recommendation: `revise` of candidate 2; reasons are numbered in the manifest.
+Candidate 1 is unchanged since round 2 and keeps its handover no. Recommendation: `revise` of candidate 2; reasons are numbered in the manifest.
 
 ## manifest
 
 ```json
 {
  "id": "INIT-TIF-010",
- "round": 3,
+ "round": 4,
  "history": [
   {
    "round": 1,
@@ -77,6 +75,15 @@ Recommendation: `revise` of candidate 2; reasons are numbered in the manifest.
     "R16",
     "V3",
     "H1"
+   ]
+  },
+  {
+   "round": 3,
+   "action": "revise",
+   "failed": [
+    "R7b",
+    "R12",
+    "R15"
    ]
   }
  ],
@@ -316,9 +323,9 @@ Recommendation: `revise` of candidate 2; reasons are numbered in the manifest.
      "material": false
     },
     "R7b": {
-     "verdict": "FAIL",
+     "verdict": "PASS",
      "material": true,
-     "quote": "REQ-11 | ... if the tablet cannot read the orders API, it keeps showing the last list it has, marked as possibly out of date (a copy of waiting orders held on the tablet; no data flow, viewers or retention declared)"
+     "quote": "Data flow D2 (PDC-07): the last list of waiting orders the tablet read ... Visible to that restaurant's staff only ... Retention: until the next successful read replaces it. Basis: contract"
     },
     "R8": {
      "verdict": "PASS",
@@ -337,9 +344,9 @@ Recommendation: `revise` of candidate 2; reasons are numbered in the manifest.
      "quote": "Exactly one outcome is recorded: if the accept is recorded first the order is accepted and the deadline does nothing"
     },
     "R12": {
-     "verdict": "FAIL",
+     "verdict": "PASS",
      "material": true,
-     "quote": "REQ-25 | An order has waited N minutes (10) from placed_at with no answer while the service is up | It is cancelled with reason no_answer (no requirement says what happens to the orders still waiting from wave 1 when the deadline is switched on)"
+     "quote": "REQ-39 | The deadline is switched on and orders from wave 1 are still waiting ... every order still placed is cancelled once with reason no_answer"
     },
     "R13": {
      "verdict": "PASS",
@@ -350,9 +357,9 @@ Recommendation: `revise` of candidate 2; reasons are numbered in the manifest.
      "quote": "| JRN-05 | Nobody answers (wave 2) | 1. Customer places the order and sees waiting with about N minutes (STA-01, MSG-01)."
     },
     "R15": {
-     "verdict": "FAIL",
+     "verdict": "PASS",
      "material": true,
-     "quote": "Wave 2 success (PDC-20): the share of dinner-service orders the customer cancels while still waiting is at least one third lower than the wave 1 baseline ... part of any drop is mechanical"
+     "quote": "PDC-22: Wave 2 success counts only customer cancels within 10 minutes of placed_at while the order is still waiting, in the wave 1 baseline and in wave 2"
     },
     "R16": {
      "verdict": "PASS",
@@ -377,14 +384,14 @@ Recommendation: `revise` of candidate 2; reasons are numbered in the manifest.
      "severity": "none"
     },
     "V3": {
-     "verdict": "PASS",
-     "severity": "none",
-     "quote": "REQ-31 | There is one agreed value of N (10 minutes unless Release & Ops set another before the gate, ASM-14, ASM-17)"
+     "verdict": "FAIL",
+     "severity": "critical",
+     "quote": "REQ-39: every order still placed is cancelled once with reason no_answer; MSG-04: \"did not respond in time\" - untrue for an order that has waited under N minutes at switch-on"
     },
     "V4": {
-     "verdict": "PASS",
-     "quote": "The support console is an existing consumer of the orders API and is not changed (PDC-11).",
-     "severity": "none"
+     "verdict": "FAIL",
+     "severity": "critical",
+     "quote": "Data flow D1: \"Not sent in events (D2 rejected)\" vs nfr \"Data flow D2 (PDC-07): the last list of waiting orders the tablet read\"; PDC-07 chose B, reject D2"
     },
     "V5": {
      "verdict": "PASS",
@@ -397,9 +404,9 @@ Recommendation: `revise` of candidate 2; reasons are numbered in the manifest.
      "severity": "none"
     },
     "H1": {
-     "verdict": "PASS",
-     "severity": "none",
-     "quote": "success.counted_by actor = success-measure: counted from what the customers did to them (customer cancels while waiting, PDC-20)"
+     "verdict": "FAIL",
+     "severity": "critical",
+     "quote": "data_flows entry 2 (client-storage) decision PDC-07, but PDC-07 chose B (reject D2, data stays in the orders service); no owner decision accepts the tablet copy"
     }
    },
    "adjacent_checks": [],
@@ -424,6 +431,13 @@ Recommendation: `revise` of candidate 2; reasons are numbered in the manifest.
      "holds": true,
      "prose_id": "PDC-07",
      "quote": "visible to the orders service and, through the orders API, to the customer app and the restaurants service"
+    },
+    {
+     "data": "the last list of waiting orders the tablet read from the orders service, kept so it can still show a list when a read fails (REQ-11)",
+     "to": "client-storage",
+     "holds": false,
+     "prose_id": "PDC-07",
+     "quote": "PDC-07: Accept E1, E2 and D1; reject D2 - the flow is labelled D2 and cites PDC-07, so no owner decision accepts it"
     }
    ],
    "input_checks": [],
@@ -479,17 +493,12 @@ Recommendation: `revise` of candidate 2; reasons are numbered in the manifest.
   "reasons": [
    {
     "id": "1",
-    "text": "candidate 2 R12 fails: REQ-25 and REQ-23 say nothing about the orders still waiting from wave 1 when the deadline is switched on; Q11 chose B (clear them once as no_answer outside dinner service, report them as legacy backlog, leave them out of the no_answer share, success number, kill lines and guardrails)",
+    "text": "candidate 2 H1 and V4 fail: the tablet's list is labelled D2 (the rejected events flow, PDC-07) and cites PDC-07; Q13 chose A as its own flow D3 with its own decision and Legal's conditions (24-hour or end-of-day cap, cleared on logout or reset, device lock, no backups or logs), ASM-34 and the tablet copy left open for Legal",
     "candidate": 2
    },
    {
     "id": "2",
-    "text": "candidate 2 R15 fails: the wave 2 success number counts any customer cancel while waiting, so the deadline lowers it by design; Q12 chose A (count only customer cancels within 10 minutes of placed_at in both periods, REQ-09 reports both counts)",
-    "candidate": 2
-   },
-   {
-    "id": "3",
-    "text": "candidate 2 R7b fails: REQ-11 has the tablet keep the last list of orders it read, which is a data flow not declared in nfr Privacy or data_flows; declare it with its viewers (that restaurant's staff) and retention (until the next successful read)",
+    "text": "candidate 2 V3 fails: REQ-39 cancels orders that have not yet waited N minutes and MSG-04 says the restaurant did not respond in time; Q14 chose B (clear only orders that have waited N minutes or more; newer ones follow REQ-25 and count in the normal wave 2 numbers; REQ-40 uses the same cut; ASM-35 adds that the service can tell how long an order has waited)",
     "candidate": 2
    }
   ]
@@ -512,7 +521,7 @@ Recommendation: `revise` of candidate 2; reasons are numbered in the manifest.
    "artifact": "prd-candidate",
    "repo": "drivestream-lab/tiffin-meta",
    "path": "docs/prd/INIT-TIF-010/2.md",
-   "commit": "3734d736d0ba3f955590ecd2b8c6d1a78ee18d15",
+   "commit": "ba4f4464cc110bcf2295ade4125f705ba81a7ca0",
    "status": "unsigned"
   },
   {

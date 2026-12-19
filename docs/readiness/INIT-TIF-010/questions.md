@@ -300,3 +300,48 @@ on-behalf-of: 0xbeefdead
 - answered-by: acting
 - round: 3
 - applies-to: 2
+
+## Q13 — Tablet keeps a copy of waiting orders · round 4, 1 of 2
+
+- question: Should the restaurant's tablet keep a copy of the last list of waiting orders it read, and show it (marked possibly out of date) when the orders service cannot be read?
+- scenario: The requirement REQ-11 says that if the tablet cannot read the orders API, it keeps showing the last list it has read, marked out of date (message MSG-17). That list holds what each customer ordered and where, stored on the tablet. Product decision PDC-07 (B, accept E1, E2 and D1, reject D2) covers only orders kept in the orders service, so no owner decision accepts this flow, and the PRD labels it "D2", the id of the rejected events flow. A new data flow is an owner decision.
+- example: A: "Data flow D3: the last list of waiting orders the tablet read from the orders service, kept on the tablet so it can show a list when a read fails. Visible to that restaurant's staff only. Replaced at the next successful read. Basis: contract." B: "When the tablet cannot read the orders API it shows only MSG-17; nothing is kept on the tablet."
+- recommendation: A — the data stays with the restaurant that already sees these orders for a short time, and staff keep a list when an order is most likely to be missed.
+- rests-on: the tablet shows orders its restaurant's staff already see [assumed]; a read failure of the orders API happens at times [assumed]
+- options:
+
+| option | text | pros | cons |
+|---|---|---|---|
+| **A** | Accept the tablet copy as its own data flow: client-storage, that restaurant's staff only, replaced at the next successful read, basis contract | Staff keep seeing open orders when a read fails; no change to the requirement or message or the budget | Customer order details sit on a tablet outside the orders service; Legal has not confirmed it (assumption ASM-34) |
+| **B** | Reject it: when the read fails the tablet shows only MSG-17 and no list; nothing is kept | No customer data held on the tablet | Staff may not know an order is waiting during a read failure |
+
+- raiser: product-manager
+- blocks: true
+- kind: data-flow
+- answer: A — The tablet keeps a copy of the last list of waiting orders, recorded as its own new data flow (D3, not D2) with its own decision id and without citing PDC-07: stored on the tablet only, visible only to staff of the restaurant that owns the orders, basis contract, replaced at the next successful read. Conditions added by the Product Lead from Legal's conditional view (not a firm Legal answer): a hard retention cap of 24 hours or the end of the service day; cleared on logout and when the tablet is deregistered or reset; a device lock or app login before the list shows; kept out of device backups and logs. Carry the tablet copy as an open Legal item (ASM-34 stays open; Legal needs the agreements in docs/advice/legal/, whether tablets are restaurant-owned and whether staff log in individually). Fallback: if Legal says no or the conditions do not fit the appetite, switch to B.
+- answered-by: acting
+- round: 4
+- applies-to: 2
+
+## Q14 — Fresh orders at switch-on · round 4, 2 of 2
+
+- question: When the deadline is switched on and clears the orders left waiting from wave 1 (requirement REQ-39, decided at Q11 B), should it also cancel an order placed only a few minutes earlier that has not yet waited N minutes (10)?
+- scenario: The requirement REQ-39 cancels every order still placed at switch-on with reason no_answer, and the customer sees message MSG-04, "did not respond in time". Switch-on is outside 17:00 to 22:00 but restaurants can still take orders then. An order placed two minutes before switch-on is cancelled while its restaurant still has most of its 10 minutes, and the message is untrue. Q11 settled the old backlog, not orders that are not overdue.
+- example: B: "At switch-on, outside 17:00 to 22:00, every order that has waited N minutes or more from placed_at is cancelled once with reason no_answer and reported as legacy backlog. An order placed less than N minutes earlier follows the normal deadline from its own placed_at and counts as a normal wave 2 order."
+- recommendation: B — it is the only option where the message is true for every order and no good order is lost; the extra rule is one line and the group is small.
+- rests-on: orders can be placed outside 17:00 to 22:00 [assumed]; the orders service can tell how long an order has waited at switch-on [assumed]
+- options:
+
+| option | text | pros | cons |
+|---|---|---|---|
+| **A** | Clear all, as written | One rule | A good order is lost; MSG-04 untrue for it |
+| **B** | Clear only orders that have waited N minutes (10) from placed_at; newer ones follow the normal deadline (requirement REQ-25) from their own placed_at and count as normal wave 2 orders | MSG-04 true for every cancelled order; no good order lost | Two groups to tell apart; the backlog count (requirement REQ-40) uses the same cut |
+| **C** | Clear all, but an order that waited under N minutes gets the plain cancel message (message MSG-05) | One rule; no false blame | A good order is still lost |
+
+- raiser: product-manager
+- blocks: true
+- kind: user-visible
+- answer: B — At switch-on only orders that have already waited N minutes (10) from placed_at are cleared, each once with reason no_answer and reported as legacy backlog; an order placed less than N minutes earlier follows the normal deadline (REQ-25) from its own placed_at and counts in the normal wave 2 numbers (no_answer share, success number, 15% kill line, 11-minute guardrail). REQ-39 reads "every order still placed that has waited N minutes or more from placed_at"; REQ-40 records the backlog count with the same cut; ASM-35 adds that the orders service can tell how long an order has waited at switch-on (Tech Lead, grounding). The cut moves with N.
+- answered-by: acting
+- round: 4
+- applies-to: 2
