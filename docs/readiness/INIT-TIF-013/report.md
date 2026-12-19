@@ -15,25 +15,27 @@ contributors: [mandate-test-2[bot]]
 ---
 
 
-# Readiness report — INIT-TIF-013, round 2
+# Readiness report — INIT-TIF-013, round 3
 
 ## impact
 
-Candidate 1 (revised after round 1) builds auto-decline in tiffin-orders with a `declined` status in tiffin-common, the wording in tiffin-customer-app, the tablet refusal in tiffin-restaurants and the refusal message for support in tiffin-console: 5 repos, about 5 M, one wave (PDC-15). The courier service ignores `order.declined` and is no change (CTR-03). The console change goes against the brief's "console as it is"; it is an acting answer (PDC-11) the owner must look at first.
+Candidate 1 (revised after round 2) builds auto-decline in tiffin-orders with a `declined` status in tiffin-common, the wording in tiffin-customer-app, the tablet refusal in tiffin-restaurants and the refusal message for support in tiffin-console: 5 repos, about 5 M, one wave (PDC-15). The courier service ignores `order.declined` (CTR-03). The console change goes against the brief's "console as it is"; it is an acting answer (PDC-11) the owner looks at first.
 
 ## grounding
 
-Catalogue seams only: tiffin-orders provides orders-api and order-events; tiffin-restaurants, tiffin-couriers and tiffin-console consume them (service catalogue). Candidate 1's CTR-01..CTR-04 now name common, customer app, restaurants and console; couriers appear as a receiver that ignores the event (R6 holds).
+Catalogue seams only: tiffin-orders provides orders-api and order-events; tiffin-restaurants, tiffin-couriers and tiffin-console consume them (service catalogue). Candidate 1's CTR-01..CTR-04 name common, customer app, restaurants and console; couriers appear as a receiver that ignores the event.
 
 ## questions
 
-No new question this round (cap 15): round 1's eleven answers are folded and every blocking question is answered. The one open kill assumption, ASM-02, was asked in round 1 (Q5, closed `open`: Release & Ops brings the check before signing the release) and is not asked again; ASM-04 is carried to grounding (Q10). The finding below needs no PM decision: it is a wording fix inside the same job.
+No new question this round (cap 15). Round 1's eleven answers are folded and every blocking question is answered. The open kill assumption ASM-02 was asked in round 1 (Q5, closed `open`: Release & Ops brings the check before the release is signed); ASM-03 (refuted) was asked as Q4 and replaced by Q1; ASM-04 is carried to grounding (Q10); no `OPQ` is open. Nothing asked here would change what we build.
 
-**The judgment asked for in the task (ASM-11/12/13/14).** R8 does not fail because of them. Each is a complete row (evidence, dependent REQ, default if false, confirm-by, status) that points to the merged fact: ASM-11/12/13 to ASM-01 (accepted-risk, shown false by the stated threshold) and ASM-14 to ASM-10 (refuted). The merge is explicit, so one fact has one decision (readiness Q11, PDC-14) and nothing is asked twice. The outline-assumption-lost check forces the thin rows; that is a tension between the lint and the "one fact, one assumption" rule, to be reported to the Product Lead, not worked around by the paper. Rule 8 is met: the outline's assumptions are carried as ASMs.
+**Round 2 findings, checked.** (1) V4 is fixed: REQ-15 and JRN-04 start the service with the setting OFF and check that an order left 10 minutes is not declined; REQ-04 and nfr reliability no longer need an order that survives the restart. (2) H1 is fixed: ASM-03 is a kill assumption in table and manifest, status refuted; readiness Q1 (`replaces: ASM-03`, answered, applies to candidate 1) is the answered `scope-change` that replaces it, so this is a revise, not a reshape. (3) D1: the seams row now says support sees the decline reason (MSG-04); the D1 sentence in nfr still says "support in the console", the wider and safer wording. It is harmless and is not scored as a FAIL.
 
-**Non-blocking note for the revise.** D1 says support sees the stored fields "in the console", but the console changes by one message only (MSG-04, which carries the decline reason). The statement overstates the audience; it is harmless and can be narrowed to "support sees the decline reason".
+**Finding to report, not worked around.** `prd_lint` prints `refuted-kill-assumption: ASM-03` for any refuted kill assumption; it does not read the question log, so it cannot see Q1. The author left the flag at `true` rather than flip it to pass the check, which is right. On the paper and the log, R8 and H1 hold (Q1 replaces ASM-03). But rule 9 makes a lint finding fail its row and `readiness_lint` refuses a yes on it, so R8 is FAIL and handover is no. I do not bend the paper; the finding goes to the Product Lead on an issue with what I would do (accept Q1 as the replacement, set the lint finding aside, run the red team next).
 
-**Pre-mortem (the release failed; why).** (1) Restarts at dinner time lose waiting orders: stated in REQ-12 and nfr reliability, durable orders first in Later, Release & Ops counts restarts for a month, ASM-02 open with the Release & Ops Lead. (2) The console change is refused by the owner: PDC-11 is first in the owner's packet; the build can drop CTR-04 and fall back to a silent failed click. (3) A wrong early decline: REQ-12 and the kill number. (4) The switch-off cannot be proven: the V4 finding below. (5) The kill assumption ASM-03 was reclassified as not killing the shape: the H1 finding below.
+**Also noted (non-blocking).** The recorded text of Q1 option A says "the check reads the setting on every pass"; the PRD now says the setting is read at start (a restart is needed, ASM-03). The PRD is the paper that binds; the owner's packet entry for Q1 should be read with that correction (the restart, the named window and redeploy as the way back are unchanged).
+
+**Pre-mortem (the release failed; why).** (1) Restarts at dinner time lose waiting orders: REQ-12, nfr reliability, durable orders first in Later, Release & Ops counts restarts for a month, ASM-02 open with them. (2) The owner refuses the console change: PDC-11 is first in the owner's packet; the rival below is the fallback and shows what the brief's "console as it is" costs. (3) A wrong early decline: REQ-12 and the kill number. (4) The switch-off cannot be proven: REQ-15 now can be run. (5) Nobody can read the weekly counts: REQ-14.
 
 ## eval
 
@@ -50,7 +52,7 @@ No new question this round (cap 15): round 1's eleven answers are folded and eve
 | R7 | PASS | nfr areas security..operations all "specified" |
 | R7a | PASS | "Untrusted input: none rendered, stored or forwarded. The decline reason is set by the system" |
 | R7b | PASS | D1 deadline, reason, declined and answered time (server-store); D2 order.declined event (other-repo); "basis: not personal data (PDC-06)" |
-| R8 | PASS | ASM-02 kill, evidence none, asked of the Release & Ops Lead (readiness Q5), status open until they check production; ASM-03 "refuted" by MAN-2728; ASM-11/12/13 "merged there" into ASM-01 and ASM-14 into ASM-10, each row complete (evidence, REQs, default, confirm-by, status) |
+| R8 | FAIL | ASM-02 kill, evidence none, asked of the Release & Ops Lead (readiness Q5), status open; ASM-03 kills_shape true, status refuted, closed as a replaced kill assumption by readiness Q1 (replaces ASM-03, answered, applies-to 1; PDC-10), but prd_lint: "refuted-kill-assumption: ASM-03 kills the shape and the evidence refutes it" (rule 9: a lint finding fails its row); ASM-11/12/13 merged into ASM-01 and ASM-14 into ASM-10, each row complete |
 | R9 | PASS | open-questions: "None"; OPQ-01 and OPQ-02 closed by readiness Q2 and Q8 and no longer cited |
 | R10 | PASS | non-goals Won't / Later / Discovered; "Adjacent: none. There are no live PRDs in docs/prd/" |
 | R11 | PASS | REQ-02 and REQ-05 state results, no storage or route; REQ-12 "the check runs every 30 seconds" is a bound, not a design |
@@ -67,14 +69,12 @@ No new question this round (cap 15): round 1's eleven answers are folded and eve
 | V1 | PASS | REQ-01..REQ-15 state conditions and results; MSG-01..MSG-04 state wording rules, no component or layout |
 | V2 | PASS | adjacent: [] and "There are no live PRDs in docs/prd/" |
 | V3 | PASS | REQ-12 "within 30 seconds" and REQ-10 "as before this change: accepted, or cancelled ... nothing in those texts is added or removed" are bounded in their own cells; REQ-07 "Exactly one outcome stands (accepted, or declined)" is bounded by "never shown both" |
-| V4 | FAIL (critical) | REQ-15 "The setting is OFF and an order placed earlier waits longer than 10 minutes" and REQ-04 "including orders that carried a deadline" vs REQ-12 "An order that is waiting at a restart is lost from memory" and JRN-04 "the service restarts": after the restart that turns the setting off no earlier order is left waiting, so the proof step cannot be run as written; nfr reliability "the check reads the setting on every pass" assumes a setting that changes without a restart (refuted, ASM-03) |
+| V4 | PASS | REQ-15 "The service is started with the setting OFF and an order is placed and left unanswered for 10 minutes" -> "The order is not declined (it carries no deadline)"; REQ-04 "orders held in memory at the restart are lost from memory and not declined (REQ-12)"; nfr reliability "the setting is read at start"; JRN-04 step 2 agrees; no section needs an order that survives the restart |
 | V5 | PASS | every cited id (CAP, REQ, JRN, CTR, ASM, PDC, STA, MSG) is defined in the candidate; no bare Q{n} left in the REQs |
-| V6 | N/A | no rival drafted; a lone candidate that is handover no |
-| H1 | FAIL (critical) | assumptions table "ASM-03 | Switching the setting off takes effect without a restart (kill assumption)" vs manifest ASM-03 "kills_shape": false; the outline carried it as a kill assumption and the Q1 log row "replaces ASM-03" needs a refuted kill assumption (bad-replaces). Other items hold: exposures E1-E3, D1/D2, STA-01..04, success.counted_by actor |
+| V6 | N/A | no rival drafted yet; this run names it (red_team) |
+| H1 | PASS | assumptions table "ASM-03 ... (kill assumption)" agrees with manifest ASM-03 "kills_shape": true and status refuted (prose: "closed as a replaced kill assumption (readiness Q1)"); exposures E1-E3, D1/D2, STA-01..04 hold; success.counted_by actor = REQ-... support contacts; budget 5 repos, 1 wave = PDC-15 |
 
-Material FAILs: 0. Critical: 2 (V4, H1). Lint: prd_lint PASS. Handover: **no**.
-
-Revise list for candidate 1 (no new question): (1) REQ-15 and JRN-04: the proof step starts the service with the setting OFF, places an order, and checks that it is not declined after 10 minutes (no deadline is stamped); (2) REQ-04: drop "including orders that carried a deadline" (a restart loses them, REQ-12); (3) nfr reliability and rollback: drop "reads the setting on every pass"; the setting is read at start; (4) ASM-03: keep `kills_shape: true` as the outline carried it, status refuted, so that readiness Q1 (replaces ASM-03, PDC-10) closes it as a replaced kill assumption; (5) narrow D1's audience for the console to the decline reason.
+Material FAILs: 1 (R8, on the lint finding only). Critical: 0. Lint: prd_lint FAIL `refuted-kill-assumption: ASM-03`. Handover: **no** (rule 9; `lint-overruled`). Judged on the paper alone, R8 holds and handover would be yes.
 
 ### Comparison
 
@@ -82,14 +82,14 @@ One candidate scored; no comparison.
 
 ### Recommendation
 
-Revise candidate 1. Reasons: (1) candidate 1 fails V4 and H1 (critical): REQ-15 / REQ-04 against REQ-12 and ASM-02, and ASM-03 "kill assumption" in the table against kills_shape false in the manifest; (2) the fix stays inside the job and needs no new question. After the revise: the facts are one handover-yes candidate on a large item (5 repos, scope brought in after the outline), so the next round runs the red team with a rival within a smaller budget (at most 4 repos, 1 wave, for example the brief's literal "console as it is"), which cannot be skipped.
+Revise candidate 1 once the Product Lead has said how the lint's finding is cleared (see Finding below). Reasons: (1) R8 fails only on prd_lint's `refuted-kill-assumption: ASM-03`; every other row, V4 and H1 now pass; (2) the paper and Q1 agree that ASM-03 is replaced, and the author rightly did not flip the flag. When it is cleared, candidate 1 is handover yes alone on a large item (5 repos): the red team runs, cannot be skipped, and its rival must fit at most 4 repos and 1 wave. The red team is held until then: it is only run for a handover-yes candidate. A rival I would name (for the next round, not scored here): record the auto-decline as a cancelled order with the reason, with no new status and no console change (about 3 repos, 1 wave).
 
 ## manifest
 
 ```json
 {
  "id": "INIT-TIF-013",
- "round": 2,
+ "round": 3,
  "history": [
   {
    "round": 1,
@@ -99,6 +99,14 @@ Revise candidate 1. Reasons: (1) candidate 1 fails V4 and H1 (critical): REQ-15 
     "R8",
     "R17",
     "V3",
+    "V4",
+    "H1"
+   ]
+  },
+  {
+   "round": 2,
+   "action": "revise",
+   "failed": [
     "V4",
     "H1"
    ]
@@ -155,8 +163,8 @@ Revise candidate 1. Reasons: (1) candidate 1 fails V4 and H1 (critical): REQ-15 
      "quote": "D1 deadline, reason, declined and answered time (server-store); D2 order.declined event (other-repo); \"basis: not personal data (PDC-06)\""
     },
     "R8": {
-     "verdict": "PASS",
-     "quote": "ASM-02 kill, evidence none, asked of the Release & Ops Lead (readiness Q5), status open until they check production; ASM-03 \"refuted\" by MAN-2728; ASM-11/12/13 \"merged there\" into ASM-01 and ASM-14 into ASM-10, each row complete (evidence, REQs, default, confirm-by, status)"
+     "verdict": "FAIL",
+     "quote": "ASM-02 kill, evidence none, asked of the Release & Ops Lead (readiness Q5), status open; ASM-03 kills_shape true, status refuted, closed as a replaced kill assumption by readiness Q1 (replaces ASM-03, answered, applies-to 1; PDC-10), but prd_lint: \"refuted-kill-assumption: ASM-03 kills the shape and the evidence refutes it\" (rule 9: a lint finding fails its row); ASM-11/12/13 merged into ASM-01 and ASM-14 into ASM-10, each row complete"
     },
     "R9": {
      "verdict": "PASS",
@@ -214,9 +222,9 @@ Revise candidate 1. Reasons: (1) candidate 1 fails V4 and H1 (critical): REQ-15 
      "severity": "none"
     },
     "V4": {
-     "verdict": "FAIL",
-     "quote": "REQ-15 \"The setting is OFF and an order placed earlier waits longer than 10 minutes\" and REQ-04 \"including orders that carried a deadline\" vs REQ-12 \"An order that is waiting at a restart is lost from memory\" and JRN-04 \"the service restarts\": after the restart that turns the setting off no earlier order is left waiting, so the proof step cannot be run as written; nfr reliability \"the check reads the setting on every pass\" assumes a setting that changes without a restart (refuted, ASM-03)",
-     "severity": "critical"
+     "verdict": "PASS",
+     "severity": "none",
+     "quote": "REQ-15 \"The service is started with the setting OFF and an order is placed and left unanswered for 10 minutes\" -> \"The order is not declined (it carries no deadline)\"; REQ-04 \"orders held in memory at the restart are lost from memory and not declined (REQ-12)\"; nfr reliability \"the setting is read at start\"; JRN-04 step 2 agrees; no section needs an order that survives the restart"
     },
     "V5": {
      "verdict": "PASS",
@@ -225,13 +233,13 @@ Revise candidate 1. Reasons: (1) candidate 1 fails V4 and H1 (critical): REQ-15 
     },
     "V6": {
      "verdict": "N/A",
-     "quote": "no rival drafted; a lone candidate that is handover no",
-     "severity": "none"
+     "severity": "none",
+     "quote": "no rival drafted yet; this run names it (red_team)"
     },
     "H1": {
-     "verdict": "FAIL",
-     "quote": "assumptions table \"ASM-03 | Switching the setting off takes effect without a restart (kill assumption)\" vs manifest ASM-03 \"kills_shape\": false; the outline carried it as a kill assumption and the Q1 log row \"replaces ASM-03\" needs a refuted kill assumption (bad-replaces). Other items hold: exposures E1-E3, D1/D2, STA-01..04, success.counted_by actor",
-     "severity": "critical"
+     "verdict": "PASS",
+     "severity": "none",
+     "quote": "assumptions table \"ASM-03 ... (kill assumption)\" agrees with manifest ASM-03 \"kills_shape\": true and status refuted (prose: \"closed as a replaced kill assumption (readiness Q1)\"); exposures E1-E3, D1/D2, STA-01..04 hold; success.counted_by actor = REQ-... support contacts; budget 5 repos, 1 wave = PDC-15"
     }
    },
    "adjacent_checks": [],
@@ -252,7 +260,7 @@ Revise candidate 1. Reasons: (1) candidate 1 fails V4 and H1 (critical): REQ-15 
      "what": "support's console shows the refusal when support tries to accept a declined order",
      "holds": true,
      "prose_id": "REQ-06",
-     "quote": "REQ-06: \"The console shows support MSG-04 (the order was declined automatically and cannot be accepted)\""
+     "quote": "REQ-06: \"The console shows support MSG-04 (the order was declined automatically and cannot be accepted)\"; seams: \"support sees the decline reason (MSG-04) on a refused accept; nothing else changes\""
     }
    ],
    "data_checks": [
@@ -261,7 +269,7 @@ Revise candidate 1. Reasons: (1) candidate 1 fails V4 and H1 (critical): REQ-15 
      "to": "server-store",
      "holds": true,
      "prose_id": "REQ-14",
-     "quote": "REQ-14: \"The order records when it was answered and, for a decline, when it was declined\""
+     "quote": "REQ-14: \"The order records when it was answered and, for a decline, when it was declined\"; D1 in nfr: \"seen by the orders service, the customer (the reason) and support in the console\" (seams narrows support to the decline reason, MSG-04; the wider line is the safe side)"
     },
     {
      "data": "an order.declined event",
@@ -308,12 +316,12 @@ Revise candidate 1. Reasons: (1) candidate 1 fails V4 and H1 (critical): REQ-15 
   "reasons": [
    {
     "id": "1",
-    "text": "candidate 1 fails V4 and H1 (critical): ASM-03 is a kill assumption in the table but kills_shape false in the manifest (readiness Q1 replaces ASM-03, so it must stay a refuted kill assumption), and REQ-15 and REQ-04 need an order stamped before the switch-off to still be waiting after the restart, while REQ-12 and ASM-02 say a restart loses every waiting order, so the proof step cannot be run as written",
+    "text": "candidate 1 fails R8 on the lint: prd_lint prints refuted-kill-assumption for ASM-03 (kills_shape true, status refuted) and readiness_lint refuses handover yes on it (lint-overruled); the paper and the log agree that readiness Q1 (replaces ASM-03, PDC-10) replaces it, so every other row, V4 and H1 PASS and no PM question is open",
     "candidate": 1
    },
    {
     "id": "2",
-    "text": "the fix stays inside the job and needs no new question: REQ-15 and JRN-04 test the switch-off with the service started with the setting OFF, ASM-03 stays a refuted kill assumption (a placed order older than 10 minutes is not declined), REQ-04 drops \"including orders that carried a deadline\", and nfr reliability drops \"reads the setting on every pass\"",
+    "text": "no write-prd revise can clear it without bending the paper (flipping kills_shape to false is the H1 failure of round 2, and reshape discards a shape the Product Lead's acting answer Q1 kept); the Product Lead decides how the lint is cleared, then the red team runs next round: a large item (5 repos) cannot skip it and its rival must fit at most 4 repos and 1 wave",
     "candidate": 1
    }
   ]
@@ -329,7 +337,7 @@ Revise candidate 1. Reasons: (1) candidate 1 fails V4 and H1 (critical): REQ-15 
    "artifact": "prd-candidate",
    "repo": "drivestream-lab/tiffin-meta",
    "path": "docs/prd/INIT-TIF-013/1.md",
-   "commit": "3a4c321ed433bc96bff5010eaa6b794a8936b003",
+   "commit": "d581694ab9e20e05471e465a2f387c4f0744772f",
    "status": "unsigned"
   },
   {
@@ -350,6 +358,11 @@ Revise candidate 1. Reasons: (1) candidate 1 fails V4 and H1 (critical): REQ-15 
    "source": "outline",
    "what": "the outline is not signed on the integration branch",
    "effect": "carried decisions Q2 to Q7 are acting answers waiting for the owner"
+  },
+  {
+   "source": "prd-candidate",
+   "what": "prd_lint still prints refuted-kill-assumption for ASM-03, which the lint cannot see is replaced by readiness Q1",
+   "effect": "expected until the answered replaces question is read; ASM-03 is not flipped to pass the check"
   }
  ]
 }
