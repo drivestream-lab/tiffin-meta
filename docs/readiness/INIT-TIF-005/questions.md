@@ -1,0 +1,349 @@
+---
+contract-version: "3"
+skill: run-readiness
+skill-version: 3.0.0-rc.9.2
+kind: initiative
+repo: drivestream-lab/tiffin-meta
+role: product-manager
+lane: pm
+act: judge
+actor: claude-code
+actor-type: agent
+model: claude-sonnet-5-5
+on-behalf-of: mandate
+---
+
+# Questions — INIT-TIF-005
+
+## Q1 — Orders placed while the restaurant is closed · round 1, 1 of 14
+
+- question: What does this item do with an order placed while the restaurant is closed (outside 11:00 to 23:30 or the restaurant's own hours): cut, later, or bring in?
+- scenario: A customer places an order at 23:45 or before opening. The outline's scope does not say what happens, requirement REQ-01 starts the clock only when the restaurant is open, and the candidate lists it as discovered surface. Without a decision a customer in that case gets no answer, which breaks the goal of every order answered by 10 minutes.
+- example: An order placed while the restaurant is closed is answered at once as cancelled with the reason "restaurant closed"; the customer is told when the restaurant opens; it is reported apart and is not in the 10-minute measure.
+- recommendation: A — The job fails for these customers otherwise, and the cost is one message and one report line. It is cheap to reverse because it is a setting-sized rule.
+- rests-on: opening hours are 11:00 to 23:30 every day [observed: intake § Context, Opening hours are 11:00 to 23:30 every day]; whether the product lets a customer order while closed today [assumed: ASM-04]
+- options:
+
+| option | text | pros | cons |
+|---|---|---|---|
+| **A** | Bring in: Tiffin answers it at once as cancelled, reason "restaurant closed", the customer is told (message MSG-05), it is reported apart from the measure | The customer gets a true answer at once; no order is left without one | Adds one message and one report line to the first release |
+| **B** | Later: this item does not handle it; such orders are listed apart and not counted | Smaller first release | Those customers still wait with no answer; the goal is not met for them |
+| **C** | Cut: not this item, no promise | Nothing added | Same customer outcome as B and no list |
+
+- raiser: product-manager
+- blocks: true
+- kind: scope-change
+- answer: 
+- round: 1
+- applies-to: 1
+- targets: OPQ-01, R18
+
+## Q2 — When the 14-day restaurant notice must start · round 1, 2 of 14
+
+- question: On what date must the 14-day written notice to restaurants start so that the 4 weeks and 31 March 2027 hold?
+- scenario: The year-end target needs four full weeks live before 31 March 2027 (the kill line counts four weeks), and the partner agreement needs 14 days' written notice before the handling changes. The build takes 4 weeks. The candidate does not fix a date; the partner team needs one to plan the phone calls to the 40 largest.
+- example: The partner team sends the notice in the first week after the PRD is signed and no later than 17 February 2027; the handling goes live no earlier than 14 days after every active restaurant was notified and no later than 3 March 2027.
+- recommendation: A — Only A keeps both the 14-day promise and four live weeks inside 31 March. B and C each give up one line of the objective.
+- rests-on: restaurants get 14 days' written notice [observed: intake § Context, Tiffin gives the partner 14 days' written notice before changing how orders reach the partner or how the partner must handle them.]; the target date is 31 March 2027 [observed: intake § Context, Tiffin's year runs from April to March, so "year end" in its targets is 31 March 2027.]; the partner team can notify every active restaurant in that time [assumed: ASM-11]
+- options:
+
+| option | text | pros | cons |
+|---|---|---|---|
+| **A** | Notice goes out in the first week after the PRD is signed, in parallel with the build; go-live is the later of the end of the build and 14 days after every restaurant was notified; latest notice 17 February 2027, latest go-live 3 March 2027 | Notice and build run together; the four live weeks fit before 31 March | The notice names a date before the build is certain, so a slip means a corrected notice |
+| **B** | Notice starts only when the build is done | The date is certain | 14 more days; four live weeks no longer fit before 31 March 2027 |
+| **C** | Move the target date | No pressure on the notice | Changes the objective's measure date; goes back to the outline |
+
+- raiser: product-manager
+- blocks: true
+- kind: scope
+- answer: 
+- round: 1
+- applies-to: 1
+- targets: OPQ-02, R1
+
+## Q3 — What a support cancel before the deadline makes of the order · round 1, 3 of 14
+
+- question: When support cancels an order for "restaurant told us by phone" or "restaurant closed" before the 8 minutes are up, which status does the order take and what does the customer read?
+- scenario: requirement REQ-14 lets support cancel before the deadline for those two reasons, and journey JRN-03 moves the order to STA-04 (cancelled-no-answer, "the restaurant did not answer in time"), and message MSG-04 tells the customer "did not answer in time". But the restaurant did answer (it phoned), or it was closed. The status would be untrue when shown, against objective line OBJ-03 and customer terms C3, and STA-04 would mean two things.
+- example: Before the deadline support can accept or reject for the restaurant; a restaurant that told support by phone it cannot take the order, or is closed, is a reject and the customer sees declined (MSG-03). Support cancels only at or after the deadline, and that order is cancelled-no-answer.
+- recommendation: A — It keeps the four statuses the outline settled and every status true when shown. B and C each need a new status or a less true message.
+- rests-on: the four states and their meanings [observed: outline Q5 answer]; each status is true when shown [observed: intake § Context, each status is true when we show it]
+- options:
+
+| option | text | pros | cons |
+|---|---|---|---|
+| **A** | Before the deadline support can accept or reject only; "restaurant told us by phone" or "restaurant closed" is a reject, so the order becomes declined (domain state STA-03, message MSG-03). Support's cancel is allowed only at or after the deadline, giving STA-04 | Every status keeps one meaning and is true when shown; no new status | Support loses a cancel before the deadline; the reasons list becomes reject reasons |
+| **B** | Add a fifth status "cancelled by restaurant request" with its own message | Exact wording for the customer | A new status for the first release and for restaurants; the outline settled four |
+| **C** | Keep STA-04 and change MSG-04 to say "we cancelled your order" without a reason | Fewest edits | The customer is told less than is true; hides who answered |
+
+- raiser: product-manager
+- blocks: true
+- kind: domain-state
+- answer: 
+- round: 1
+- applies-to: 1
+- targets: R17, H1, V4
+
+## Q4 — A customer cancelling their own waiting order · round 1, 4 of 14
+
+- question: Does this item cover a customer cancelling their own order while it waits: cut, later, or bring in?
+- scenario: The outline names the customer as someone who waits and is told, and nothing else. A customer who orders by mistake may cancel while the clock runs, which would be a third party answering the same order as the restaurant and Tiffin (requirement REQ-08, requirement REQ-09, journey JRN-07). Whether the app allows it today is not known from these papers.
+- example: This item does not add or change a customer's own cancel. Whatever the customer can do today, if it ends the waiting order it is one of the answers under the one-winner rule (REQ-08), recorded with who and why, and the customer sees the winner's status.
+- recommendation: A — The first release is already full at 4 weeks and A keeps the outline's scope, while the one-winner rule keeps objective line OBJ-02 true if the case exists.
+- rests-on: the budget is 4 weeks and SCP-05 flexes first [observed: outline Q1 answer]; a customer can cancel a waiting order today [assumed: ASM-02]
+- options:
+
+| option | text | pros | cons |
+|---|---|---|---|
+| **A** | Cut: this item does not change what a customer can do today; if they can cancel today, it counts as an answer under REQ-08's one-winner rule | Scope unchanged; one rule for any answer | The customer-cancel case is unspecified until the impact map shows if it exists |
+| **B** | Later: a separate item decides it | Named and kept | Same as A in this release |
+| **C** | Bring in: specify the customer's cancel, its message and its record | Complete answer story | New surface in a 4-week budget; the first release must cover scope item SCP-01 to scope item SCP-04 and scope item SCP-06 |
+
+- raiser: product-manager
+- blocks: true
+- kind: scope-change
+- answer: 
+- round: 1
+- applies-to: 1
+- targets: R12, R18
+
+## Q5 — Where the customer's charge fires · round 1, 5 of 14
+
+- question: Tech Lead, from the code: does the customer's charge fire at the moment the restaurant accepts, and can a cancel follow a charge today?
+- scenario: The shape fails if a charged order can show as cancelled (the kill line). Requirements REQ-08 and REQ-09 and objective line OBJ-02 rest on where the charge fires. The outline records that accept and cancel can both succeed and that a cancel is allowed after accept (MAN-3360) but not where the charge happens. The kill assumption is asked now, since a refutation reshapes the PRD.
+- example: Confirmed by the Tech Lead: the charge fires only on accept (orders/routes accept path) and a cancel after accept can be refused by the order's state.
+- recommendation: A — Settling it now costs one yes or no and protects the whole shape; carrying it risks wasted work if it is false.
+- rests-on: a cancel is allowed after accept and both can succeed [observed: outline Q3, MAN-3360]; where the charge fires [none: ASM-01]
+- options:
+
+| option | text | pros | cons | closes |
+|---|---|---|---|---|
+| **A** | Confirmed: the charge fires on accept, in one place, and a guard on the order's state can stop a cancel after it | Requirements REQ-08 and REQ-09 stand as written | Relies on the Tech Lead's reading of the code | confirmed |
+| **B** | Refuted: the charge fires elsewhere or in more than one place, so a cancel can follow a charge | Found before the build | Reshape: OBJ-02 needs a different guard, scope and appetite may change | refuted |
+| **C** | Carried to the impact map with if false: the order store guards it | No wait | The shape may be built on a fact that kills it; work before the check is lost | carried |
+
+- raiser: product-manager
+- blocks: true
+- kind: assumption
+- answer: 
+- round: 1
+- applies-to: 1
+- targets: ASM-01, R8
+- asked-to: tech-lead
+- evidence: none
+
+## Q6 — Whether lost new-order events explain today's unanswered orders · round 1, 6 of 14
+
+- question: Tech Lead, from the code: can a new-order event be lost before it reaches the restaurant's tablet today, so that some of the 2% unanswered orders never reached the restaurant?
+- scenario: If it can, the clock would cancel orders the restaurant never saw. The accept rate would fall toward the 94% guardrail and the restaurant would be blamed. The candidate's default says the record must say so and that the no-penalty requirement REQ-07 must not count it, which REQ-07 does not yet say.
+- example: Confirmed by the Tech Lead: the new-order event is sent once and is not retried (orders/events), so a lost event leaves the order waiting without the restaurant seeing it.
+- recommendation: B — The answer is a yes or no from the code; settling it now fixes REQ-07 either way, and the guardrail is on the 94% accept rate.
+- rests-on: about 2% of orders are unanswered [observed: intake § Context, About 2% of orders are still unanswered 10 minutes after they were placed]; the accept rate is 94% [observed: intake § Context, The restaurant accept rate is 94%]; whether an event is lost [none: ASM-03]
+- options:
+
+| option | text | pros | cons | closes |
+|---|---|---|---|---|
+| **A** | Confirmed: events can be lost today and explain part of the 2% | Revise adds a cancel reason "the order did not reach the restaurant" and excludes it from the restaurant's record (REQ-07) | One more reason and a count to build | confirmed |
+| **B** | Refuted: no new-order event is lost today; unanswered orders reached the restaurant | Requirements stand as written | None | refuted |
+| **C** | Carried to the impact map with if false: the accept rate falls and the restaurant is blamed | No wait | The guardrail may break after release | carried |
+
+- raiser: product-manager
+- blocks: true
+- kind: assumption
+- answer: 
+- round: 1
+- applies-to: 1
+- targets: ASM-03, R8
+- asked-to: tech-lead
+- evidence: none
+
+## Q7 — Support recording a restaurant's phoned answer · round 1, 7 of 14
+
+- question: Legal Adviser: may support's recording of a restaurant's phoned accept or reject count as the restaurant's own answer under customer terms C1 and C2?
+- scenario: Requirement REQ-14 lets support accept for a restaurant, which charges the customer. If it does not count as the restaurant's own accept, a customer is charged for an order the restaurant did not accept.
+- example: Support may accept or reject on a restaurant's phoned answer; it counts as the restaurant's own answer under C1 and C2.
+- recommendation: A — The Legal Adviser owns this fact; the PRD is written to it, so a yes closes it now.
+- rests-on: an order is a request until the restaurant accepts [observed: intake § Context, An order is a request until the restaurant accepts it.]; the customer is charged on acceptance [observed: intake § Context, The customer is charged on acceptance; nothing is charged or held before]; whether support's record counts [none: ASM-07]
+- options:
+
+| option | text | pros | cons | closes |
+|---|---|---|---|---|
+| **A** | Confirmed: it counts as the restaurant's accept or reject | Requirements stand as written | Depends on the Legal Adviser's reading | confirmed |
+| **B** | Refuted: it does not; support may only reject or cancel and accepting is left to the restaurant | Found before the build | The requirement changes to the default | refuted |
+
+- raiser: product-manager
+- blocks: true
+- kind: assumption
+- answer: 
+- round: 1
+- applies-to: 1
+- targets: ASM-07, R8
+- asked-to: legal-adviser
+- evidence: none
+
+## Q8 — What the waiting message may say · round 1, 8 of 14
+
+- question: Legal Adviser: may the waiting message say Tiffin cancels an order the restaurant does not answer, without promising a time, under customer terms C3?
+- scenario: Message MSG-01 tells the customer "If they do not answer, we cancel the order and tell you". A message that overstates a promise is a legal risk, and requirement REQ-10 asks legal to review the wording.
+- example: The waiting message says Tiffin cancels an order the restaurant does not answer and gives no time.
+- recommendation: A — The Legal Adviser owns this fact; the PRD is written to it, so a yes closes it now.
+- rests-on: each status is true when shown and no delivery time is promised [observed: intake § Context, we do not promise a delivery time we cannot keep]; whether the sentence is a promise [none: ASM-08]
+- options:
+
+| option | text | pros | cons | closes |
+|---|---|---|---|---|
+| **A** | Confirmed: the sentence may be said as written | Requirements stand as written | Depends on the Legal Adviser's reading | confirmed |
+| **B** | Refuted: it may not; the wording is cut to "waiting for the restaurant" | Found before the build | The requirement changes to the default | refuted |
+
+- raiser: product-manager
+- blocks: true
+- kind: assumption
+- answer: 
+- round: 1
+- applies-to: 1
+- targets: ASM-08, R8
+- asked-to: legal-adviser
+- evidence: none
+
+## Q9 — Counting the 8 minutes from the placed time · round 1, 9 of 14
+
+- question: Legal Adviser: may the restaurant's 8 minutes under partner agreement P2, "of receiving it", be counted from the time the order was placed?
+- scenario: Requirements REQ-01 and REQ-05 start the clock at placement so that the 10-minute line holds. If the agreement means receipt by the restaurant, the clock starts later and the 10-minute line holds only if receipt is within 2 minutes.
+- example: The 8 minutes run from the time the order was placed.
+- recommendation: A — The Legal Adviser owns this fact; the PRD is written to it, so a yes closes it now.
+- rests-on: the partner has 8 minutes of receiving it [observed: intake § Context, The partner accepts or rejects each order within 8 minutes of receiving it during its opening hours.]; whether placed time counts [none: ASM-09]
+- options:
+
+| option | text | pros | cons | closes |
+|---|---|---|---|---|
+| **A** | Confirmed: placed time may be the start | Requirements stand as written | Depends on the Legal Adviser's reading | confirmed |
+| **B** | Refuted: the clock starts at receipt, so the 10-minute line holds only when receipt is within 2 minutes | Found before the build | The requirement changes to the default | refuted |
+
+- raiser: product-manager
+- blocks: true
+- kind: assumption
+- answer: 
+- round: 1
+- applies-to: 1
+- targets: ASM-09, R8
+- asked-to: legal-adviser
+- evidence: none
+
+## Q10 — Whether the announcement and email are written notice · round 1, 10 of 14
+
+- question: Legal Adviser: is an announcement in the partner app plus an email, with a phone call to the 40 largest, written notice under partner agreement P4?
+- scenario: Requirement REQ-18 relies on it for the 14-day notice and objective line OBJ-04. If it is not enough, another written form is added before go-live.
+- example: Restaurants are given written notice by an announcement in the partner app plus an email at least 14 days before, the 40 largest also by phone.
+- recommendation: A — The Legal Adviser owns this fact; the PRD is written to it, so a yes closes it now.
+- rests-on: 14 days' written notice is required [observed: intake § Context, Tiffin gives the partner 14 days' written notice before changing how orders reach the partner or how the partner must handle them.]; restaurants are told by announcement and email [observed: intake § Context, Restaurants are told of changes by an announcement in the partner app plus an email]; whether it is written notice [none: ASM-10]
+- options:
+
+| option | text | pros | cons | closes |
+|---|---|---|---|---|
+| **A** | Confirmed: that is written notice | Requirements stand as written | Depends on the Legal Adviser's reading | confirmed |
+| **B** | Refuted: it is not; another written form is added | Found before the build | The requirement changes to the default | refuted |
+
+- raiser: product-manager
+- blocks: true
+- kind: assumption
+- answer: 
+- round: 1
+- applies-to: 1
+- targets: ASM-10, R8
+- asked-to: legal-adviser
+- evidence: none
+
+## Q11 — Whether the partner team can notify every restaurant in time · round 1, 11 of 14
+
+- question: Business Owner (partner team): can the partner team notify every active restaurant, phone the 40 largest and log it within the time before go-live?
+- scenario: Requirement REQ-18 holds the handling until every active restaurant was notified 14 days earlier. If the team cannot, go-live moves later and the 31 March 2027 target is at risk.
+- example: The partner team can notify about 300 active restaurants by announcement and email and phone the 40 largest within a week of sign-off.
+- recommendation: A — The Business Owner owns this fact; the PRD is written to it, so a yes closes it now.
+- rests-on: the partner team has 6 people and phones the 40 largest [observed: intake § Context, Partner team: 6 people; tells restaurants about changes and phones the 40 largest partners.]; the time needed [none: ASM-11]
+- options:
+
+| option | text | pros | cons | closes |
+|---|---|---|---|---|
+| **A** | Confirmed: it can, in the first week after sign-off | Requirements stand as written | Depends on the Business Owner's reading | confirmed |
+| **B** | Refuted: it cannot in that time; go-live moves later | Found before the build | The requirement changes to the default | refuted |
+
+- raiser: product-manager
+- blocks: true
+- kind: assumption
+- answer: 
+- round: 1
+- applies-to: 1
+- targets: ASM-11, R8
+- asked-to: business-owner
+- evidence: none
+
+## Q12 — Three code facts no decision rests on: carry them · round 1, 12 of 14
+
+- question: Tech Lead: are the three code facts confirmed, refuted, or carried to the impact map? They are who owns the tablet app and whether it can be changed (assumption ASM-02), the format and time zone of opening hours (assumption ASM-04), and whether a customer message channel exists (assumption ASM-05).
+- scenario: No decision of this PRD rests on them: the nudge may flex, the unreadable-hours fallback (requirement REQ-20) already covers the hours format, and the app status is the minimum for the customer message. The impact map reads the code and closes each; carrying them costs no wait.
+- example: ASM-02, ASM-04 and ASM-05 are code facts carried to the impact map, owned by the Tech Lead, each with the default the PRD states if false.
+- recommendation: C — None of the three changes the shape or a requirement, and each has a default that keeps the objective.
+- rests-on: the nudge may flex [observed: outline Q2 answer]; the tablet app's owner [none: ASM-02]; the hours format [none: ASM-04]; a message channel [assumed: ASM-05]
+- options:
+
+| option | text | pros | cons | closes |
+|---|---|---|---|---|
+| **A** | Confirmed: the Tech Lead checked the code and each holds as written | Facts known before the build | A wait for a check that no decision needs | confirmed |
+| **B** | Refuted: the Tech Lead checked and at least one is false | The default applies at once | The nudge drops out, or the fallback or app status stands | refuted |
+| **C** | Carried to the impact map with if false: ASM-02 drops the nudge, ASM-04 means the fallback applies to every restaurant, ASM-05 leaves the app status only | No wait; each has a default that keeps the objective | The fact is checked after the PRD is signed | carried |
+
+- raiser: product-manager
+- blocks: false
+- kind: assumption
+- answer: 
+- round: 1
+- applies-to: 1
+- targets: ASM-02, ASM-04, ASM-05, R8
+- item-closes: ASM-02=carried, ASM-04=carried, ASM-05=carried
+- asked-to: tech-lead
+- evidence: ASM-02=none, ASM-04=none, ASM-05=assumed
+
+## Q13 — Does the restaurant nudge stay in on a bet · round 1, 13 of 14
+
+- question: Is the nudge (a reminder to the restaurant while an order waits) kept on the bet that a nudged restaurant answers sooner, with a release signal that shows it wrong?
+- scenario: Requirement REQ-16 sends a reminder at 3 and 6 minutes. Only real use shows whether a nudged restaurant answers sooner; the nudge may flex and the clock answers anyway.
+- example: A restaurant that is nudged answers sooner. This is a bet, shown false by fewer than 20% of nudged orders answered within 2 minutes after a nudge, at release.
+- recommendation: A — The nudge may flex, costs little to leave in, and the signal ends the doubt; the clock still answers every order either way.
+- rests-on: the nudge may flex [observed: outline Q2 answer]; a nudged restaurant answers sooner [assumed: ASM-06]
+- options:
+
+| option | text | pros | cons | closes |
+|---|---|---|---|---|
+| **A** | Accept the bet, shown false by fewer than 20% of nudged orders answered within 2 minutes after a nudge, checked at release | Keeps the nudge; a clear signal | A nudge that does nothing is built for a release | accepted-risk |
+| **B** | Drop the nudge now | Smaller release | Loses a possible gain in accept rate and answer time | overridden |
+
+- raiser: product-manager
+- blocks: false
+- kind: assumption
+- answer: 
+- round: 1
+- applies-to: 1
+- targets: ASM-06, R8
+- evidence: assumed
+
+## Q14 — The customer message channel beyond the app status · round 1, 14 of 14
+
+- question: Does the first release send the customer a message beyond the app status, and which?
+- scenario: The outline accepted a service message to the customer but left the channel to this PRD. Requirement REQ-11 tells the customer within 60 seconds. Whether a channel exists is assumption ASM-05, carried to the impact map; the answer sets the default the spec uses.
+- example: The customer sees the final answer in the app status within 60 seconds; if a message channel already exists, the same answer is sent once as a service message, not marketing.
+- recommendation: A — It keeps the budget and the objective's "told" line through the app status, and it is cheap to change later.
+- rests-on: a message about the order's answer is a service message [observed: intake § Context, A message telling the customer about their order's answer is a service message, not marketing.]; a channel exists [assumed: ASM-05]
+- options:
+
+| option | text | pros | cons |
+|---|---|---|---|
+| **A** | App status only; a message channel only if one exists today | No new channel to build; a service message under a channel that exists | The customer who does not open the app learns late |
+| **B** | Require a message channel (a push or a text) in the first release | Customer learns at once | May not exist and cannot be built in 4 weeks; breaks the appetite |
+
+- raiser: product-manager
+- blocks: false
+- kind: user-visible
+- answer: 
+- round: 1
+- applies-to: 1
+- targets: OPQ-03, R9
