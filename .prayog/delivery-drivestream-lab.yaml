@@ -1,0 +1,45 @@
+# The Tiffin programme's delivery choices (prayog docs/delivery-file.md), checked by `prayog delivery`.
+# Each fact is written once; a governance key left out takes the contract's default (delivery-contract.yaml).
+apiVersion: prayog/v1
+kind: Delivery
+
+# The team of each decider role of the contract (roles.deciders). People are added to the team by hand;
+# 0xbeefdead (the human owner) must be a member, as the intent decider.
+deciders:
+  intent-decider: platform-engineer        # signs the PRD gate (intent)
+  design-decider: platform-engineer        # signs impact / solution / plan / ux / spec; integrates features
+  release-decider: platform-engineer       # the only team that approves into main
+  housekeeping-decider: platform-engineer  # harness and chore changes
+
+# ── programme scope ──
+programme_code: TIF            # required: INIT-{prog}-{nnn} and ENH-{prog}-{nnn} name {prog}
+# The agent identities (anyone not listed is a person; an agent never holds admin or bypass).
+agents:
+  - {login: "mandate-test[bot]", type: app, model: claude-sonnet-5-5}
+# Who drives each lane: the PM lane's agent runs its steps and authorizes its pull requests without
+# asking first; every other lane stays with a person (the contract's '*': human). The contract's
+# interview asks this explicitly, so it is written here, never left to a default.
+autonomy:
+  authorize: {pm: agent}
+# The ux lane runs for user-visible work only when on. Off (the contract default) for this lab: the
+# walks target the PM and design lanes first; turn on when a walk should design the customer app's screens.
+ux_lane: false
+# kind_flows and item_ids: the contract defaults (feature flow, design-decider integrates; INIT-TIF-001 …,
+# BUG-{repo}-{issue} …). repo_visibility: the setup preflight requires a paid-plan org for private repos.
+
+# ── repo scope ──
+# code: required because BUG/CHR/INC ids name {repo}. task_gate verified (the default): a task PR needs
+# the approval and `task/verified` from a non-author. wave_signoff none (the default): a wave's closeout
+# merges on its required checks and the ruleset approval. required_checks left unset: the contract's
+# default plus the checks the stack's CI posts (setup-file ci_checks, none declared yet).
+repos:
+  tiffin-meta:         {code: META}
+  tiffin-design:       {code: DSN}
+  tiffin-orders:       {code: ORD, task_gate: verified, wave_signoff: none}
+  tiffin-restaurants:  {code: RES, task_gate: verified, wave_signoff: none}
+  tiffin-couriers:     {code: COU, task_gate: verified, wave_signoff: none}
+  tiffin-common:       {code: COM, task_gate: verified, wave_signoff: none}
+  tiffin-console:      {code: CON, task_gate: verified, wave_signoff: none}
+  tiffin-customer-app: {code: APP, task_gate: verified, wave_signoff: none}
+
+# No extra skills per stack: prayog's own skills always mount.

@@ -1,0 +1,45 @@
+# Delivery knowledge per repo (prayog docs/delivery-file.md). Stack, teams and status are setup facts:
+# setup-drivestream-lab.yaml holds them. Carried from the old Tiffin catalogue and the repo seeds' READMEs.
+apiVersion: prayog/v1
+kind: ServiceCatalog
+services:
+  tiffin-meta:
+    {owner: platform-engineer, type: meta, description: "Programme meta repo: product papers and the service catalogue"}
+  tiffin-design:
+    {owner: platform-engineer, type: solution-design, description: "The design lanes' papers: impact, solution, plan, ux"}
+  tiffin-orders:
+    owner: platform-engineer
+    type: service
+    description: "Orders API (FastAPI); an order goes placed -> accepted -> ready -> picked-up -> delivered, and can be cancelled before it is ready; publishes order events on the `orders` topic"
+    providesApis: [orders-api, order-events]
+    consumesApis: [order-types]
+    dependsOn: [tiffin-common==1.2.0]
+  tiffin-restaurants:
+    owner: platform-engineer
+    type: service
+    description: "Menus and opening hours (FastAPI); shows each `order.placed` on the restaurant's tablet, where staff accept or reject it"
+    providesApis: [restaurants-api]
+    consumesApis: [order-events, orders-api, order-types]
+    dependsOn: [tiffin-common==1.2.0]
+  tiffin-couriers:
+    owner: platform-engineer
+    type: service
+    description: "Courier availability (FastAPI); tells available couriers about each `order.ready`, records pickup and drop"
+    providesApis: [couriers-api]
+    consumesApis: [order-events, orders-api, order-types]
+    dependsOn: [tiffin-common==1.2.0]
+  tiffin-common:
+    owner: platform-engineer
+    type: library
+    description: "Shared types library (OrderStatus); released as a package, consumers pin a version"
+    providesApis: [order-types]
+  tiffin-console:
+    owner: platform-engineer
+    type: service
+    description: "Support console (Next.js); staff see open orders with the restaurant's phone number, and accept or cancel an order for someone"
+    consumesApis: [orders-api, restaurants-api]
+  tiffin-customer-app:
+    owner: platform-engineer
+    type: service
+    description: "Customer app (Next.js); order food and follow the order; the order page reloads every 10 seconds"
+    consumesApis: [orders-api, restaurants-api]
