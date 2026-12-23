@@ -280,6 +280,15 @@ Lifecycle of the order: create in (REQ-01, REQ-23); change in (REQ-05, REQ-14); 
 
 ```json
 {
+  "review": {
+    "cycle": 2,
+    "status": "resolved",
+    "entries": [
+      {"q": "Q2", "from": "review unowned-con Q19-A", "answer": "A — Accept; the fold closes both wording findings"},
+      {"q": "Q3", "from": "review guardrail-fit success", "answer": "A — Accept as written"}
+    ],
+    "comments": ["Q1 (ASM-11) answered C, overridden by the PM as owner: the Business Owner could not confirm it (MAN-3366); a no only moves go-live. The fold applies it.", "Sweep notes: ASM-01, ASM-02, ASM-04 and ASM-05 are carried to the impact map for the Tech Lead."]
+  },
   "id": "INIT-TIF-005",
   "supersedes": null,
   "read": ["docs/outline/INIT-TIF-005.md", ".prayog/service-catalog-drivestream-lab.yaml", "docs/readiness/INIT-TIF-005/questions.md", "docs/readiness/INIT-TIF-005/report.md", "docs/readiness/INIT-TIF-005/decisions.md"],
