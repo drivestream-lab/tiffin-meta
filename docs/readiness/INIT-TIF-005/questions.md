@@ -367,3 +367,74 @@ on-behalf-of: mandate
 - round: 1
 - applies-to: 1
 - targets: OPQ-03, R9
+
+## Q15 — Is the time the restaurant received an order recorded today · round 2, 1 of 3
+
+- question: Tech Lead: for assumption ASM-12, does the code today record the time the restaurant received each new order, as a value that can be read back (yes or no, citing the file)?
+- scenario: The restaurant's 8 minutes run from receipt (partner agreement P2, decision PDC-28). Requirements REQ-01, REQ-02, REQ-05 and REQ-25 count from that time. If no receipt time is recorded, the build adds one, or no restaurant can be held to a deadline and every cancel is Tiffin's own 9-minute limit. The decision to count from receipt rests on it, and nobody has checked it (assumption ASM-12, evidence none).
+- example: The Tech Lead confirms from the code that the tablet's receipt of a new order is stored with the order, so the restaurant's 8 minutes can be counted from it.
+- recommendation: A — The Tech Lead owns this fact and can read it from the code now, so a yes closes it and the requirements stand. Only a no changes what we build.
+- rests-on: the restaurant's 8 minutes run from receipt [observed: Q9]; a receipt time is recorded today [none: ASM-12]
+- options:
+
+| option | text | pros | cons | closes |
+|---|---|---|---|---|
+| **A** | Confirmed: a receipt time is recorded today, citing the file | Requirements REQ-01, REQ-02, REQ-05 and REQ-25 stand as written | Depends on the Tech Lead's reading of the code | confirmed |
+| **B** | Refuted: no receipt time is recorded today | Found before the build; the PRD can say the build adds it, or fall to its default | REQ-01 and REQ-05 change to the default: every cancel is Tiffin's 9-minute limit and counts nothing against the restaurant | refuted |
+
+- raiser: product-manager
+- blocks: true
+- kind: assumption
+- answer: 
+- round: 2
+- applies-to: 1
+- targets: ASM-12, R8
+- asked-to: tech-lead
+- evidence: none
+
+## Q16 — May the restaurant be shown Tiffin's own 9-minute limit · round 2, 2 of 3
+
+- question: Legal Adviser: for assumption ASM-13, does showing the restaurant that Tiffin also cancels at 9 minutes after placement, with no penalty, hold it to less than the 8 minutes of receiving the order that partner agreement P2 gives it?
+- scenario: The shape cancels at the earliest of the restaurant's 8 minutes from receipt, Tiffin's 9 minutes after placement, and closing time (decision PDC-28). The notice (requirement REQ-19), the reminders (requirement REQ-16, message MSG-09) and the restaurant's tablet message (message MSG-06) tell the restaurant that limit. If showing it holds the restaurant to less than its 8 minutes, the restaurant is shown only its own 8 minutes, and an order past Tiffin's limit goes to the top of support's list instead of being cancelled (ASM-13, evidence none).
+- example: The Legal Adviser confirms from partner agreement P2 and P3 that telling restaurants Tiffin also cancels at 9 minutes after placement, counting nothing against them, does not shorten their 8 minutes from receipt.
+- recommendation: A — The Legal Adviser owns this fact and can check it from the agreement now, so a yes closes it and the notice is written once. A no changes the shape's cancel, so it should be found before the notice.
+- rests-on: the restaurant's 8 minutes run from receipt [observed: Q9]; showing Tiffin's own limit holds it to no less [none: ASM-13]
+- options:
+
+| option | text | pros | cons | closes |
+|---|---|---|---|---|
+| **A** | Confirmed: it may be shown, with no penalty, and does not hold the restaurant to less than 8 minutes | Requirements REQ-01, REQ-05, REQ-09, REQ-19, MSG-06 and MSG-09 stand as written | Depends on the Legal Adviser's reading of the agreement | confirmed |
+| **B** | Refuted: it may not; the restaurant is shown only its 8 minutes from receipt | Found before the notice goes out | Tiffin's limit is not shown or cancelled on; the 10-minute line holds only when receipt is within about 1 minute | refuted |
+
+- raiser: product-manager
+- blocks: true
+- kind: assumption
+- answer: 
+- round: 2
+- applies-to: 1
+- targets: ASM-13, R8
+- asked-to: legal-adviser
+- evidence: none
+
+## Q17 — What an order does when the automatic cancel is off · round 2, 3 of 3
+
+- question: Product Manager: when the automatic cancel is off for a restaurant (operations stopped it, requirement REQ-06, or the restaurant was not reached by go-live, requirement REQ-24), is that restaurant's order accepted as outside the 10-minute line, brought back inside it, or is the stop removed?
+- scenario: REQ-06 says waiting orders stay waiting and stay in support's list while the cancel is off, and REQ-24 starts every restaurant not reached 14 days earlier with it off. requirement REQ-10 and the waiting-path row say the customer's waiting "never" lasts later than 10 minutes, and objective line OBJ-01 says every order has a final answer by 10 minutes. The paper holds both; at dinner an order of such a restaurant can wait past 10 minutes with only support to answer it.
+- example: While the automatic cancel is off for a restaurant, its orders stay waiting in support's list from their deadline, marked "needs an answer now" (MSG-13), and are counted in the 10-minute measure; the waiting message stays true (message MSG-01).
+- recommendation: A — It keeps the stop the outline gave operations and the go-live date, and it keeps the measure honest. B puts the 10-minute line back on the 8 people who cannot keep up today.
+- rests-on: operations may switch the cancel off [observed: outline decision PDC-02]; a restaurant not reached by go-live starts with the cancel off [observed: REQ-24]; support cannot keep up at dinner [observed: intake § Context, Support team: 25 people, 8 on shift at dinner, working in the console, by phone and by chat.]
+- options:
+
+| option | text | pros | cons |
+|---|---|---|---|
+| **A** | Accept: while the cancel is off, orders of that restaurant stay in the measure and in support's list (marked as running out of time at its deadline, message MSG-13); REQ-10 and the waiting-path row say the waiting ends at the final answer, or stays while the cancel is off for the restaurant | Keeps the stop and the 3 March go-live; the measure stays honest | The 10-minute line is not guaranteed for those restaurants; counts against the 0.5% target |
+| **B** | Bring inside: for a restaurant with the cancel off, support is told at 8 minutes and must answer by 9.5 minutes; the order is cancelled by support at the deadline | Every order still has a person answering by 10 minutes | Adds work at dinner for 8 people; the line depends on support keeping up, which is today's problem |
+| **C** | Remove the unreached-restaurant start: go-live waits until every active restaurant was emailed 14 days earlier; only operations' stop leaves the line | Only an emergency stop leaves the 10-minute line | Go-live may pass 3 March 2027 and the four live weeks before 31 March |
+
+- raiser: product-manager
+- blocks: true
+- kind: scope-change
+- answer: 
+- round: 2
+- applies-to: 1
+- targets: R4, V4
