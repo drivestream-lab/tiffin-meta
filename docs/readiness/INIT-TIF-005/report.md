@@ -14,11 +14,11 @@ model: claude-sonnet-5-5
 on-behalf-of: mandate
 ---
 
-# Readiness report — INIT-TIF-005, candidate 1, round 3
+# Readiness report — INIT-TIF-005, promoted PRD, round 1
 
 ## impact
 
-Candidate 1 folds Q15 to Q18. Round 2's critical V4 and its V5 (outline cited in the prose) are closed, lint is clean, and no row that passed last round fails now. The two findings left are should-fix (V3, V5) and do not hold the handover. Handover is **yes**. The one thing a reader of the pull request must see: while operations' emergency stop holds the automatic cancel off for a restaurant, its orders can wait past 10 minutes with only support to answer them (PDC-34), a gap the owner accepted in Q17 and the paper states.
+The promoted PRD carries candidate 1 with the two round-3 wording findings folded (V3 in REQ-24, V5 in ASM-12, ASM-13, PDC-34 and PDC-36). The owner resolved the decision packet: ASM-11 overridden (Q1, C), the promote cost accepted (Q2, A) and the guardrail accepted as written (Q3, A). None changes a root or a kill assumption, so the findings are minor. Handover is **yes**. A reader of the pull request must see two things: while operations' emergency stop holds the automatic cancel off for a restaurant its orders can wait past 10 minutes with only support to answer them (PDC-34), and the partner team's capacity is overridden, not confirmed (ASM-11): a no moves go-live and puts 31 March 2027 at risk.
 
 ## grounding
 
@@ -26,64 +26,34 @@ Catalogue seams only: customers, restaurant staff, support, operations and the p
 
 ## questions
 
-No new question this round: every blocking question is answered in `questions.md` (Q1 to Q18) and no assumption is open that a role can check now. ASM-11 (the partner team's capacity) stays in the decision packet for the partner team lead to bring.
+No new question: every question in `questions.md` is answered and no assumption is open that a role can check now. ASM-11 is closed overridden by the owner in the packet.
 
 ## eval
 
 | Row | Verdict | Evidence |
 |---|---|---|
-| R1–R18, R7a, R7b | PASS | see manifest; R1 carries the objective word for word, with PDC-34's accepted gap |
-| V1, V2, V4 | PASS | V4: REQ-10, REQ-06, REQ-24 and PDC-34 now agree |
-| V3 | FAIL should-fix | REQ-24 "tells me" |
-| V5 | FAIL should-fix | bare Q15 and Q16 in ASM-12 and ASM-13; PDC-34's removal of the unreached-restaurant start is beyond Q17's answer A |
+| R1–R18, R7a, R7b | PASS | see manifest |
+| V1–V5 | PASS | V3: REQ-24 names who tells; V5: no bare question number |
 | H1 | PASS | exposure, state, data and input items hold |
 
 Material FAILs: 0. Critical: 0. Handover: **yes**.
 
 **Recommendation: handover.**
-1. Round 2's critical V4 is closed and the paper agrees with itself on the stopped restaurant.
-2. Q15 to Q18 are folded (PDC-32 to PDC-35), lint is clean.
-3. The two should-fix findings go to the fold of the promoted PRD.
+1. The promoted PRD meets every line of the objective and lint is clean.
+2. The owner's packet answers are minor.
+3. The round-3 should-fix findings are closed.
 
 ## manifest
 
 ```json
 {
   "id": "INIT-TIF-005",
-  "stage": "candidate-1",
-  "round": 3,
-  "history": [
-    {
-      "round": 1,
-      "action": "revise",
-      "candidate": 1,
-      "failed": [
-        "R7b",
-        "R8",
-        "R9",
-        "R12",
-        "R16",
-        "R17",
-        "R18",
-        "V3",
-        "V4",
-        "V5",
-        "H1"
-      ]
-    },
-    {
-      "round": 2,
-      "action": "revise",
-      "candidate": 1,
-      "failed": [
-        "V4",
-        "V5"
-      ]
-    }
-  ],
+  "stage": "promoted",
+  "round": 1,
+  "history": [],
   "escalation": null,
   "read": [
-    "docs/prd/INIT-TIF-005/1.md",
+    "docs/prd/INIT-TIF-005.md",
     "docs/outline/INIT-TIF-005.md",
     "docs/readiness/INIT-TIF-005/questions.md",
     "docs/readiness/INIT-TIF-005/decisions.md",
@@ -136,11 +106,11 @@ Material FAILs: 0. Critical: 0. Handover: **yes**.
         "R8": {
           "verdict": "PASS",
           "material": true,
-          "quote": "ASM-12 \"refuted ... this item adds the receipt time\" (PDC-35); ASM-13 \"confirmed with the Legal Adviser's conditions\"; ASM-11 \"open: waiting in the decision packet\", brought-by the partner team lead; ASM-01 kill assumption carried with its default"
+          "quote": "ASM-11 \"overridden: the PM decides without the partner team's answer\" (decision packet Q1, answer C, answered-by owner); ASM-12 refuted, ASM-13 confirmed with conditions; ASM-01 kill assumption carried with its default \"the order store guards it (OBJ-02)\""
         },
         "R9": {
           "verdict": "PASS",
-          "quote": "open-questions: \"None. The three questions of the first round are settled\"; no OPQ-* is open"
+          "quote": "open-questions: \"None.\"; decisions.md is resolved, cycle 2, with every entry answered by the owner"
         },
         "R10": {
           "verdict": "PASS",
@@ -189,9 +159,9 @@ Material FAILs: 0. Critical: 0. Handover: **yes**.
           "quote": "adjacent: []; docs/prd holds no other live PRD or in-flight candidate that supersedes anything"
         },
         "V3": {
-          "verdict": "FAIL",
-          "severity": "should-fix",
-          "quote": "REQ-24: \"the partner team lead tells me the date it moves to\" (\"me\" names no one); the other new text is bounded (\"within 30 seconds\", \"3 and 6 minutes after the restaurant received it\")"
+          "verdict": "PASS",
+          "severity": "none",
+          "quote": "REQ-24: \"the partner team lead tells operations and support the date it moves to\" (names who); the other timing cells are bounded (\"within 30 seconds\", \"3 and 6 minutes after the restaurant received it\", \"within 60 seconds\")"
         },
         "V4": {
           "verdict": "PASS",
@@ -199,9 +169,9 @@ Material FAILs: 0. Critical: 0. Handover: **yes**.
           "quote": "REQ-10 \"stays while the automatic cancel is off for the restaurant (PDC-34)\" now agrees with negative-path REQ-10, REQ-06 and nfr Rollback \"count in the measure (PDC-34)\"; REQ-24 \"go-live waits\" agrees with PDC-34 and PDC-16"
         },
         "V5": {
-          "verdict": "FAIL",
-          "severity": "should-fix",
-          "quote": "ASM-12 default-if-false: \"refuted by the Tech Lead (Q15)\" and ASM-13: \"(Q16)\" cite a walk-time question by bare number in the prose; PDC-34 cites Q17 for \"the third option, on the Product Lead's advice\", which Q17's recorded answer (A) does not carry"
+          "verdict": "PASS",
+          "severity": "none",
+          "quote": "no bare Q-number in the prose; ASM-12 default-if-false cites \"PDC-32\", ASM-13 \"PDC-33\"; PDC-34 records the removal of the unreached-restaurant start as \"the paper owner's own scope choice\" beyond Q17's answer A; PDC-36 {source_stage: promote, q: Q19}"
         },
         "H1": {
           "verdict": "PASS",
@@ -329,19 +299,17 @@ Material FAILs: 0. Critical: 0. Handover: **yes**.
     "reasons": [
       {
         "id": "1",
-        "text": "Round 2's critical V4 is closed: REQ-10, its waiting-path row, REQ-06 and PDC-34 say the same thing about an order whose restaurant has the automatic cancel off",
-        "rows": [
-          "V4"
-        ]
+        "text": "The promoted PRD meets every line of the objective (OBJ-01 to OBJ-06) word for word; lint is clean; zero material FAILs, zero Critical",
+        "candidate": 1
       },
       {
         "id": "2",
-        "text": "Q15 to Q18 are all folded (PDC-32 to PDC-35); lint is clean; zero material FAILs, zero Critical",
+        "text": "The owner resolved the decision packet (Q1 to Q3) without changing a root or a kill assumption: ASM-11 overridden, the promote cost accepted, the guardrail accepted as written; minor, nothing to send back",
         "candidate": 1
       },
       {
         "id": "3",
-        "text": "Two should-fix findings remain for the promoted PRD's fold: V3 (REQ-24 \"tells me\") and V5 (bare Q15 and Q16 in ASM-12 and ASM-13; the removal of the unreached-restaurant start recorded in PDC-34 beyond Q17's answer A)",
+        "text": "The two should-fix findings of round 3 (V3, V5) are closed in the promoted PRD (REQ-24, ASM-12, ASM-13, PDC-34, PDC-36)",
         "rows": [
           "V3",
           "V5"
@@ -354,38 +322,27 @@ Material FAILs: 0. Critical: 0. Handover: **yes**.
     "outcome": "pass"
   },
   "sources": [
-    {
-      "artifact": "prd-candidate",
-      "repo": "drivestream-lab/tiffin-meta",
-      "path": "docs/prd/INIT-TIF-005/1.md",
-      "commit": "3304e3c0cdd04949990854802b72ec8b254a3268",
-      "status": "unsigned"
-    },
-    {
-      "artifact": "outline",
-      "repo": "drivestream-lab/tiffin-meta",
-      "path": "docs/outline/INIT-TIF-005.md",
-      "commit": "776d5582fe0c26ac1a34c273ee8d0b74cfcd9696",
-      "status": "unsigned"
-    }
+    {"artifact": "prd-candidate", "repo": "drivestream-lab/tiffin-meta", "path": "docs/prd/INIT-TIF-005/1.md", "commit": "8767d11e768bc9110221d85b1b433f8bbc938d2a", "status": "unsigned"},
+    {"artifact": "prd", "repo": "drivestream-lab/tiffin-meta", "path": "docs/prd/INIT-TIF-005.md", "commit": "8767d11e768bc9110221d85b1b433f8bbc938d2a", "status": "unsigned"}
   ],
   "callouts": [
     {
-      "source": "prd-candidate",
-      "what": "candidate 1 is this lane's own branch input, not on the integration branch",
-      "effect": "none: judged as the lane's input"
-    },
-    {
       "source": "run-readiness",
       "ref": "OBJ-01",
-      "what": "While operations' emergency stop holds the automatic cancel off for a restaurant, its orders may wait past 10 minutes with only support to answer them (Q17, A; PDC-34)",
+      "what": "While operations' emergency stop holds the automatic cancel off for a restaurant, its orders may wait past 10 minutes with only support to answer them (PDC-34)",
       "effect": "the 0.5% target counts those orders; the approver of the pull request sees the gap"
     },
     {
+      "source": "assumption",
+      "ref": "ASM-11",
+      "what": "Whether the partner team can notify every active restaurant in time is overridden by the PM, not confirmed",
+      "effect": "if false, go-live waits for the last restaurant's 14 days and 31 March 2027 is at risk (REQ-24)"
+    },
+    {
       "source": "run-readiness",
-      "ref": "Q1",
-      "what": "Q1's recorded answer in the question log says the closed-restaurant order is \"cancelled\"; the PRD says declined (STA-03, REQ-23)",
-      "effect": "none: the PRD's word stands; the log keeps the answer as given"
+      "ref": "PDC-34",
+      "what": "The removal of the unreached-restaurant start is the paper owner's own scope choice, beyond Q17's answer A",
+      "effect": "consistent with PDC-16 and REQ-24; the approver of the pull request sees it"
     }
   ]
 }
