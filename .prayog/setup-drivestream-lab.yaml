@@ -24,12 +24,12 @@ stacks:
     # the rules repo's latest release tag (checked 23 Dec 2026)
     constitution: {repo: drivestream-lab/nextjs-bff-rules, ref: v0.1.6, path: .cursor/rules}
 repos:
-  tiffin-meta:   {role: meta, stack: meta-pm, visibility: private, status: live, teams: {platform-engineer: maintain}}
+  tiffin-meta:   {role: meta, stack: meta-pm, visibility: public, status: live, teams: {platform-engineer: maintain}}
   # the one solution-design repo: the design lanes (impact, solution, plan, ux); pinned with meta
-  tiffin-design: {role: solution-design, stack: solution-design, visibility: private, status: live, teams: {platform-engineer: maintain}}
-  tiffin-orders:       {role: service,  stack: python-backend, visibility: private, status: live, teams: {platform-engineer: push}}
-  tiffin-restaurants:  {role: service,  stack: python-backend, visibility: private, status: live, teams: {platform-engineer: push}}
-  tiffin-couriers:     {role: service,  stack: python-backend, visibility: private, status: live, teams: {platform-engineer: push}}
-  tiffin-common:       {role: service,  stack: python-backend, visibility: private, status: live, teams: {platform-engineer: push}}
-  tiffin-console:      {role: frontend, stack: nextjs-frontend, visibility: private, status: live, teams: {platform-engineer: push}}
-  tiffin-customer-app: {role: frontend, stack: nextjs-frontend, visibility: private, status: live, teams: {platform-engineer: push}}
+  tiffin-design: {role: solution-design, stack: solution-design, visibility: public, status: live, teams: {platform-engineer: maintain}}
+  tiffin-orders:       {role: service,  stack: python-backend, visibility: public, status: live, teams: {platform-engineer: push}}
+  tiffin-restaurants:  {role: service,  stack: python-backend, visibility: public, status: live, teams: {platform-engineer: push}}
+  tiffin-couriers:     {role: service,  stack: python-backend, visibility: public, status: live, teams: {platform-engineer: push}}
+  tiffin-common:       {role: service,  stack: python-backend, visibility: public, status: live, teams: {platform-engineer: push}}
+  tiffin-console:      {role: frontend, stack: nextjs-frontend, visibility: public, status: live, teams: {platform-engineer: push}}
+  tiffin-customer-app: {role: frontend, stack: nextjs-frontend, visibility: public, status: live, teams: {platform-engineer: push}}
