@@ -466,3 +466,26 @@ on-behalf-of: mandate
 - round: 2
 - applies-to: 1
 - targets: ASM-12
+
+## Q19 — Which candidate do you promote · round 3, 1 of 1
+
+- question: Which candidate is promoted: candidate 1, the only one, or a revision first?
+- scenario: Candidate 2 is the red team's no-rival record, so candidate 1 is the only candidate and there is nothing to compare. Readiness handed candidate 1 over (round 3, handover yes, no material finding). The Product Manager owns the promote answer; the recommendation is advice.
+- example: Candidate 1 is promoted; the red team found no rival, readiness handed it over in round 3, and the fold closes V3 and V5.
+- recommendation: A — Candidate 1 is the only candidate and meets every line of the objective; the two findings are wording and belong to the fold. Another round would settle nothing new.
+- rests-on: candidate 2 is the no-rival record [observed: docs/prd/INIT-TIF-005/2.md red_team verdict]; readiness handed candidate 1 over [observed: docs/readiness/INIT-TIF-005/report.md, round 3]
+- options:
+
+| option | text | pros | cons |
+|---|---|---|---|
+| **A** | Promote candidate 1 | Readiness passed it; the red team found no rival with another shape; the objective is carried word for word | The two should-fix findings (V3: requirement REQ-24 says "tells me"; V5: bare question numbers) wait for the fold |
+| **B** | Revise candidate 1 first | The two wording findings are fixed before promotion | Another round for findings readiness judged should-fix, not blocking |
+
+- raiser: product-manager
+- blocks: true
+- kind: promote
+- answer: A — Promote candidate 1. Decided by the PM: it is the only candidate, readiness handed it over in round 3 with no material finding, the red team found no rival, and the two should-fix findings go to the fold.
+- answered-by: owner
+- round: 3
+- applies-to: 1, 2
+- targets: E1
