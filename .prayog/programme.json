@@ -1,0 +1,72 @@
+{
+  "manifest_schema": 2,
+  "org": "drivestream-lab",
+  "code_host": "github",
+  "meta_repo": "tiffin-meta",
+  "branches": {
+    "integration": "develop",
+    "feature": "feature/{id}",
+    "release": "main"
+  },
+  "board": {
+    "name": "Tiffin Board"
+  },
+  "repos": {
+    "tiffin-meta": {
+      "role": "meta",
+      "stack": "meta-pm",
+      "status": "live",
+      "required_checks": {},
+      "check_apps": {}
+    },
+    "tiffin-design": {
+      "role": "solution-design",
+      "stack": "solution-design",
+      "status": "live",
+      "required_checks": {},
+      "check_apps": {}
+    },
+    "tiffin-orders": {
+      "role": "service",
+      "stack": "python-backend",
+      "status": "live",
+      "required_checks": {},
+      "check_apps": {}
+    },
+    "tiffin-restaurants": {
+      "role": "service",
+      "stack": "python-backend",
+      "status": "live",
+      "required_checks": {},
+      "check_apps": {}
+    },
+    "tiffin-couriers": {
+      "role": "service",
+      "stack": "python-backend",
+      "status": "live",
+      "required_checks": {},
+      "check_apps": {}
+    },
+    "tiffin-common": {
+      "role": "service",
+      "stack": "python-backend",
+      "status": "live",
+      "required_checks": {},
+      "check_apps": {}
+    },
+    "tiffin-console": {
+      "role": "frontend",
+      "stack": "nextjs-frontend",
+      "status": "live",
+      "required_checks": {},
+      "check_apps": {}
+    },
+    "tiffin-customer-app": {
+      "role": "frontend",
+      "stack": "nextjs-frontend",
+      "status": "live",
+      "required_checks": {},
+      "check_apps": {}
+    }
+  }
+}
