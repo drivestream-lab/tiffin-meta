@@ -28,18 +28,19 @@ ux_lane: false
 # BUG-{repo}-{issue} …). repo_visibility: the setup preflight requires a paid-plan org for private repos.
 
 # ── repo scope ──
-# code: required because BUG/CHR/INC ids name {repo}. task_gate verified (the default): a task PR needs
-# the approval and `task/verified` from a non-author. wave_signoff none (the default): a wave's closeout
-# merges on its required checks and the ruleset approval. required_checks left unset: the contract's
-# default plus the checks the stack's CI posts (setup-file ci_checks, none declared yet).
+# code: required because BUG/CHR/INC ids name {repo}. Left at the contract defaults, so not written:
+#   task_gate verified  a task PR needs the ruleset approval and `task/verified` from a non-author
+#   wave_signoff none   a wave's closeout merges on its required checks and the ruleset approval
+#   required_checks     the contract's default plus the checks the stack's CI posts (setup ci_checks)
+# (Writing task_gate/wave_signoff on two repos is refused by rc.9.2 as a duplicate "code".)
 repos:
   tiffin-meta:         {code: META}
   tiffin-design:       {code: DSN}
-  tiffin-orders:       {code: ORD, task_gate: verified, wave_signoff: none}
-  tiffin-restaurants:  {code: RES, task_gate: verified, wave_signoff: none}
-  tiffin-couriers:     {code: COU, task_gate: verified, wave_signoff: none}
-  tiffin-common:       {code: COM, task_gate: verified, wave_signoff: none}
-  tiffin-console:      {code: CON, task_gate: verified, wave_signoff: none}
-  tiffin-customer-app: {code: APP, task_gate: verified, wave_signoff: none}
+  tiffin-orders:       {code: ORD}
+  tiffin-restaurants:  {code: RES}
+  tiffin-couriers:     {code: COU}
+  tiffin-common:       {code: COM}
+  tiffin-console:      {code: CON}
+  tiffin-customer-app: {code: APP}
 
 # No extra skills per stack: prayog's own skills always mount.
