@@ -33,7 +33,8 @@ on-behalf-of: mandate
 - raiser: product-manager
 - blocks: true
 - kind: scope-change
-- answer: 
+- answer: A — Bring in: Tiffin answers an order placed while the restaurant is closed at once as cancelled, reason "restaurant closed", the customer is told (MSG-05), and it is reported apart from the measure. Decided by the PM: every order needs a true answer and the cost is one message and one report line.
+- answered-by: owner
 - round: 1
 - applies-to: 1
 - targets: OPQ-01, R18
@@ -56,7 +57,8 @@ on-behalf-of: mandate
 - raiser: product-manager
 - blocks: true
 - kind: scope
-- answer: 
+- answer: A — The notice goes out in the first week after the PRD is signed, in parallel with the build, no later than 17 February 2027; go-live is the later of the end of the build and 14 days after every restaurant was notified, no later than 3 March 2027. Decided by the PM: it is the only option that keeps both the 14-day promise and four live weeks inside 31 March 2027.
+- answered-by: owner
 - round: 1
 - applies-to: 1
 - targets: OPQ-02, R1
@@ -79,7 +81,8 @@ on-behalf-of: mandate
 - raiser: product-manager
 - blocks: true
 - kind: domain-state
-- answer: 
+- answer: A — Before the deadline support can accept or reject for the restaurant; a restaurant that told support by phone it cannot take the order, or is closed, is a reject and the customer sees declined (MSG-03). Support cancels only at or after the deadline, and that order is cancelled-no-answer. Decided by the PM: keeps four statuses, each true when shown.
+- answered-by: owner
 - round: 1
 - applies-to: 1
 - targets: R17, H1, V4
@@ -102,7 +105,8 @@ on-behalf-of: mandate
 - raiser: product-manager
 - blocks: true
 - kind: scope-change
-- answer: 
+- answer: A — Cut: this item does not add or change a customer's own cancel. Whatever the customer can do today, if it ends the waiting order it is one of the answers under the one-winner rule (REQ-08), recorded with who and why. Decided by the PM: the first release is full at 4 weeks.
+- answered-by: owner
 - round: 1
 - applies-to: 1
 - targets: R12, R18
@@ -125,7 +129,8 @@ on-behalf-of: mandate
 - raiser: product-manager
 - blocks: true
 - kind: assumption
-- answer: 
+- answer: C — Carried to the impact map, owned by the Tech Lead, with if false: the order store guards it. The Tech Lead checked the code (MAN-3364): cancel() accepts orders in PLACED or ACCEPTED (tiffin-orders/app/routes.py:53-55), so today a cancel can follow an accept, and no charge code was found in the five indexed repos, so where the charge fires is unconfirmed. REQ-08 and REQ-09 therefore add a guard the build must make, and the impact map must find where the charge fires; if a cancel can follow a charge, the order store guards it (OBJ-02). Decided by the PM.
+- answered-by: owner
 - round: 1
 - applies-to: 1
 - targets: ASM-01, R8
@@ -150,12 +155,14 @@ on-behalf-of: mandate
 - raiser: product-manager
 - blocks: true
 - kind: assumption
-- answer: 
+- answer: A — Confirmed by the Tech Lead (MAN-3364): a new-order event can be lost today. place() publishes order.placed once with no retry (tiffin-orders/app/routes.py:25-31); Bus.send only appends to an in-memory list (tiffin-orders/app/bus.py:7-8); the tablet queue is in memory (tiffin-restaurants/app/subscriber.py:4-9). Caveat: the bus may be a stub and production may run a real broker.
+- answered-by: tech-lead
 - round: 1
 - applies-to: 1
 - targets: ASM-03, R8
 - asked-to: tech-lead
 - evidence: none
+- checked-by: Tech Lead, tiffin-orders/app/routes.py:25-31, tiffin-orders/app/bus.py:7-8, tiffin-restaurants/app/subscriber.py:4-9 (MAN-3364)
 
 ## Q7 — Support recording a restaurant's phoned answer · round 1, 7 of 14
 
@@ -174,12 +181,14 @@ on-behalf-of: mandate
 - raiser: product-manager
 - blocks: true
 - kind: assumption
-- answer: 
+- answer: A — Confirmed by the Legal Adviser (MAN-3365) with conditions: support may record an accept or reject the restaurant actually phoned in; support never accepts for a restaurant that gave no answer; the order record notes who at the restaurant said it, when, by phone, and that support entered it.
+- answered-by: legal-adviser
 - round: 1
 - applies-to: 1
 - targets: ASM-07, R8
 - asked-to: legal-adviser
 - evidence: none
+- checked-by: Legal Adviser, customer terms C1 and C2 (graph summaries, wording to be checked against the source) (MAN-3365)
 
 ## Q8 — What the waiting message may say · round 1, 8 of 14
 
@@ -198,12 +207,14 @@ on-behalf-of: mandate
 - raiser: product-manager
 - blocks: true
 - kind: assumption
-- answer: 
+- answer: A — Confirmed by the Legal Adviser (MAN-3365) with conditions: "If they do not answer, we cancel the order and tell you" is allowed with no time promised, only if Tiffin always cancels and tells the customer for every unanswered order; otherwise the wording is "waiting for the restaurant". The CEO decides changes to customer promises, so the wording needs their confirmation.
+- answered-by: legal-adviser
 - round: 1
 - applies-to: 1
 - targets: ASM-08, R8
 - asked-to: legal-adviser
 - evidence: none
+- checked-by: Legal Adviser, customer terms C3, C4 and partner agreement P3 (MAN-3365)
 
 ## Q9 — Counting the 8 minutes from the placed time · round 1, 9 of 14
 
@@ -222,12 +233,14 @@ on-behalf-of: mandate
 - raiser: product-manager
 - blocks: true
 - kind: assumption
-- answer: 
+- answer: B — Refuted by the Legal Adviser (MAN-3365): partner agreement P2 says "within 8 minutes of receiving it", so the restaurant's clock runs from receipt, not placement. Tiffin may count from placement for its own clock and its 10-minute measure, but anything the restaurant sees or is held to must run from receipt; engineering must confirm a receipt time is recorded.
+- answered-by: legal-adviser
 - round: 1
 - applies-to: 1
 - targets: ASM-09, R8
 - asked-to: legal-adviser
 - evidence: none
+- checked-by: Legal Adviser, partner agreement P2, P3 (MAN-3365)
 
 ## Q10 — Whether the announcement and email are written notice · round 1, 10 of 14
 
@@ -246,12 +259,14 @@ on-behalf-of: mandate
 - raiser: product-manager
 - blocks: true
 - kind: assumption
-- answer: 
+- answer: A — Confirmed by the Legal Adviser (MAN-3365) with conditions: the email, sent to each partner's address on file at least 14 days before go-live, is the legal notice; it is logged for every partner and bounces are chased; the new handling is not applied to a partner before 14 days after its email. The app announcement is supporting and the phone call to the 40 largest is a courtesy; neither counts as notice. The agreement does not define written notice, so check its notices clause.
+- answered-by: legal-adviser
 - round: 1
 - applies-to: 1
 - targets: ASM-10, R8
 - asked-to: legal-adviser
 - evidence: none
+- checked-by: Legal Adviser, partner agreement P4 (MAN-3365)
 
 ## Q11 — Whether the partner team can notify every restaurant in time · round 1, 11 of 14
 
@@ -270,12 +285,14 @@ on-behalf-of: mandate
 - raiser: product-manager
 - blocks: true
 - kind: assumption
-- answer: 
+- answer: The Business Owner could not confirm from the business graph (MAN-3366): the partner team has 6 people and phones the 40 largest, but call capacity in the signing week and how delivery is logged are not held. Their view is that a week is probably enough. The partner team lead brings the answer.
+- answered-by: owner
 - round: 1
 - applies-to: 1
 - targets: ASM-11, R8
 - asked-to: business-owner
 - evidence: none
+- brought-by: partner team lead, by the PRD gate
 
 ## Q12 — Three code facts no decision rests on: carry them · round 1, 12 of 14
 
@@ -295,7 +312,8 @@ on-behalf-of: mandate
 - raiser: product-manager
 - blocks: false
 - kind: assumption
-- answer: 
+- answer: C — Carried to the impact map: ASM-02, ASM-04 and ASM-05 are code facts, owned by the Tech Lead, each with the default the PRD states if false. Decided by the PM: none changes the shape.
+- answered-by: owner
 - round: 1
 - applies-to: 1
 - targets: ASM-02, ASM-04, ASM-05, R8
@@ -320,7 +338,8 @@ on-behalf-of: mandate
 - raiser: product-manager
 - blocks: false
 - kind: assumption
-- answer: 
+- answer: A — Accept the bet: a restaurant that is nudged answers sooner, shown false by fewer than 20% of nudged orders answered within 2 minutes after a nudge, checked at release. Decided by the PM: the nudge may flex and the clock answers anyway.
+- answered-by: owner
 - round: 1
 - applies-to: 1
 - targets: ASM-06, R8
@@ -343,7 +362,8 @@ on-behalf-of: mandate
 - raiser: product-manager
 - blocks: false
 - kind: user-visible
-- answer: 
+- answer: A — App status only; a message channel only if one exists today. Decided by the PM: it keeps the budget and the objective's told line.
+- answered-by: owner
 - round: 1
 - applies-to: 1
 - targets: OPQ-03, R9

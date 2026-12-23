@@ -17,7 +17,7 @@ on-behalf-of: mandate
 
 ## impact
 
-Candidate 1 (answer clock) meets the objective's shape and carries the outline word for word, but is handover **no**: 15 rows fail or are open. The round paused on 14 open questions (Q1 to Q14); the PM brings the answers, then readiness runs again on this round.
+Candidate 1 (answer clock) meets the objective's shape and carries the outline word for word, but is handover **no**: 15 rows fail or are open. All 14 questions (Q1 to Q14) are answered. Candidate 1 goes back to its author for a revise that folds them, then readiness runs again as round 2.
 
 ## grounding
 
@@ -46,10 +46,11 @@ Open questions in `questions.md`: Q1 closed-restaurant orders (OPQ-01), Q2 notic
 
 Material FAILs: 7 (R7b, R8, R9, R12, R16, R17, R18). Critical: 3 (V3, V4, H1). Handover: **no**.
 
-**Recommendation: answer-questions.**
-1. R9, R18: OPQ-01 and OPQ-02 are blocking, PM-owned and undecided (Q1, Q2, Q4).
-2. R8: the kill assumption ASM-01 and the checkable facts are open and asked of their owners (Q5 to Q11).
-3. R17, H1: support's cancel before the deadline makes STA-04 untrue to the customer (Q3).
+**Recommendation: revise.**
+1. Candidate 1: answered root questions Q1 (bring in) and Q4 (cut) are not yet in the paper.
+2. R17, H1, V4: Q3 and Q8 change support's cancel and the waiting wording.
+3. R7b, R16, V3, V5: fixed by the revise.
+4. R8: Q9 refuted ASM-09 (the 8 minutes run from receipt); Q5, Q6 and Q10 changed ASM-01, ASM-03 and REQ-18. Round 2 asks whether a receipt time is recorded and what the clock starts from.
 
 After the answers: revise folds them and fixes R7b, R16, V3, V4, V5 (declare the notice log and per-restaurant cancel record as data flows; add messages for REQ-20, REQ-21 and the two refusals; one migration rule; resolve first name vs REQ-13 and MSG-01 when the cancel is off; drop "outline Qn" from prose).
 
@@ -281,37 +282,45 @@ After the answers: revise folds them and fixes R7b, R16, V3, V4, V5 (declare the
   ],
   "context_gaps": {},
   "recommend": {
-    "action": "answer-questions",
+    "action": "revise",
+    "n": 1,
     "reasons": [
       {
         "id": "1",
-        "text": "R9 and R18: OPQ-01 and OPQ-02 are blocking, PM-owned questions and OPQ-01 is discovered surface, asked this round (Q1, Q2, Q4)",
-        "rows": [
-          "R9",
-          "R18"
-        ]
+        "text": "Answered root questions Q1 (bring in closed-restaurant orders) and Q4 (cut customer cancel) change scope and are not yet in candidate 1",
+        "candidate": 1
       },
       {
         "id": "2",
-        "text": "R8: the kill assumption ASM-01 and the checkable facts ASM-03 and ASM-07 to ASM-11 are open and asked of their owners (Q5 to Q11)",
+        "text": "R17, H1, V4: Q3 decides support's cancel before the deadline and Q8 requires different waiting wording when the automatic cancel is off",
         "rows": [
-          "R8"
+          "R17",
+          "H1",
+          "V4"
         ]
       },
       {
         "id": "3",
-        "text": "R17 and H1: support's cancel before the deadline makes STA-04 untrue to the customer (Q3)",
+        "text": "R7b, R16, V3, V5: undeclared notice log and cancel record flows, missing messages, the either/or migration rule and walk-paper citations are fixed by the revise",
         "rows": [
-          "R17",
-          "H1"
+          "R7b",
+          "R16",
+          "V3",
+          "V5"
+        ]
+      },
+      {
+        "id": "4",
+        "text": "R8: Q9 refuted ASM-09 (the restaurant's 8 minutes run from receipt) and Q5 and Q6 changed ASM-01 and ASM-03; the revise records every close and the replacement for the clock start",
+        "rows": [
+          "R8"
         ]
       }
-    ],
-    "n": 1
+    ]
   },
   "handoff": {
     "stage": "run-readiness",
-    "outcome": "needs-input"
+    "outcome": "findings"
   },
   "sources": [
     {
