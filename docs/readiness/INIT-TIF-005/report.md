@@ -14,11 +14,11 @@ model: claude-sonnet-5-5
 on-behalf-of: mandate
 ---
 
-# Readiness report — INIT-TIF-005, candidate 1, round 2
+# Readiness report — INIT-TIF-005, candidate 1, round 3
 
 ## impact
 
-Candidate 1 folds all 14 round-1 answers and its lint is clean. Of round 1's 11 failing rows, 9 now pass. Q15, Q16 and Q17 are answered and R8 passes with the answers as settled; V4 (critical) still fails in the paper. Handover is **no**. Candidate 1 goes back for a revise that folds Q15 to Q18.
+Candidate 1 folds Q15 to Q18. Round 2's critical V4 and its V5 (outline cited in the prose) are closed, lint is clean, and no row that passed last round fails now. The two findings left are should-fix (V3, V5) and do not hold the handover. Handover is **yes**. The one thing a reader of the pull request must see: while operations' emergency stop holds the automatic cancel off for a restaurant, its orders can wait past 10 minutes with only support to answer them (PDC-34), a gap the owner accepted in Q17 and the paper states.
 
 ## grounding
 
@@ -26,31 +26,24 @@ Catalogue seams only: customers, restaurant staff, support, operations and the p
 
 ## questions
 
-All answered in `questions.md`:
-- Q15 (ASM-12): Tech Lead, refuted. No receipt time is recorded today (only placed_at).
-- Q16 (ASM-13): Legal Adviser, confirmed with conditions: only a missed 8 minutes from receipt counts as unanswered; say "an order cancelled at Tiffin's limit is not counted against you", never a general "no penalty" (the CEO decides that promise); the tablet shows the cancel time that really applies; the 14-day notice precedes the cancel.
-- Q17 (R4, V4): PM, accept (A): while the cancel is off for a restaurant its orders stay in the measure and in support's list.
-- Q18 (ASM-12): PM, bring in (A): the order keeps the time the restaurant first received it.
-
-ASM-11 stays open and waits in the decision packet (the partner team lead brings it).
+No new question this round: every blocking question is answered in `questions.md` (Q1 to Q18) and no assumption is open that a role can check now. ASM-11 (the partner team's capacity) stays in the decision packet for the partner team lead to bring.
 
 ## eval
 
 | Row | Verdict | Evidence |
 |---|---|---|
-| R1–R7, R7a, R7b, R8–R18 | PASS | see manifest; R8 with Q15 and Q16 as settled |
-| V1, V2, V3 | PASS | see manifest |
-| V4 | FAIL critical | REQ-10 and OBJ-01 vs REQ-06 and REQ-24 (Q17); Q1 says "cancelled", REQ-23 says declined |
-| V5 | FAIL should-fix | the prose cites "outline decision" and "the outline's actors" |
+| R1–R18, R7a, R7b | PASS | see manifest; R1 carries the objective word for word, with PDC-34's accepted gap |
+| V1, V2, V4 | PASS | V4: REQ-10, REQ-06, REQ-24 and PDC-34 now agree |
+| V3 | FAIL should-fix | REQ-24 "tells me" |
+| V5 | FAIL should-fix | bare Q15 and Q16 in ASM-12 and ASM-13; PDC-34's removal of the unreached-restaurant start is beyond Q17's answer A |
 | H1 | PASS | exposure, state, data and input items hold |
 
-Material FAILs: 0. Critical: 1 (V4). Handover: **no**.
+Material FAILs: 0. Critical: 0. Handover: **yes**.
 
-**Recommendation: revise.**
-1. Q17 and Q18 are answered root questions not yet in candidate 1.
-2. V4: the waiting path and OBJ-01 against the automatic cancel's absence.
-
-The revise folds Q15 to Q18: ASM-12 refuted and its replacement (Q18) in REQ-01, REQ-02, REQ-05, REQ-16 and REQ-25; ASM-13 confirmed with the Legal Adviser's conditions in REQ-07, REQ-19, MSG-06 and MSG-09; Q17 in REQ-10, its waiting-path row and REQ-06. It also fixes V5 (drop "outline" from the prose) and aligns Q1's "cancelled" with REQ-23's declined.
+**Recommendation: handover.**
+1. Round 2's critical V4 is closed and the paper agrees with itself on the stopped restaurant.
+2. Q15 to Q18 are folded (PDC-32 to PDC-35), lint is clean.
+3. The two should-fix findings go to the fold of the promoted PRD.
 
 ## manifest
 
@@ -58,7 +51,7 @@ The revise folds Q15 to Q18: ASM-12 refuted and its replacement (Q18) in REQ-01,
 {
   "id": "INIT-TIF-005",
   "stage": "candidate-1",
-  "round": 2,
+  "round": 3,
   "history": [
     {
       "round": 1,
@@ -77,6 +70,15 @@ The revise folds Q15 to Q18: ASM-12 refuted and its replacement (Q18) in REQ-01,
         "V5",
         "H1"
       ]
+    },
+    {
+      "round": 2,
+      "action": "revise",
+      "candidate": 1,
+      "failed": [
+        "V4",
+        "V5"
+      ]
     }
   ],
   "escalation": null,
@@ -90,11 +92,11 @@ The revise folds Q15 to Q18: ASM-12 refuted and its replacement (Q18) in REQ-01,
   "candidates": [
     {
       "n": 1,
-      "handover": "no",
+      "handover": "yes",
       "rows": {
         "R1": {
           "verdict": "PASS",
-          "quote": "job: \"A customer who orders gets, soon after, a clear answer\"; constraints: \"Budget: 4 weeks, by 31 March 2027\"; objective carried word for word in the manifest"
+          "quote": "objective carried word for word in the manifest (OBJ-01 to OBJ-06); constraints: \"Budget: 4 weeks, by 31 March 2027\"; PDC-34: \"the 10-minute line is not guaranteed for those restaurants while it lasts\", the owner's decision on an emergency stop only (support still answers from its list)"
         },
         "R2": {
           "verdict": "PASS",
@@ -106,7 +108,7 @@ The revise folds Q15 to Q18: ASM-12 refuted and its replacement (Q18) in REQ-01,
         },
         "R4": {
           "verdict": "PASS",
-          "quote": "negative_paths CAP-01 waiting: {\"req\":\"REQ-01\",\"bound\":\"9 minutes after placement\"}; CAP-02 bound \"30 seconds after the deadline\""
+          "quote": "negative_paths CAP-04 waiting: {\"req\":\"REQ-10\",\"bound\":\"10 minutes while the automatic cancel is on\"}; REQ-10 \"the waiting ends at the final answer, or stays while the automatic cancel is off for the restaurant (PDC-34)\"; CAP-01 bound \"9 minutes after placement\""
         },
         "R5": {
           "verdict": "PASS",
@@ -134,7 +136,7 @@ The revise folds Q15 to Q18: ASM-12 refuted and its replacement (Q18) in REQ-01,
         "R8": {
           "verdict": "PASS",
           "material": true,
-          "quote": "ASM-12 refuted by the Tech Lead (Q15) and replaced by the PM's decision (Q18); ASM-13 confirmed by the Legal Adviser (Q16); ASM-11 \"open: waiting in the decision packet\" with brought-by the partner team lead; scored with the answers as settled"
+          "quote": "ASM-12 \"refuted ... this item adds the receipt time\" (PDC-35); ASM-13 \"confirmed with the Legal Adviser's conditions\"; ASM-11 \"open: waiting in the decision packet\", brought-by the partner team lead; ASM-01 kill assumption carried with its default"
         },
         "R9": {
           "verdict": "PASS",
@@ -150,7 +152,7 @@ The revise folds Q15 to Q18: ASM-12 refuted and its replacement (Q18) in REQ-01,
         },
         "R12": {
           "verdict": "PASS",
-          "quote": "non-goals: \"Discovered, cut: a customer's own cancel of a waiting order ... one of the answers under the one-winner rule (REQ-08, PDC-18)\""
+          "quote": "non-goals: \"Discovered, brought in: the record of when the restaurant first received an order, set once (REQ-02, PDC-35)\"; REQ-06 \"stay in support's list, marked \\\"needs an answer now\\\" (MSG-13)\""
         },
         "R13": {
           "verdict": "PASS",
@@ -166,11 +168,11 @@ The revise folds Q15 to Q18: ASM-12 refuted and its replacement (Q18) in REQ-01,
         },
         "R16": {
           "verdict": "PASS",
-          "quote": "REQ-20 \"(MSG-12)\", REQ-06 refusal \"(MSG-14)\", REQ-14 refusal \"(MSG-15)\", REQ-21 \"needs an answer now\" (MSG-13): each has a message saying what happened and what to do"
+          "quote": "REQ-06 \"marked \\\"needs an answer now\\\" (MSG-13)\"; MSG-13 \"Phone <restaurant>, or cancel it at or after <time>\"; MSG-06 \"an order cancelled at Tiffin's limit is not counted against you\""
         },
         "R17": {
           "verdict": "PASS",
-          "quote": "STA-04 \"Nobody gave a final answer by the order's deadline and Tiffin or support cancelled it\"; REQ-14 support rejects or accepts before the deadline and cancels only at or after it (PDC-17)"
+          "quote": "STA-04 \"Tiffin's clock, or support at or after the deadline\"; REQ-06 and REQ-10 use waiting (STA-01) the same way while the cancel is off"
         },
         "R18": {
           "verdict": "PASS",
@@ -187,24 +189,24 @@ The revise folds Q15 to Q18: ASM-12 refuted and its replacement (Q18) in REQ-01,
           "quote": "adjacent: []; docs/prd holds no other live PRD or in-flight candidate that supersedes anything"
         },
         "V3": {
-          "verdict": "PASS",
-          "severity": "none",
-          "quote": "nfr Migration: \"any already past its deadline is cancelled within 30 seconds of the start, the same rule as a restart (REQ-04)\"; REQ-04 \"within 30 seconds\"; REQ-05's four reasons are an enumerated list, not an either/or result"
+          "verdict": "FAIL",
+          "severity": "should-fix",
+          "quote": "REQ-24: \"the partner team lead tells me the date it moves to\" (\"me\" names no one); the other new text is bounded (\"within 30 seconds\", \"3 and 6 minutes after the restaurant received it\")"
         },
         "V4": {
-          "verdict": "FAIL",
-          "severity": "critical",
-          "quote": "negative-path REQ-10 \"Status true; ends at the final answer, never later than 10 minutes\" and OBJ-01 \"Every order has a final answer ... by 10 minutes\" vs REQ-06 \"waiting orders then stay waiting\" and REQ-24 \"a restaurant not reached by then starts with the automatic cancel switched off\" (Q17); should-fix: Q1's recorded answer says \"as cancelled\", REQ-23 and STA-03 say declined"
+          "verdict": "PASS",
+          "severity": "none",
+          "quote": "REQ-10 \"stays while the automatic cancel is off for the restaurant (PDC-34)\" now agrees with negative-path REQ-10, REQ-06 and nfr Rollback \"count in the measure (PDC-34)\"; REQ-24 \"go-live waits\" agrees with PDC-34 and PDC-16"
         },
         "V5": {
           "verdict": "FAIL",
           "severity": "should-fix",
-          "quote": "prose cites a walk-time paper: summary \"(outline decision PDC-03)\", job \"outline decision PDC-03\", actors \"(the outline's actors)\", constraints \"(outline decision PDC-01, ...)\""
+          "quote": "ASM-12 default-if-false: \"refuted by the Tech Lead (Q15)\" and ASM-13: \"(Q16)\" cite a walk-time question by bare number in the prose; PDC-34 cites Q17 for \"the third option, on the Product Lead's advice\", which Q17's recorded answer (A) does not carry"
         },
         "H1": {
           "verdict": "PASS",
           "severity": "none",
-          "quote": "state STA-04 mover \"Tiffin's clock, or support at or after the deadline\" = REQ-14; exposure 3 \"no customer name\" = REQ-13 \"(no customer name)\"; data_flows six entries each have a prose id"
+          "quote": "state STA-04 mover \"Tiffin's clock, or support at or after the deadline\" = REQ-14; exposure 3 \"no customer name\" = REQ-13; data_flows receipt time = REQ-02, PDC-35; scope.discovered PDC-35 = REQ-02"
         }
       },
       "adjacent_checks": [],
@@ -323,33 +325,40 @@ The revise folds Q15 to Q18: ASM-12 refuted and its replacement (Q18) in REQ-01,
   ],
   "context_gaps": {},
   "recommend": {
-    "action": "revise",
-    "n": 1,
+    "action": "handover",
     "reasons": [
       {
         "id": "1",
-        "text": "Answered root questions Q17 (accept the 10-minute gap while the automatic cancel is off) and Q18 (bring in the restaurant's receipt time) change scope and are not yet decisions in candidate 1",
-        "candidate": 1
+        "text": "Round 2's critical V4 is closed: REQ-10, its waiting-path row, REQ-06 and PDC-34 say the same thing about an order whose restaurant has the automatic cancel off",
+        "rows": [
+          "V4"
+        ]
       },
       {
         "id": "2",
-        "text": "V4: REQ-10, its waiting-path row and OBJ-01 say no wait passes 10 minutes while REQ-06 and REQ-24 leave a stopped or unreached restaurant's orders waiting; Q17 decides the wording",
+        "text": "Q15 to Q18 are all folded (PDC-32 to PDC-35); lint is clean; zero material FAILs, zero Critical",
+        "candidate": 1
+      },
+      {
+        "id": "3",
+        "text": "Two should-fix findings remain for the promoted PRD's fold: V3 (REQ-24 \"tells me\") and V5 (bare Q15 and Q16 in ASM-12 and ASM-13; the removal of the unreached-restaurant start recorded in PDC-34 beyond Q17's answer A)",
         "rows": [
-          "V4"
+          "V3",
+          "V5"
         ]
       }
     ]
   },
   "handoff": {
     "stage": "run-readiness",
-    "outcome": "findings"
+    "outcome": "pass"
   },
   "sources": [
     {
       "artifact": "prd-candidate",
       "repo": "drivestream-lab/tiffin-meta",
       "path": "docs/prd/INIT-TIF-005/1.md",
-      "commit": "3f73dc4d2624f17b466aa803394de3948518ee42",
+      "commit": "3304e3c0cdd04949990854802b72ec8b254a3268",
       "status": "unsigned"
     },
     {
@@ -365,6 +374,18 @@ The revise folds Q15 to Q18: ASM-12 refuted and its replacement (Q18) in REQ-01,
       "source": "prd-candidate",
       "what": "candidate 1 is this lane's own branch input, not on the integration branch",
       "effect": "none: judged as the lane's input"
+    },
+    {
+      "source": "run-readiness",
+      "ref": "OBJ-01",
+      "what": "While operations' emergency stop holds the automatic cancel off for a restaurant, its orders may wait past 10 minutes with only support to answer them (Q17, A; PDC-34)",
+      "effect": "the 0.5% target counts those orders; the approver of the pull request sees the gap"
+    },
+    {
+      "source": "run-readiness",
+      "ref": "Q1",
+      "what": "Q1's recorded answer in the question log says the closed-restaurant order is \"cancelled\"; the PRD says declined (STA-03, REQ-23)",
+      "effect": "none: the PRD's word stands; the log keeps the answer as given"
     }
   ]
 }
