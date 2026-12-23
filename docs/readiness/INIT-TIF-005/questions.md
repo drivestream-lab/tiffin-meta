@@ -385,12 +385,14 @@ on-behalf-of: mandate
 - raiser: product-manager
 - blocks: true
 - kind: assumption
-- answer: 
+- answer: B — Refuted by the Tech Lead from the code (MAN-3369): the order stores only placed_at; the new-order event and the restaurant's tablet list carry no receipt time, and a search for received, acknowledged and seen terms found nothing. The build would add a received_at on the order, set once on first receipt, by a call from the restaurant service to the orders service; setting it only in the subscriber would not survive a restart.
+- answered-by: tech-lead
 - round: 2
 - applies-to: 1
 - targets: ASM-12, R8
 - asked-to: tech-lead
 - evidence: none
+- checked-by: Tech Lead, tiffin-orders app/routes.py and app/events.py, tiffin-restaurants app/subscriber.py and app/store.py (MAN-3369)
 
 ## Q16 — May the restaurant be shown Tiffin's own 9-minute limit · round 2, 2 of 3
 
@@ -409,12 +411,14 @@ on-behalf-of: mandate
 - raiser: product-manager
 - blocks: true
 - kind: assumption
-- answer: 
+- answer: A — Confirmed by the Legal Adviser (MAN-3370) with conditions: P2 binds only the restaurant and P3 allows the cancel, so showing Tiffin's 9-minute limit does not shorten the 8 minutes. Conditions: only a missed 8 minutes from receipt counts as unanswered; say 'an order cancelled at Tiffin's limit is not counted against you', never a general 'no penalty'; the CEO decides that promise; the tablet shows the cancel time that will really apply, never an 8-minute countdown Tiffin's cancel cuts short; the 14-day notice precedes the automatic cancel; the agreement never defines 'a reasonable time', so a restaurant could argue otherwise, and a counsel-approved reading would firm it up.
+- answered-by: legal-adviser
 - round: 2
 - applies-to: 1
 - targets: ASM-13, R8
 - asked-to: legal-adviser
 - evidence: none
+- checked-by: Legal Adviser, partner agreement v3.0 P2, P3, P4 (MAN-3370)
 
 ## Q17 — What an order does when the automatic cancel is off · round 2, 3 of 3
 
@@ -434,7 +438,31 @@ on-behalf-of: mandate
 - raiser: product-manager
 - blocks: true
 - kind: scope-change
-- answer: 
+- answer: A — Accept: while the automatic cancel is off for a restaurant, its orders stay in the 10-minute measure and in support's list, marked 'needs an answer now' (MSG-13) from the deadline; the waiting path says the wait ends at the final answer, or stays while the cancel is off for the restaurant; the waiting message stays true (MSG-01). Decided by the PM: it keeps the stop the outline gave operations and the 3 March go-live, and keeps the measure honest; B would put the 10-minute line back on the 8 people who cannot keep up today.
+- answered-by: owner
 - round: 2
 - applies-to: 1
 - targets: R4, V4
+
+## Q18 — Does this item add the restaurant's receipt time · round 2, 4 of 4
+
+- question: Product Manager: assumption ASM-12 is refuted, since no receipt time is recorded today. Does this item add the record of when the restaurant received an order (bring in), or fall back to counting every cancel from placement (cut)?
+- scenario: The Tech Lead found (Q15) that only the placed time is stored. The restaurant's 8 minutes run from receipt (partner agreement P2, decision PDC-28), requirement REQ-01 starts them there, and requirement REQ-16 reminds the restaurant 3 and 6 minutes after receipt. The Legal Adviser (Q16) adds that without a receipt time Tiffin cannot show a cancel was within a reasonable time or that an 8-minute miss was real. This is discovered surface in the first release (scope item SCP-01, 4 weeks).
+- example: The order record keeps the time the restaurant's tablet first received the order, set once and never moved by a retry; the restaurant's 8 minutes and its reminders count from it.
+- recommendation: A — The partner agreement and the reminders both rest on receipt, and the cost is one field set once. B keeps the date but drops the fairness the Legal Adviser's conditions need.
+- rests-on: no receipt time is recorded today [observed: Q15]; the restaurant's 8 minutes run from receipt [observed: Q9]; cost is S or M across two repos [observed: Q15]
+- options:
+
+| option | text | pros | cons |
+|---|---|---|---|
+| **A** | Bring in: the order keeps the time the restaurant first received it; the restaurant's 8 minutes, the reminders and the count against the restaurant run from it | The restaurant is held only to what P2 says; the Legal Adviser's proof exists | New work across the orders and restaurant services within 4 weeks; the Tech Lead sizes it S or M |
+| **B** | Cut: no receipt time; every cancel is Tiffin's 9-minute limit after placement and counts nothing against the restaurant; reminders run from placement | No new record; the 10-minute line is fully held | Restaurants are never counted for a missed 8 minutes; reminders and the later listing review lose their basis |
+
+- raiser: product-manager
+- blocks: true
+- kind: scope-change
+- answer: A — Bring in: the order keeps the time the restaurant first received it, set once and never moved by a retry; the restaurant's 8 minutes, its reminders and the count against it run from it. Decided by the PM: the partner agreement and the Legal Adviser's conditions rest on receipt, and the cost is one field set once; the impact map sizes it against the 4 weeks.
+- answered-by: owner
+- round: 2
+- applies-to: 1
+- targets: ASM-12

@@ -18,7 +18,7 @@ on-behalf-of: mandate
 
 ## impact
 
-Candidate 1 now folds all 14 round-1 answers and its lint is clean. Of round 1's 11 failing rows, 9 now pass. Round 2 finds one material FAIL (R8) and one critical (V4), and is paused on three blocking questions: Q15 and Q16 ask a teammate for a fact, and Q17 is the Product Manager's own. Handover is **no**.
+Candidate 1 folds all 14 round-1 answers and its lint is clean. Of round 1's 11 failing rows, 9 now pass. Q15, Q16 and Q17 are answered and R8 passes with the answers as settled; V4 (critical) still fails in the paper. Handover is **no**. Candidate 1 goes back for a revise that folds Q15 to Q18.
 
 ## grounding
 
@@ -26,10 +26,11 @@ Catalogue seams only: customers, restaurant staff, support, operations and the p
 
 ## questions
 
-Open, blocking, in `questions.md`:
-- Q15 (ASM-12): is a receipt time recorded today? Asked of the Tech Lead, a yes or no citing the file.
-- Q16 (ASM-13): may the restaurant be shown Tiffin's own 9-minute limit? Asked of the Legal Adviser.
-- Q17 (R4, V4): what an order does when the automatic cancel is off. The Product Manager's own decision.
+All answered in `questions.md`:
+- Q15 (ASM-12): Tech Lead, refuted. No receipt time is recorded today (only placed_at).
+- Q16 (ASM-13): Legal Adviser, confirmed with conditions: only a missed 8 minutes from receipt counts as unanswered; say "an order cancelled at Tiffin's limit is not counted against you", never a general "no penalty" (the CEO decides that promise); the tablet shows the cancel time that really applies; the 14-day notice precedes the cancel.
+- Q17 (R4, V4): PM, accept (A): while the cancel is off for a restaurant its orders stay in the measure and in support's list.
+- Q18 (ASM-12): PM, bring in (A): the order keeps the time the restaurant first received it.
 
 ASM-11 stays open and waits in the decision packet (the partner team lead brings it).
 
@@ -37,21 +38,19 @@ ASM-11 stays open and waits in the decision packet (the partner team lead brings
 
 | Row | Verdict | Evidence |
 |---|---|---|
-| R1–R7, R7a, R7b, R9–R18 | PASS | see manifest; R7b, R9, R12, R16, R17, R18 passed after the revise |
-| R8 | FAIL | ASM-12 and ASM-13 open, asked this round |
+| R1–R7, R7a, R7b, R8–R18 | PASS | see manifest; R8 with Q15 and Q16 as settled |
 | V1, V2, V3 | PASS | see manifest |
 | V4 | FAIL critical | REQ-10 and OBJ-01 vs REQ-06 and REQ-24 (Q17); Q1 says "cancelled", REQ-23 says declined |
 | V5 | FAIL should-fix | the prose cites "outline decision" and "the outline's actors" |
 | H1 | PASS | exposure, state, data and input items hold |
 
-Material FAILs: 1 (R8). Critical: 1 (V4). Handover: **no**.
+Material FAILs: 0. Critical: 1 (V4). Handover: **no**.
 
-**Recommendation: answer-questions.**
-1. Q15, Q16 and Q17 are blocking and unanswered.
-2. V4: the waiting path and the 10-minute line vs the automatic cancel's absence.
-3. R8: ASM-12 and ASM-13 are open facts the clock decision rests on.
+**Recommendation: revise.**
+1. Q17 and Q18 are answered root questions not yet in candidate 1.
+2. V4: the waiting path and OBJ-01 against the automatic cancel's absence.
 
-After the answers: a fresh round re-scores R8 and V4, and the revise folds each answer and fixes V5 (drop "outline" from the prose and align Q1's "cancelled" with REQ-23's declined).
+The revise folds Q15 to Q18: ASM-12 refuted and its replacement (Q18) in REQ-01, REQ-02, REQ-05, REQ-16 and REQ-25; ASM-13 confirmed with the Legal Adviser's conditions in REQ-07, REQ-19, MSG-06 and MSG-09; Q17 in REQ-10, its waiting-path row and REQ-06. It also fixes V5 (drop "outline" from the prose) and aligns Q1's "cancelled" with REQ-23's declined.
 
 ## manifest
 
@@ -133,9 +132,9 @@ After the answers: a fresh round re-scores R8 and V4, and the revise folds each 
           "quote": "data_flows now lists \"The email notice to each restaurant ... the notice log ... the partner team and legal ... 3 years\" (PDC-29) and \"Each Tiffin cancel kept against its restaurant\" (PDC-30), matching REQ-18 and REQ-07"
         },
         "R8": {
-          "verdict": "FAIL",
+          "verdict": "PASS",
           "material": true,
-          "quote": "ASM-12 \"The time the restaurant received an order is recorded today\" evidence none, status open; ASM-13 \"Showing the restaurant Tiffin's own earlier time limit ... \" evidence none, status open: both raised by Q9's answer, asked this round (Q15, Q16); ASM-11 open and waiting in the decision packet"
+          "quote": "ASM-12 refuted by the Tech Lead (Q15) and replaced by the PM's decision (Q18); ASM-13 confirmed by the Legal Adviser (Q16); ASM-11 \"open: waiting in the decision packet\" with brought-by the partner team lead; scored with the answers as settled"
         },
         "R9": {
           "verdict": "PASS",
@@ -324,33 +323,26 @@ After the answers: a fresh round re-scores R8 and V4, and the revise folds each 
   ],
   "context_gaps": {},
   "recommend": {
-    "action": "answer-questions",
+    "action": "revise",
     "n": 1,
     "reasons": [
       {
         "id": "1",
-        "text": "Q15, Q16 and Q17 are blocking and have an empty answer: ASM-12 and ASM-13 are checkable facts nobody has closed, and the paper holds the 10-minute line and the automatic cancel's absence together",
+        "text": "Answered root questions Q17 (accept the 10-minute gap while the automatic cancel is off) and Q18 (bring in the restaurant's receipt time) change scope and are not yet decisions in candidate 1",
         "candidate": 1
       },
       {
         "id": "2",
-        "text": "V4: the waiting path says the customer's wait never passes 10 minutes while a stopped or unreached restaurant's orders stay waiting (Q17)",
+        "text": "V4: REQ-10, its waiting-path row and OBJ-01 say no wait passes 10 minutes while REQ-06 and REQ-24 leave a stopped or unreached restaurant's orders waiting; Q17 decides the wording",
         "rows": [
           "V4"
-        ]
-      },
-      {
-        "id": "3",
-        "text": "R8: ASM-12 (a receipt time is recorded) and ASM-13 (Tiffin's own limit may be shown to the restaurant) are open code and legal facts the clock decision rests on",
-        "rows": [
-          "R8"
         ]
       }
     ]
   },
   "handoff": {
     "stage": "run-readiness",
-    "outcome": "needs-input"
+    "outcome": "findings"
   },
   "sources": [
     {
