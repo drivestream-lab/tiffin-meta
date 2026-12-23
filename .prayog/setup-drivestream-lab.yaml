@@ -15,21 +15,21 @@ board: {name: Tiffin Board}               # add number: N once add-repo has crea
 # Members are added by hand in GitHub: 0xbeefdead must be in it (intent decider).
 teams: [platform-engineer]
 stacks:
-  python:
+  python-backend:
     template: drivestream-lab/python-fastapi-foundation
-    # PLACEHOLDER ref: the rules repo's release tag is not known offline (Mandate's own submodule is at v0.5.12)
-    constitution: {repo: drivestream-lab/python-services-rules, ref: PLACEHOLDER-python-rules-tag, path: .cursor/rules}
-  web:
+    # the rules repo's latest release tag (checked 23 Dec 2026)
+    constitution: {repo: drivestream-lab/python-services-rules, ref: v0.5.12, path: .cursor/rules}
+  nextjs-frontend:
     template: drivestream-lab/nextjs-bff-foundation
-    # PLACEHOLDER ref: the rules repo's release tag is not known offline
-    constitution: {repo: drivestream-lab/nextjs-bff-rules, ref: PLACEHOLDER-nextjs-rules-tag, path: .cursor/rules}
+    # the rules repo's latest release tag (checked 23 Dec 2026)
+    constitution: {repo: drivestream-lab/nextjs-bff-rules, ref: v0.1.6, path: .cursor/rules}
 repos:
   tiffin-meta:   {role: meta, stack: meta-pm, visibility: private, status: live, teams: {platform-engineer: maintain}}
   # the one solution-design repo: the design lanes (impact, solution, plan, ux); pinned with meta
   tiffin-design: {role: solution-design, stack: solution-design, visibility: private, status: live, teams: {platform-engineer: maintain}}
-  tiffin-orders:       {role: service,  stack: python, visibility: private, status: live, teams: {platform-engineer: push}}
-  tiffin-restaurants:  {role: service,  stack: python, visibility: private, status: live, teams: {platform-engineer: push}}
-  tiffin-couriers:     {role: service,  stack: python, visibility: private, status: live, teams: {platform-engineer: push}}
-  tiffin-common:       {role: service,  stack: python, visibility: private, status: live, teams: {platform-engineer: push}}
-  tiffin-console:      {role: frontend, stack: web,    visibility: private, status: live, teams: {platform-engineer: push}}
-  tiffin-customer-app: {role: frontend, stack: web,    visibility: private, status: live, teams: {platform-engineer: push}}
+  tiffin-orders:       {role: service,  stack: python-backend, visibility: private, status: live, teams: {platform-engineer: push}}
+  tiffin-restaurants:  {role: service,  stack: python-backend, visibility: private, status: live, teams: {platform-engineer: push}}
+  tiffin-couriers:     {role: service,  stack: python-backend, visibility: private, status: live, teams: {platform-engineer: push}}
+  tiffin-common:       {role: service,  stack: python-backend, visibility: private, status: live, teams: {platform-engineer: push}}
+  tiffin-console:      {role: frontend, stack: nextjs-frontend, visibility: private, status: live, teams: {platform-engineer: push}}
+  tiffin-customer-app: {role: frontend, stack: nextjs-frontend, visibility: private, status: live, teams: {platform-engineer: push}}
